@@ -677,7 +677,7 @@
   </div>
 
   <script>
-    const STORAGE_KEY = "fc_marsom_v14_state";
+    const STORAGE_KEY = "fc_marsom_v15_state";
     const PRESET_KEY = "fc_marsom_weekly_preset_v1";
     const DURATIONS = [15, 25, 35, 45];
 
@@ -829,6 +829,38 @@
       } catch (e) {}
 
       setSoundStatus(triggered ? "تم إرسال إشارة الصوت" : "تعذر تشغيل الصوت في المتصفح");
+    }
+
+    function playGoalSound() {
+      if (!state.soundEnabled) return;
+      unlockAudio();
+
+      try {
+        if (audioCtx) {
+          const now = audioCtx.currentTime;
+          [587.33, 880].forEach((freq, i) => {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = "triangle";
+            osc.frequency.setValueAtTime(freq, now + i * 0.11);
+            gain.gain.setValueAtTime(0.001, now + i * 0.11);
+            gain.gain.linearRampToValueAtTime(0.26, now + i * 0.11 + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.11 + 0.16);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now + i * 0.11);
+            osc.stop(now + i * 0.11 + 0.17);
+          });
+        }
+      } catch (e) {}
+
+      try {
+        if (!fallbackAudio) {
+          fallbackAudio = new Audio(createWavDataUri(920, 0.22));
+        }
+        fallbackAudio.currentTime = 0;
+        fallbackAudio.play().catch(() => {});
+      } catch (e) {}
     }
 
     function toggleFullscreen() {
@@ -1209,6 +1241,9 @@
         if (delta > 0 && state.selectedGreen) {
           state.goals[state.selectedGreen] = (state.goals[state.selectedGreen] || 0) + 1;
         }
+      }
+      if (delta > 0) {
+        playGoalSound();
       }
       saveState();
       renderAll();
