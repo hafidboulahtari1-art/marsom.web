@@ -48,7 +48,15 @@
       border: 1.5px solid var(--border);
       border-radius: 9px;
       padding: 4px 12px;
-      text-align: center;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .header-spacer {
+      width: 44px;
+      flex-shrink: 0;
     }
 
     .club-name {
@@ -60,6 +68,20 @@
       direction: rtl;
       color: #ffffff;
       line-height: 1.05;
+      text-align: center;
+    }
+
+    .btn-fs {
+      width: 44px;
+      height: 36px;
+      border-radius: 8px;
+      border: 1px solid #475569;
+      background: #1e293b;
+      color: #e2e8f0;
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+      flex-shrink: 0;
     }
 
     .arena-grid {
@@ -84,7 +106,6 @@
       min-height: 0;
     }
 
-    /* عناوين الفريقين بدون إطار وممتدة */
     .team-header {
       background: transparent;
       border: none;
@@ -102,7 +123,6 @@
     .orange-title { color: var(--orange); }
     .green-title { color: var(--green); }
 
-    /* نتيجة عملاقة بلا إطار */
     .score-box {
       background: transparent;
       border: none;
@@ -123,7 +143,6 @@
     .orange-score { color: var(--orange); }
     .green-score { color: var(--green); }
 
-    /* أزرار (+) و (-) أرقّ وبرمادي داكن */
     .action-row {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -259,9 +278,11 @@
       justify-content: space-between;
       font-size: 20px;
       font-weight: 900;
+      gap: 8px;
+      flex-wrap: wrap;
     }
 
-    .modal-actions { display: flex; gap: 8px; }
+    .modal-actions { display: flex; gap: 8px; flex-wrap: wrap; }
 
     .modal-close {
       background: #334155;
@@ -281,6 +302,35 @@
       padding: 7px 14px;
       font-weight: 800;
       cursor: pointer;
+    }
+
+    .modal-preset {
+      background: #0f766e;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 7px 12px;
+      font-weight: 800;
+      cursor: pointer;
+      font-size: 13px;
+    }
+
+    .modal-warn {
+      background: #92400e;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 7px 12px;
+      font-weight: 800;
+      cursor: pointer;
+      font-size: 13px;
+    }
+
+    .swap-hint {
+      font-size: 13px;
+      color: #cbd5e1;
+      text-align: center;
+      min-height: 18px;
     }
 
     .time-options {
@@ -303,6 +353,18 @@
     .btn-time-opt.active {
       background: #2563eb;
       border-color: #ffffff;
+    }
+
+    .sound-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #0d1016;
+      border: 1px solid #334155;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 14px;
+      font-weight: 700;
     }
 
     .split-columns {
@@ -353,9 +415,10 @@
     .split-cell.orange-cell { background: var(--orange); color: #090a0d; }
     .split-cell.green-cell { background: var(--green); color: #050608; }
 
-    .split-cell.selected {
+    .split-cell.swap-picked {
       border-color: #ffffff;
-      box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.35);
+      box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.55);
+      transform: scale(1.03);
     }
 
     .add-row { display: flex; gap: 8px; }
@@ -454,6 +517,7 @@
     }
 
     .stats-table th { background: #1e293b; color: var(--accent); }
+    .top-scorer { color: #facc15; font-weight: 900; }
 
     @media (max-width: 860px) {
       .arena-grid { grid-template-columns: 1fr 155px 1fr; gap: 5px; }
@@ -467,7 +531,9 @@
 <body>
   <div class="app">
     <div class="club-header">
+      <div class="header-spacer"></div>
       <h1 class="club-name">FC-MarSom</h1>
+      <button id="btnFullscreen" class="btn-fs" type="button" title="ملء الشاشة" onclick="toggleFullscreen()">⛶</button>
     </div>
 
     <div class="arena-grid">
@@ -524,7 +590,7 @@
     </div>
   </div>
 
-  <!-- نافذة اختيار مدة العداد عند الضغط المطوّل -->
+  <!-- نافذة اختيار الوقت + الصوت -->
   <div id="timeModal" class="modal-backdrop" onclick="closeModalOnBackdrop(event, 'timeModal')">
     <div class="modal-card time-card">
       <div class="modal-top">
@@ -532,9 +598,14 @@
         <button class="modal-close" type="button" onclick="closeModal('timeModal')">إغلاق</button>
       </div>
       <div id="timeOptions" class="time-options"></div>
+      <div class="sound-row">
+        <span>تنبيه صوتي عند نهاية الوقت</span>
+        <button id="btnSoundToggle" class="modal-close" type="button" onclick="toggleSound()">مفعّل</button>
+      </div>
     </div>
   </div>
 
+  <!-- نافذة نتيجة التقسيم مع التبديل السريع -->
   <div id="splitModal" class="modal-backdrop" onclick="closeModalOnBackdrop(event, 'splitModal')">
     <div class="modal-card split-card">
       <div class="modal-top">
@@ -544,6 +615,8 @@
           <button class="modal-close" type="button" onclick="closeModal('splitModal')">إغلاق</button>
         </div>
       </div>
+
+      <div id="swapHint" class="swap-hint">اضغط على لاعبين متتاليين لتبديلهما بين الفريقين</div>
 
       <div class="split-columns">
         <div class="split-col orange-col">
@@ -558,6 +631,7 @@
     </div>
   </div>
 
+  <!-- نافذة لاعبي الفريق -->
   <div id="playerModal" class="modal-backdrop" onclick="closeModalOnBackdrop(event, 'playerModal')">
     <div class="modal-card">
       <div class="modal-top">
@@ -574,11 +648,17 @@
     </div>
   </div>
 
+  <!-- نافذة قائمة الأسماء + القوائم الأسبوعية -->
   <div id="rosterModal" class="modal-backdrop" onclick="closeModalOnBackdrop(event, 'rosterModal')">
     <div class="modal-card">
       <div class="modal-top">
-        <span>قائمة اللاعبين للتقسيم</span>
-        <button class="modal-close" type="button" onclick="closeModal('rosterModal')">إغلاق</button>
+        <span>قائمة اللاعبين</span>
+        <div class="modal-actions">
+          <button class="modal-preset" type="button" onclick="saveWeeklyPreset()">حفظ الأسبوع</button>
+          <button class="modal-preset" type="button" onclick="loadWeeklyPreset()">استدعاء الأسبوع</button>
+          <button class="modal-warn" type="button" onclick="clearGoalsOnly()">تصفير الأهداف</button>
+          <button class="modal-close" type="button" onclick="closeModal('rosterModal')">إغلاق</button>
+        </div>
       </div>
 
       <div class="add-row">
@@ -591,12 +671,14 @@
   </div>
 
   <script>
-    const STORAGE_KEY = "fc_marsom_v11_state";
+    const STORAGE_KEY = "fc_marsom_v12_state";
+    const PRESET_KEY = "fc_marsom_weekly_preset_v1";
     const DURATIONS = [15, 25, 35, 45];
 
     let activeModalTeam = "orange";
     let longPressTimer = null;
     let longPressTriggered = false;
+    let swapPick = null;
 
     let state = {
       scoreOrange: 0,
@@ -610,6 +692,7 @@
       matchMinutes: 15,
       remainingSeconds: 15 * 60,
       running: false,
+      soundEnabled: true,
       statsOpen: false
     };
 
@@ -638,6 +721,34 @@
       return `${mm}:${ss}`;
     }
 
+    function playBuzzer() {
+      if (!state.soundEnabled) return;
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const now = ctx.currentTime;
+        [0, 0.28, 0.56].forEach(offset => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(880, now + offset);
+          gain.gain.setValueAtTime(0.2, now + offset);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.2);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + offset);
+          osc.stop(now + offset + 0.22);
+        });
+      } catch (e) {}
+    }
+
+    function toggleFullscreen() {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen?.().catch(() => {});
+      } else {
+        document.exitFullscreen?.().catch(() => {});
+      }
+    }
+
     function renderAll() {
       document.getElementById("scoreOrange").textContent = state.scoreOrange;
       document.getElementById("scoreGreen").textContent = state.scoreGreen;
@@ -657,14 +768,18 @@
       statsWrap.classList.toggle("open", state.statsOpen);
       toggleStatsBtn.textContent = state.statsOpen ? "إخفاء الإحصائيات" : "إظهار الإحصائيات";
 
+      const allEntries = [
+        ...state.orangeTeam.map(p => ({ p, t: "Orange", g: state.goals[p] || 0 })),
+        ...state.greenTeam.map(p => ({ p, t: "Green", g: state.goals[p] || 0 }))
+      ];
+      const maxGoals = Math.max(0, ...allEntries.map(x => x.g));
+
       const statsBody = document.getElementById("statsBody");
       statsBody.innerHTML = "";
-      [
-        ...state.orangeTeam.map(p => ({ p, t: "Orange" })),
-        ...state.greenTeam.map(p => ({ p, t: "Green" }))
-      ].forEach(item => {
+      allEntries.forEach(item => {
+        const isTop = maxGoals > 0 && item.g === maxGoals;
         const tr = document.createElement("tr");
-        tr.innerHTML = `<td>${item.p}</td><td>${item.t}</td><td>${state.goals[item.p] || 0}</td>`;
+        tr.innerHTML = `<td class="${isTop ? "top-scorer" : ""}">${isTop ? "★ " : ""}${item.p}</td><td>${item.t}</td><td>${item.g}</td>`;
         statsBody.appendChild(tr);
       });
 
@@ -697,6 +812,14 @@
         };
         box.appendChild(btn);
       });
+      const soundBtn = document.getElementById("btnSoundToggle");
+      soundBtn.textContent = state.soundEnabled ? "مفعّل" : "مكتوم";
+    }
+
+    function toggleSound() {
+      state.soundEnabled = !state.soundEnabled;
+      saveState();
+      renderTimeModal();
     }
 
     function setupClockLongPress() {
@@ -752,9 +875,37 @@
       state.greenTeam = shuffled.slice(mid);
       state.selectedOrange = "";
       state.selectedGreen = "";
+      swapPick = null;
       saveState();
 
       document.getElementById("splitModal").classList.add("open");
+      renderAll();
+    }
+
+    function handleSwapClick(team, index) {
+      if (!swapPick) {
+        swapPick = { team, index };
+        document.getElementById("swapHint").textContent = "اختر اللاعب الثاني لتبديل مكانه...";
+        renderSplitModal();
+        return;
+      }
+
+      if (swapPick.team === team && swapPick.index === index) {
+        swapPick = null;
+        document.getElementById("swapHint").textContent = "اضغط على لاعبين متتاليين لتبديلهما بين الفريقين";
+        renderSplitModal();
+        return;
+      }
+
+      const listA = swapPick.team === "orange" ? state.orangeTeam : state.greenTeam;
+      const listB = team === "orange" ? state.orangeTeam : state.greenTeam;
+      const temp = listA[swapPick.index];
+      listA[swapPick.index] = listB[index];
+      listB[index] = temp;
+
+      swapPick = null;
+      document.getElementById("swapHint").textContent = "تم التبديل بنجاح";
+      saveState();
       renderAll();
     }
 
@@ -764,29 +915,23 @@
       orangeBox.innerHTML = "";
       greenBox.innerHTML = "";
 
-      state.orangeTeam.forEach(name => {
+      state.orangeTeam.forEach((name, idx) => {
         const cell = document.createElement("button");
         cell.type = "button";
-        cell.className = `split-cell orange-cell ${state.selectedOrange === name ? "selected" : ""}`;
+        const picked = swapPick && swapPick.team === "orange" && swapPick.index === idx;
+        cell.className = `split-cell orange-cell ${picked ? "swap-picked" : ""}`;
         cell.textContent = name;
-        cell.onclick = () => {
-          state.selectedOrange = state.selectedOrange === name ? "" : name;
-          saveState();
-          renderAll();
-        };
+        cell.onclick = () => handleSwapClick("orange", idx);
         orangeBox.appendChild(cell);
       });
 
-      state.greenTeam.forEach(name => {
+      state.greenTeam.forEach((name, idx) => {
         const cell = document.createElement("button");
         cell.type = "button";
-        cell.className = `split-cell green-cell ${state.selectedGreen === name ? "selected" : ""}`;
+        const picked = swapPick && swapPick.team === "green" && swapPick.index === idx;
+        cell.className = `split-cell green-cell ${picked ? "swap-picked" : ""}`;
         cell.textContent = name;
-        cell.onclick = () => {
-          state.selectedGreen = state.selectedGreen === name ? "" : name;
-          saveState();
-          renderAll();
-        };
+        cell.onclick = () => handleSwapClick("green", idx);
         greenBox.appendChild(cell);
       });
     }
@@ -807,6 +952,7 @@
     }
 
     function closeModal(id) {
+      if (id === "splitModal") swapPick = null;
       document.getElementById(id).classList.remove("open");
     }
 
@@ -921,6 +1067,44 @@
       renderAll();
     }
 
+    function saveWeeklyPreset() {
+      try {
+        localStorage.setItem(PRESET_KEY, JSON.stringify({
+          roster: state.roster,
+          orangeTeam: state.orangeTeam,
+          greenTeam: state.greenTeam
+        }));
+        alert("تم حفظ القائمة الأسبوعية.");
+      } catch (e) {}
+    }
+
+    function loadWeeklyPreset() {
+      try {
+        const raw = localStorage.getItem(PRESET_KEY);
+        if (!raw) {
+          alert("لا توجد قائمة أسبوعية محفوظة بعد.");
+          return;
+        }
+        const preset = JSON.parse(raw);
+        if (Array.isArray(preset.roster)) state.roster = preset.roster;
+        if (Array.isArray(preset.orangeTeam)) state.orangeTeam = preset.orangeTeam;
+        if (Array.isArray(preset.greenTeam)) state.greenTeam = preset.greenTeam;
+        state.selectedOrange = "";
+        state.selectedGreen = "";
+        saveState();
+        renderAll();
+      } catch (e) {}
+    }
+
+    function clearGoalsOnly() {
+      if (!confirm("تصفير الأهداف فقط مع الإبقاء على الأسماء؟")) return;
+      state.scoreOrange = 0;
+      state.scoreGreen = 0;
+      state.goals = {};
+      saveState();
+      renderAll();
+    }
+
     function changeScore(team, delta) {
       if (team === "orange") {
         state.scoreOrange = Math.max(0, state.scoreOrange + delta);
@@ -971,8 +1155,12 @@
         .map(([name, g]) => `- ${name}: ${g}`)
         .join("\n");
       const elapsedSec = Math.max(0, state.matchMinutes * 60 - state.remainingSeconds);
-      let text = `FC-MarSom Spielbericht\nZeit: ${formatTime(elapsedSec)}\nOrange ${state.scoreOrange} : ${state.scoreGreen} Green`;
+
+      let text = `FC-MarSom Spielbericht\nZeit: ${formatTime(elapsedSec)}\nORANGE ${state.scoreOrange} : ${state.scoreGreen} GREEN`;
+      if (state.orangeTeam.length) text += `\n\nORANGE TEAM: ${state.orangeTeam.join(", ")}`;
+      if (state.greenTeam.length) text += `\nGREEN TEAM: ${state.greenTeam.join(", ")}`;
       if (scorers) text += `\n\nTorschützen:\n${scorers}`;
+
       window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, "_blank", "noopener,noreferrer");
     }
 
@@ -988,8 +1176,13 @@
 
     setInterval(() => {
       if (state.running) {
-        if (state.remainingSeconds > 0) state.remainingSeconds -= 1;
-        else state.running = false;
+        if (state.remainingSeconds > 1) {
+          state.remainingSeconds -= 1;
+        } else {
+          state.remainingSeconds = 0;
+          state.running = false;
+          playBuzzer();
+        }
         saveState();
         renderAll();
       }
