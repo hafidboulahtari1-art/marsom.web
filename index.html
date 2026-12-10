@@ -24,68 +24,75 @@
 
     body {
       margin: 0;
-      padding: 8px;
+      padding: 6px;
       background: var(--bg);
       color: var(--text);
       font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
       min-height: 100vh;
+      display: flex;
     }
 
     .app {
       width: 100%;
-      max-width: 1520px;
+      max-width: 1700px;
       margin: 0 auto;
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 6px;
+      min-height: calc(100vh - 12px);
     }
 
     .club-header {
       background: var(--panel);
       border: 1.5px solid var(--border);
-      border-radius: 10px;
-      padding: 6px 14px;
+      border-radius: 9px;
+      padding: 4px 12px;
       text-align: center;
     }
 
     .club-name {
       margin: 0 auto;
-      max-width: 440px;
-      font-size: clamp(28px, 4vw, 44px);
+      max-width: 420px;
+      font-size: clamp(24px, 3.2vw, 38px);
       font-weight: 900;
       letter-spacing: 1px;
       direction: rtl;
       color: #ffffff;
+      line-height: 1.05;
     }
 
     .arena-grid {
       display: grid;
-      grid-template-columns: 1fr 235px 1fr;
-      gap: 10px;
+      grid-template-columns: 1fr 215px 1fr;
+      gap: 8px;
       align-items: stretch;
+      flex: 1;
+      min-height: 0;
     }
 
     .team-panel {
       background: var(--panel);
       border: 1.5px solid var(--border);
       border-radius: 12px;
-      padding: 12px;
+      padding: 8px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 10px;
+      gap: 8px;
       min-width: 0;
+      min-height: 0;
     }
 
     .team-header {
       background: #050608;
-      border-radius: 9px;
-      padding: 9px;
+      border-radius: 8px;
+      padding: 7px 6px;
       text-align: center;
-      font-size: clamp(19px, 2.2vw, 30px);
+      font-size: clamp(18px, 2.2vw, 30px);
       font-weight: 900;
       letter-spacing: 1.2px;
       text-transform: uppercase;
+      flex-shrink: 0;
     }
 
     .orange-title {
@@ -98,41 +105,44 @@
       border: 2px solid var(--green);
     }
 
+    /* نتيجة عملاقة تملأ المساحة المتبقية */
     .score-box {
       background: #030406;
       border-radius: 12px;
-      padding: 6px;
-      min-height: 310px;
+      padding: 0 6px;
       flex: 1;
+      min-height: 260px;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: clamp(160px, 26vw, 310px);
+      font-size: clamp(210px, 34vw, 460px);
       font-weight: 900;
-      line-height: 0.92;
+      line-height: 0.84;
       font-variant-numeric: tabular-nums;
       overflow: hidden;
+      user-select: none;
     }
 
     .orange-score {
       color: var(--orange);
-      border: 2.5px solid rgba(255, 95, 31, 0.85);
+      border: 2.5px solid rgba(255, 95, 31, 0.9);
     }
 
     .green-score {
       color: var(--green);
-      border: 2.5px solid rgba(0, 255, 0, 0.85);
+      border: 2.5px solid rgba(0, 255, 0, 0.9);
     }
 
     .action-row {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 10px;
+      gap: 8px;
+      flex-shrink: 0;
     }
 
     .btn-action {
       height: 76px;
-      font-size: 46px;
+      font-size: 48px;
       font-weight: 900;
       background: #040507;
       border-radius: 10px;
@@ -155,42 +165,43 @@
 
     .btn-spieler {
       width: 100%;
-      height: 50px;
+      height: 46px;
       background: var(--btn);
       color: #ffffff;
       border: 2px solid #475569;
-      border-radius: 10px;
-      font-size: 17px;
+      border-radius: 9px;
+      font-size: 16px;
       font-weight: 800;
       cursor: pointer;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
       padding: 0 10px;
+      flex-shrink: 0;
     }
 
     .center-panel {
       background: var(--card);
       border: 1.5px solid var(--border);
       border-radius: 12px;
-      padding: 12px 10px;
+      padding: 10px 8px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 10px;
+      gap: 8px;
     }
 
     .clock-box {
       background: #030406;
       border: 2.5px solid #334155;
-      border-radius: 12px;
-      padding: 24px 8px;
+      border-radius: 11px;
+      padding: 20px 6px;
       text-align: center;
       box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.95);
     }
 
     .clock-main {
-      font-size: clamp(48px, 5.2vw, 72px);
+      font-size: clamp(46px, 4.8vw, 70px);
       font-weight: 900;
       color: #ffffff;
       line-height: 1;
@@ -200,13 +211,13 @@
     .center-controls {
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 9px;
     }
 
     .btn-ctrl {
       width: 100%;
-      padding: 14px 8px;
-      font-size: 14.5px;
+      padding: 13px 6px;
+      font-size: 14px;
       font-weight: 800;
       border: none;
       border-radius: 9px;
@@ -325,15 +336,15 @@
       cursor: pointer;
     }
 
-    .stats-toggle-row { display: flex; justify-content: center; }
+    .stats-toggle-row { display: flex; justify-content: center; flex-shrink: 0; }
 
     .btn-stats {
       background: #1e293b;
       color: #e2e8f0;
       border: 1.5px solid #475569;
-      border-radius: 9px;
-      padding: 9px 22px;
-      font-size: 14px;
+      border-radius: 8px;
+      padding: 6px 18px;
+      font-size: 13px;
       font-weight: 800;
       cursor: pointer;
     }
@@ -343,7 +354,8 @@
       background: var(--panel);
       border: 1.5px solid var(--border);
       border-radius: 10px;
-      padding: 10px;
+      padding: 8px;
+      flex-shrink: 0;
     }
 
     .stats-wrap.open { display: block; }
@@ -352,7 +364,7 @@
 
     .stats-table th, .stats-table td {
       border: 1px solid #334155;
-      padding: 8px;
+      padding: 7px;
       text-align: center;
       font-size: 13px;
     }
@@ -360,9 +372,9 @@
     .stats-table th { background: #1e293b; color: var(--accent); }
 
     @media (max-width: 860px) {
-      .arena-grid { grid-template-columns: 1fr 165px 1fr; gap: 6px; }
-      .score-box { font-size: 106px; min-height: 180px; }
-      .btn-action { height: 60px; font-size: 34px; }
+      .arena-grid { grid-template-columns: 1fr 150px 1fr; gap: 5px; }
+      .score-box { font-size: clamp(120px, 28vw, 220px); min-height: 170px; }
+      .btn-action { height: 58px; font-size: 34px; }
       .players-list { grid-template-columns: 1fr; }
     }
   </style>
@@ -443,7 +455,7 @@
   </div>
 
   <script>
-    const STORAGE_KEY = "fc_marsom_v6_state";
+    const STORAGE_KEY = "fc_marsom_v7_state";
     const DURATIONS = [15, 20, 45];
 
     let activeModalTeam = "orange";
