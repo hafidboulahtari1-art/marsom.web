@@ -10,6 +10,7 @@
       --panel: #11141a;
       --card: #0c0e13;
       --btn: #1f2430;
+      --btn-dark: #262b34;
       --border: #323947;
       --orange: #FF5F1F;
       --green: #00FF00;
@@ -63,7 +64,7 @@
 
     .arena-grid {
       display: grid;
-      grid-template-columns: 1fr 215px 1fr;
+      grid-template-columns: 1fr 235px 1fr;
       gap: 8px;
       align-items: stretch;
       flex: 1;
@@ -105,10 +106,10 @@
       border: 2px solid var(--green);
     }
 
-    /* نتيجة عملاقة تملأ المساحة المتبقية */
+    /* النتيجة بدون إطار نهائي */
     .score-box {
-      background: #030406;
-      border-radius: 12px;
+      background: transparent;
+      border: none;
       padding: 0 6px;
       flex: 1;
       min-height: 260px;
@@ -123,15 +124,8 @@
       user-select: none;
     }
 
-    .orange-score {
-      color: var(--orange);
-      border: 2.5px solid rgba(255, 95, 31, 0.9);
-    }
-
-    .green-score {
-      color: var(--green);
-      border: 2.5px solid rgba(0, 255, 0, 0.9);
-    }
+    .orange-score { color: var(--orange); }
+    .green-score { color: var(--green); }
 
     .action-row {
       display: grid;
@@ -144,7 +138,8 @@
       height: 76px;
       font-size: 48px;
       font-weight: 900;
-      background: #040507;
+      background: var(--btn-dark);
+      border: 1.5px solid #3f4654;
       border-radius: 10px;
       cursor: pointer;
       line-height: 1;
@@ -153,15 +148,8 @@
       justify-content: center;
     }
 
-    .btn-orange-action {
-      color: var(--orange);
-      border: 2.5px solid var(--orange);
-    }
-
-    .btn-green-action {
-      color: var(--green);
-      border: 2.5px solid var(--green);
-    }
+    .btn-orange-action { color: var(--orange); }
+    .btn-green-action { color: var(--green); }
 
     .btn-spieler {
       width: 100%;
@@ -180,6 +168,7 @@
       flex-shrink: 0;
     }
 
+    /* العمود الأوسط: الأزرار مباشرة تحت العداد */
     .center-panel {
       background: var(--card);
       border: 1.5px solid var(--border);
@@ -187,7 +176,7 @@
       padding: 10px 8px;
       display: flex;
       flex-direction: column;
-      justify-content: space-between;
+      justify-content: flex-start;
       gap: 8px;
     }
 
@@ -195,7 +184,7 @@
       background: #030406;
       border: 2.5px solid #334155;
       border-radius: 11px;
-      padding: 20px 6px;
+      padding: 18px 6px;
       text-align: center;
       box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.95);
     }
@@ -211,12 +200,12 @@
     .center-controls {
       display: flex;
       flex-direction: column;
-      gap: 9px;
+      gap: 7px;
     }
 
     .btn-ctrl {
       width: 100%;
-      padding: 13px 6px;
+      padding: 12px 6px;
       font-size: 14px;
       font-weight: 800;
       border: none;
@@ -228,6 +217,8 @@
     .btn-start { background: #2563eb; }
     .btn-start.running { background: #d97706; }
     .btn-dur { background: #334155; }
+    .btn-names { background: #0f766e; }
+    .btn-split { background: #7c3aed; }
     .btn-report { background: #15803d; }
     .btn-reset { background: #b91c1c; }
 
@@ -246,7 +237,7 @@
 
     .modal-card {
       width: 100%;
-      max-width: 520px;
+      max-width: 540px;
       background: #14171f;
       border: 2px solid #475569;
       border-radius: 14px;
@@ -372,7 +363,7 @@
     .stats-table th { background: #1e293b; color: var(--accent); }
 
     @media (max-width: 860px) {
-      .arena-grid { grid-template-columns: 1fr 150px 1fr; gap: 5px; }
+      .arena-grid { grid-template-columns: 1fr 160px 1fr; gap: 5px; }
       .score-box { font-size: clamp(120px, 28vw, 220px); min-height: 170px; }
       .btn-action { height: 58px; font-size: 34px; }
       .players-list { grid-template-columns: 1fr; }
@@ -404,6 +395,8 @@
         <div class="center-controls">
           <button id="toggleTimerBtn" class="btn-ctrl btn-start" onclick="toggleTimer()">Start / Pause</button>
           <button id="durationBtn" class="btn-ctrl btn-dur" onclick="cycleDuration()">المدة: 15 د</button>
+          <button class="btn-ctrl btn-names" onclick="openRosterModal()">إدخال الأسماء</button>
+          <button class="btn-ctrl btn-split" onclick="splitTeamsAutomatically()">تقسيم الفريقين</button>
           <button class="btn-ctrl btn-report" onclick="sendWhatsAppReport()">WhatsApp</button>
           <button class="btn-ctrl btn-reset" onclick="resetMatch()">Reset</button>
         </div>
@@ -438,11 +431,12 @@
     </div>
   </div>
 
-  <div id="playerModal" class="modal-backdrop" onclick="closeModalOnBackdrop(event)">
+  <!-- نافذة اختيار/تعديل لاعبي فريق محدد -->
+  <div id="playerModal" class="modal-backdrop" onclick="closeModalOnBackdrop(event, 'playerModal')">
     <div class="modal-card">
       <div class="modal-top">
         <span id="modalTitle">Spieler</span>
-        <button class="modal-close" onclick="closePlayerModal()">إغلاق</button>
+        <button class="modal-close" onclick="closeModal('playerModal')">إغلاق</button>
       </div>
 
       <div class="add-row">
@@ -454,8 +448,25 @@
     </div>
   </div>
 
+  <!-- نافذة إدخال القائمة الكاملة للأسماء قبل التقسيم -->
+  <div id="rosterModal" class="modal-backdrop" onclick="closeModalOnBackdrop(event, 'rosterModal')">
+    <div class="modal-card">
+      <div class="modal-top">
+        <span>قائمة اللاعبين للتقسيم</span>
+        <button class="modal-close" onclick="closeModal('rosterModal')">إغلاق</button>
+      </div>
+
+      <div class="add-row">
+        <input id="rosterInput" class="small-input" type="text" placeholder="أضف اسم لاعب (أو عدة أسماء مفصولة بفاصلة)..." />
+        <button class="btn-add" onclick="addRosterNames()">إضافة</button>
+      </div>
+
+      <div id="rosterList" class="players-list"></div>
+    </div>
+  </div>
+
   <script>
-    const STORAGE_KEY = "fc_marsom_v7_state";
+    const STORAGE_KEY = "fc_marsom_v8_state";
     const DURATIONS = [15, 20, 45];
 
     let activeModalTeam = "orange";
@@ -465,8 +476,9 @@
       scoreGreen: 0,
       selectedOrange: "",
       selectedGreen: "",
-      orangeTeam: ["Hafid", "Khalid", "Rachid", "karim", "Farid"],
-      greenTeam: ["Spieler 5", "Spieler 6", "Spieler 7", "Spieler 8"],
+      roster: ["Hafid", "Khalid", "Rachid", "karim", "Farid", "Hamza", "Youssef", "Omar"],
+      orangeTeam: ["Hafid", "Khalid", "Rachid", "karim"],
+      greenTeam: ["Farid", "Hamza", "Youssef", "Omar"],
       goals: {},
       matchMinutes: 15,
       remainingSeconds: 15 * 60,
@@ -486,6 +498,9 @@
         state = { ...state, ...parsed };
         if (!DURATIONS.includes(state.matchMinutes)) state.matchMinutes = 15;
         if (typeof state.remainingSeconds !== "number") state.remainingSeconds = state.matchMinutes * 60;
+        if (!Array.isArray(state.roster)) {
+          state.roster = [...new Set([...state.orangeTeam, ...state.greenTeam])];
+        }
       } catch (e) {}
     }
 
@@ -528,9 +543,8 @@
         statsBody.appendChild(tr);
       });
 
-      if (document.getElementById("playerModal").classList.contains("open")) {
-        renderModalPlayers();
-      }
+      if (document.getElementById("playerModal").classList.contains("open")) renderModalPlayers();
+      if (document.getElementById("rosterModal").classList.contains("open")) renderRosterList();
     }
 
     function openPlayerModal(team) {
@@ -542,12 +556,18 @@
       setTimeout(() => document.getElementById("modalPlayerInput").focus(), 60);
     }
 
-    function closePlayerModal() {
-      document.getElementById("playerModal").classList.remove("open");
+    function openRosterModal() {
+      document.getElementById("rosterModal").classList.add("open");
+      renderRosterList();
+      setTimeout(() => document.getElementById("rosterInput").focus(), 60);
     }
 
-    function closeModalOnBackdrop(e) {
-      if (e.target.id === "playerModal") closePlayerModal();
+    function closeModal(id) {
+      document.getElementById(id).classList.remove("open");
+    }
+
+    function closeModalOnBackdrop(e, id) {
+      if (e.target.id === id) closeModal(id);
     }
 
     function renderModalPlayers() {
@@ -597,11 +617,77 @@
       const name = input.value.trim();
       if (!name) return;
 
+      if (!state.roster.includes(name)) state.roster.push(name);
       if (activeModalTeam === "orange" && !state.orangeTeam.includes(name)) state.orangeTeam.push(name);
       if (activeModalTeam === "green" && !state.greenTeam.includes(name)) state.greenTeam.push(name);
       if (!(name in state.goals)) state.goals[name] = 0;
 
       input.value = "";
+      saveState();
+      renderAll();
+    }
+
+    function renderRosterList() {
+      const container = document.getElementById("rosterList");
+      container.innerHTML = "";
+
+      state.roster.forEach(name => {
+        const row = document.createElement("div");
+        row.className = "player-chip";
+
+        const label = document.createElement("div");
+        label.className = "chip-select";
+        label.textContent = name;
+
+        const del = document.createElement("button");
+        del.className = "chip-del";
+        del.textContent = "×";
+        del.onclick = () => {
+          state.roster = state.roster.filter(p => p !== name);
+          state.orangeTeam = state.orangeTeam.filter(p => p !== name);
+          state.greenTeam = state.greenTeam.filter(p => p !== name);
+          if (state.selectedOrange === name) state.selectedOrange = "";
+          if (state.selectedGreen === name) state.selectedGreen = "";
+          saveState();
+          renderAll();
+        };
+
+        row.appendChild(label);
+        row.appendChild(del);
+        container.appendChild(row);
+      });
+    }
+
+    function addRosterNames() {
+      const input = document.getElementById("rosterInput");
+      const raw = input.value.trim();
+      if (!raw) return;
+
+      const names = raw.split(/[,،\n]+/).map(s => s.trim()).filter(Boolean);
+      names.forEach(name => {
+        if (!state.roster.includes(name)) state.roster.push(name);
+        if (!(name in state.goals)) state.goals[name] = 0;
+      });
+
+      input.value = "";
+      saveState();
+      renderAll();
+    }
+
+    function splitTeamsAutomatically() {
+      if (state.roster.length === 0) return;
+
+      const shuffled = [...state.roster];
+      for (let i = shuffled.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+      }
+
+      const mid = Math.ceil(shuffled.length / 2);
+      state.orangeTeam = shuffled.slice(0, mid);
+      state.greenTeam = shuffled.slice(mid);
+      state.selectedOrange = "";
+      state.selectedGreen = "";
       saveState();
       renderAll();
     }
@@ -671,6 +757,9 @@
 
     document.getElementById("modalPlayerInput").addEventListener("keydown", e => {
       if (e.key === "Enter") addPlayerFromModal();
+    });
+    document.getElementById("rosterInput").addEventListener("keydown", e => {
+      if (e.key === "Enter") addRosterNames();
     });
 
     setInterval(() => {
