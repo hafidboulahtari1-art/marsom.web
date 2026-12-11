@@ -1,0 +1,10 @@
+{
+  "name": "FC-MarSom",
+  "short_name": "FC-MarSom",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#07080b",
+  "theme_color": "#07080b"
+}

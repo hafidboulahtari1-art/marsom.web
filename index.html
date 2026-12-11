@@ -3,6 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#07080b" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="manifest" href="./manifest.json" />
   <title>FC-MarSom</title>
   <style>
     :root {
@@ -526,8 +531,8 @@
     .top-scorer { color: #facc15; font-weight: 900; }
 
     @media (max-width: 860px) {
-      .arena-grid { grid-template-columns: 1fr 155px 1fr; gap: 5px; }
-      .team-header { font-size: 16px; letter-spacing: 1px; }
+      .arena-grid { grid-template-columns: 1fr 140px 1fr; gap: 5px; }
+      .team-header { font-size: clamp(11px, 2.7vw, 15px); letter-spacing: 0.5px; }
       .score-box { font-size: clamp(140px, 31vw, 250px); min-height: 190px; }
       .btn-action { height: 42px; font-size: 26px; }
       .players-list, .split-columns { grid-template-columns: 1fr; }
@@ -677,7 +682,7 @@
   </div>
 
   <script>
-    const STORAGE_KEY = "fc_marsom_v15_state";
+    const STORAGE_KEY = "fc_marsom_v16_state";
     const PRESET_KEY = "fc_marsom_weekly_preset_v1";
     const DURATIONS = [15, 25, 35, 45];
 
