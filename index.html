@@ -96,7 +96,7 @@
 
     .arena-grid {
       display: grid;
-      grid-template-columns: minmax(0, 1fr) 196px minmax(0, 1fr);
+      grid-template-columns: minmax(0, 1fr) 224px minmax(0, 1fr);
       gap: 6px;
       align-items: stretch;
       flex: 1;
@@ -160,7 +160,6 @@
       font-variant-numeric: tabular-nums;
       overflow: hidden;
       user-select: none;
-      container-type: size;
     }
 
     .orange-score { color: var(--orange); }
@@ -189,7 +188,7 @@
       background: #030406;
       border: 2.5px solid #334155;
       border-radius: 11px;
-      padding: 12px 6px;
+      padding: 11px 6px;
       text-align: center;
       box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.95);
       cursor: pointer;
@@ -213,12 +212,12 @@
     .center-controls {
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 5px;
     }
 
     .btn-ctrl {
       width: 100%;
-      padding: 10px 6px;
+      padding: 9px 6px;
       font-size: 13px;
       font-weight: 800;
       border: none;
@@ -235,29 +234,32 @@
     .btn-reset { background: #b91c1c; }
 
     .center-logo-wrap {
-      margin-top: auto;
+      flex: 1;
+      min-height: 120px;
+      width: 100%;
       padding-top: 4px;
       display: flex;
-      align-items: center;
+      align-items: stretch;
       justify-content: center;
-      min-height: 58px;
     }
 
     .center-logo {
-      max-width: 100%;
-      max-height: 115px;
-      width: auto;
-      height: auto;
+      width: 100%;
+      height: 100%;
+      min-height: clamp(120px, 23dvh, 230px);
       object-fit: contain;
       border-radius: 12px;
-      opacity: 0.96;
+      background: #090b10;
+      border: 1px solid #262e3d;
+      padding: 4px;
+      opacity: 0.98;
     }
 
     .modal-backdrop {
       display: none;
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.84);
+      background: rgba(0, 0, 0, 0.86);
       z-index: 999;
       align-items: center;
       justify-content: center;
@@ -268,28 +270,28 @@
 
     .modal-card {
       width: 100%;
-      max-width: 580px;
+      max-width: 760px;
       background: #14171f;
       border: 2px solid #475569;
-      border-radius: 14px;
-      padding: 16px;
+      border-radius: 16px;
+      padding: 20px;
       display: flex;
       flex-direction: column;
-      gap: 12px;
-      max-height: 90dvh;
+      gap: 14px;
+      max-height: 92dvh;
       overflow-y: auto;
     }
 
-    .modal-card.split-card { max-width: 820px; }
+    .modal-card.split-card { max-width: 840px; }
     .modal-card.time-card { max-width: 460px; }
 
     .modal-top {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      font-size: 20px;
+      font-size: 24px;
       font-weight: 900;
-      gap: 8px;
+      gap: 10px;
       flex-wrap: wrap;
     }
 
@@ -300,7 +302,7 @@
       color: #fff;
       border: none;
       border-radius: 8px;
-      padding: 7px 14px;
+      padding: 8px 16px;
       font-weight: 800;
       cursor: pointer;
     }
@@ -345,49 +347,42 @@
     }
 
     .scorer-bar {
-      direction: rtl;
+      direction: ltr;
       background: #0d1016;
-      border: 1px solid #334155;
-      border-radius: 12px;
+      border: 1.5px solid #334155;
+      border-radius: 14px;
       padding: 12px;
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
-
-    .scorer-label {
-      font-size: 15px;
-      font-weight: 800;
-      color: #e2e8f0;
+      justify-content: center;
     }
 
     .scorer-actions {
-      display: flex;
-      gap: 10px;
-      align-items: center;
+      width: 100%;
+      direction: ltr;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
     }
 
     .btn-goal-plus, .btn-goal-minus {
-      min-width: 88px;
-      height: 58px;
-      border-radius: 11px;
-      border: none;
-      font-size: 34px;
+      width: 100%;
+      height: 86px;
+      border-radius: 14px;
+      border: 2px solid rgba(255, 255, 255, 0.14);
+      font-size: 56px;
       font-weight: 900;
       cursor: pointer;
       line-height: 1;
+      color: #facc15;
     }
 
     .btn-goal-plus {
-      background: #16a34a;
-      color: #ffffff;
+      background: #0f766e;
     }
 
     .btn-goal-minus {
-      background: #991b1b;
-      color: #ffffff;
+      background: #dc2626;
     }
 
     .btn-goal-plus:disabled, .btn-goal-minus:disabled {
@@ -496,19 +491,19 @@
 
     .small-input {
       flex: 1;
-      height: 40px;
+      height: 44px;
       background: #0a0c10;
       color: #fff;
       border: 1.5px solid #475569;
       border-radius: 8px;
       padding: 0 12px;
-      font-size: 15px;
+      font-size: 16px;
       outline: none;
     }
 
     .btn-add {
-      height: 40px;
-      padding: 0 16px;
+      height: 44px;
+      padding: 0 18px;
       background: #2563eb;
       color: #fff;
       border: none;
@@ -520,21 +515,22 @@
     .players-list {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
-      gap: 8px;
-      max-height: 320px;
+      gap: 10px;
+      max-height: 460px;
       overflow-y: auto;
     }
 
-    .player-chip { display: flex; gap: 5px; }
+    .player-chip { display: flex; gap: 6px; }
 
     .chip-select {
       flex: 1;
-      padding: 11px 8px;
+      padding: 16px 12px;
       background: #202530;
       color: #fff;
       border: 2px solid #3f4a5f;
-      border-radius: 8px;
-      font-weight: 700;
+      border-radius: 11px;
+      font-size: 18px;
+      font-weight: 800;
       cursor: pointer;
       text-align: center;
     }
@@ -545,11 +541,12 @@
     }
 
     .chip-del {
-      width: 34px;
+      width: 44px;
       background: #2a1215;
       color: #fca5a5;
       border: 1px solid #7f1d1d;
-      border-radius: 8px;
+      border-radius: 11px;
+      font-size: 20px;
       font-weight: 900;
       cursor: pointer;
     }
@@ -593,11 +590,12 @@
     .top-scorer { color: #facc15; font-weight: 900; }
 
     @media (max-width: 860px) {
-      .arena-grid { grid-template-columns: minmax(0, 1fr) 128px minmax(0, 1fr); gap: 4px; }
+      .arena-grid { grid-template-columns: minmax(0, 1fr) 136px minmax(0, 1fr); gap: 4px; }
       .team-header-btn { font-size: clamp(11px, 2.6vw, 15px); letter-spacing: 0.5px; padding: 6px 5px; }
       .score-box { font-size: clamp(180px, 56dvh, 480px); }
-      .center-logo { max-height: 76px; }
-      .btn-goal-plus, .btn-goal-minus { min-width: 72px; height: 52px; font-size: 30px; }
+      .center-logo { min-height: 92px; }
+      .btn-goal-plus, .btn-goal-minus { height: 74px; font-size: 46px; }
+      .chip-select { padding: 14px 10px; font-size: 16px; }
       .players-list, .split-columns { grid-template-columns: 1fr; }
     }
   </style>
@@ -717,10 +715,9 @@
       </div>
 
       <div class="scorer-bar">
-        <span id="scorerStatus" class="scorer-label">اختر صاحب الهدف أولًا</span>
         <div class="scorer-actions">
-          <button id="btnGoalPlus" class="btn-goal-plus" type="button" disabled onclick="applyScorerGoal(1)">+</button>
-          <button id="btnGoalMinus" class="btn-goal-minus" type="button" disabled onclick="applyScorerGoal(-1)">-</button>
+          <button id="btnGoalMinus" class="btn-goal-minus" type="button" disabled onclick="applyScorerGoal(-1)" title="ناقص هدف">-</button>
+          <button id="btnGoalPlus" class="btn-goal-plus" type="button" disabled onclick="applyScorerGoal(1)" title="إضافة هدف">+</button>
         </div>
       </div>
 
@@ -755,7 +752,7 @@
   </div>
 
   <script>
-    const STORAGE_KEY = "fc_marsom_v21_state";
+    const STORAGE_KEY = "fc_marsom_v23_state";
     const PRESET_KEY = "fc_marsom_weekly_preset_v1";
     const DURATIONS = [15, 25, 35, 45];
 
@@ -974,6 +971,7 @@
 
     function openPlayerModal(team) {
       activeModalTeam = team;
+      setSelectedPlayer(team, "");
       document.getElementById("modalTitle").textContent =
         team === "orange" ? "ORANGE TEAM — Spieler" : "GREEN TEAM — Spieler";
       document.getElementById("playerModal").classList.add("open");
@@ -996,14 +994,21 @@
         if (activeModalTeam === "orange") state.scoreOrange += 1;
         else state.scoreGreen += 1;
         playGoalSound();
-      } else if (delta < 0 && currentGoals > 0) {
+        setSelectedPlayer(activeModalTeam, "");
+        saveState();
+        renderAll();
+        closeModal("playerModal");
+        return;
+      }
+
+      if (delta < 0 && currentGoals > 0) {
         state.goals[scorer] = currentGoals - 1;
         if (activeModalTeam === "orange") state.scoreOrange = Math.max(0, state.scoreOrange - 1);
         else state.scoreGreen = Math.max(0, state.scoreGreen - 1);
+        setSelectedPlayer(activeModalTeam, "");
+        saveState();
+        renderAll();
       }
-
-      saveState();
-      renderAll();
     }
 
     function addPlayerFromModal() {
@@ -1035,19 +1040,11 @@
       const selected = getSelectedPlayer(activeModalTeam);
       const goals = selected ? (state.goals[selected] || 0) : 0;
 
-      const statusEl = document.getElementById("scorerStatus");
       const plusBtn = document.getElementById("btnGoalPlus");
       const minusBtn = document.getElementById("btnGoalMinus");
 
-      if (selected) {
-        statusEl.textContent = `اللاعب: ${selected} (${goals})`;
-        plusBtn.disabled = false;
-        minusBtn.disabled = goals <= 0;
-      } else {
-        statusEl.textContent = "اختر صاحب الهدف أولًا";
-        plusBtn.disabled = true;
-        minusBtn.disabled = true;
-      }
+      plusBtn.disabled = !selected;
+      minusBtn.disabled = !selected || goals <= 0;
 
       const listEl = document.getElementById("modalPlayersList");
       listEl.innerHTML = "";
