@@ -212,8 +212,8 @@
 
     .btn-ctrl {
       width: 100%;
-      padding: 10px 6px;
-      font-size: 13px;
+      padding: 11px 6px;
+      font-size: 13.5px;
       font-weight: 800;
       border: none;
       border-radius: 9px;
@@ -224,8 +224,6 @@
     .btn-start { background: #2563eb; }
     .btn-start.running { background: #d97706; }
     .btn-names { background: #0f766e; }
-    .btn-crowd { background: #b45309; }
-    .btn-crowd.active { background: #f59e0b; color: #090a0d; }
     .btn-report { background: #15803d; }
     .btn-reset { background: #b91c1c; }
 
@@ -619,7 +617,7 @@
       <div class="modal-top">
         <span>نتيجة التقسيم التلقائي</span>
         <div class="modal-actions">
-          <button id="btnResplitTeams" class="modal-resplit" type="button">إعادة التقسيم</button>
+          <button id="btnResplitTeams" class="modal-resplit" type="button" onclick="splitAndOpenModal()">إعادة التقسيم</button>
           <button class="modal-close" type="button" onclick="closeModal('splitModal')">إغلاق</button>
         </div>
       </div>
@@ -678,7 +676,7 @@
   </div>
 
   <script>
-    const STORAGE_KEY = "fc_marsom_v32_state";
+    const STORAGE_KEY = "fc_marsom_v33_state";
     const PRESET_KEY = "fc_marsom_weekly_preset_v1";
     const DURATIONS = [15, 25, 35, 45];
 
@@ -688,7 +686,6 @@
     let swapPick = null;
     let audioCtx = null;
     let fallbackAudio = null;
-    let activeCrowdAudio = null;
     let timerInterval = null;
 
     let state = {
@@ -704,13 +701,12 @@
       remainingSeconds: 15 * 60,
       running: false,
       soundEnabled: true,
-      crowdPlaying: false,
       statsOpen: false
     };
 
     function saveState() {
       try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...state, crowdPlaying: false }));
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       } catch (e) {}
     }
 
@@ -719,7 +715,7 @@
         const raw = localStorage.getItem(STORAGE_KEY);
         if (!raw) return;
         const parsed = JSON.parse(raw);
-        state = { ...state, ...parsed, crowdPlaying: false };
+        state = { ...state, ...parsed };
         if (!DURATIONS.includes(state.matchMinutes)) state.matchMinutes = 15;
         if (typeof state.remainingSeconds !== "number") state.remainingSeconds = state.matchMinutes * 60;
         if (!Array.isArray(state.roster)) state.roster = [];
@@ -842,7 +838,6 @@
       osc.stop(now + 1.15);
     }
 
-    // الصفارة الخارجية فقط (مع احتياطي بسيط)
     function playGoalSound() {
       if (!state.soundEnabled) return;
       tryPlayAudioCandidates(
@@ -851,43 +846,6 @@
         1.0,
         null,
         () => playFallbackWhistle()
-      );
-    }
-
-    function stopCrowdSound() {
-      if (activeCrowdAudio) {
-        try {
-          activeCrowdAudio.pause();
-          activeCrowdAudio.currentTime = 0;
-        } catch (e) {}
-        activeCrowdAudio = null;
-      }
-      state.crowdPlaying = false;
-      renderCrowdButton();
-    }
-
-    function toggleCrowdSound() {
-      if (state.crowdPlaying) {
-        stopCrowdSound();
-        return;
-      }
-      if (!state.soundEnabled) {
-        alert("الصوت مكتوم حاليًا. فعّله من نافذة الوقت أولًا.");
-        return;
-      }
-      tryPlayAudioCandidates(
-        ["./crowd.mp3", "./crowd.mp4", "./crowd.ogg"],
-        true,
-        0.85,
-        (audio) => {
-          activeCrowdAudio = audio;
-          state.crowdPlaying = true;
-          renderCrowdButton();
-        },
-        () => {
-          state.crowdPlaying = false;
-          renderCrowdButton();
-        }
       );
     }
 
@@ -918,7 +876,7 @@
     function selectScorer(name) {
       setSelectedPlayer(activeModalTeam, name);
       saveState();
-      renderAll();
+      renderModalPlayers();
     }
 
     function applyScorerGoal(delta) {
@@ -956,7 +914,8 @@
       setSelectedPlayer(activeModalTeam, name);
       input.value = "";
       saveState();
-      renderAll();
+      renderModalPlayers();
+      renderStats();
     }
 
     function deletePlayerFromTeam(name) {
@@ -965,7 +924,8 @@
       if (state.selectedOrange === name) state.selectedOrange = "";
       if (state.selectedGreen === name) state.selectedGreen = "";
       saveState();
-      renderAll();
+      renderModalPlayers();
+      renderStats();
     }
 
     function renderModalPlayers() {
@@ -1002,6 +962,7 @@
 
     function addRosterNames() {
       const input = document.getElementById("rosterInput");
+      if (!input) return;
       const raw = input.value.trim();
       if (!raw) return;
       raw.split(/[,،\n]+/).map(s => s.trim()).filter(Boolean).forEach(n => {
@@ -1009,7 +970,7 @@
       });
       input.value = "";
       saveState();
-      renderAll();
+      renderRosterList();
     }
 
     function removeRosterName(name) {
@@ -1019,7 +980,8 @@
       if (state.selectedOrange === name) state.selectedOrange = "";
       if (state.selectedGreen === name) state.selectedGreen = "";
       saveState();
-      renderAll();
+      renderRosterList();
+      renderStats();
     }
 
     function renderRosterList() {
@@ -1057,7 +1019,7 @@
         if (Array.isArray(list)) {
           state.roster = list;
           saveState();
-          renderAll();
+          renderRosterList();
         }
       } catch (e) {}
     }
@@ -1073,7 +1035,27 @@
     function toggleStats() {
       state.statsOpen = !state.statsOpen;
       saveState();
-      renderAll();
+      renderStats();
+    }
+
+    function renderStats() {
+      const statsWrap = document.getElementById("statsWrap");
+      statsWrap.classList.toggle("open", state.statsOpen);
+      document.getElementById("toggleStatsBtn").textContent = state.statsOpen ? "إخفاء الإحصائيات" : "إظهار الإحصائيات";
+
+      const allEntries = [
+        ...state.orangeTeam.map(p => ({ p, t: "Orange", g: state.goals[p] || 0 })),
+        ...state.greenTeam.map(p => ({ p, t: "Green", g: state.goals[p] || 0 }))
+      ];
+      const maxGoals = Math.max(0, ...allEntries.map(x => x.g));
+      const statsBody = document.getElementById("statsBody");
+      statsBody.innerHTML = "";
+      allEntries.forEach(item => {
+        const isTop = maxGoals > 0 && item.g === maxGoals;
+        const tr = document.createElement("tr");
+        tr.innerHTML = `<td class="${isTop ? "top-scorer" : ""}">${isTop ? "★ " : ""}${item.p}</td><td>${item.t}</td><td>${item.g}</td>`;
+        statsBody.appendChild(tr);
+      });
     }
 
     function syncTimerInterval() {
@@ -1083,7 +1065,7 @@
         if (state.remainingSeconds > 0) {
           state.remainingSeconds -= 1;
           saveState();
-          renderAll();
+          document.getElementById("liveTimer").textContent = formatTime(state.remainingSeconds);
         } else {
           state.running = false;
           clearInterval(timerInterval);
@@ -1103,7 +1085,6 @@
     }
 
     function resetMatch() {
-      stopCrowdSound();
       state.running = false;
       clearInterval(timerInterval);
       state.remainingSeconds = state.matchMinutes * 60;
@@ -1160,31 +1141,9 @@
       const timerBtn = document.getElementById("toggleTimerBtn");
       timerBtn.textContent = state.running ? "Pause" : "Start / Pause";
       timerBtn.classList.toggle("running", state.running);
-      renderCrowdButton();
 
-      const statsWrap = document.getElementById("statsWrap");
-      statsWrap.classList.toggle("open", state.statsOpen);
-      document.getElementById("toggleStatsBtn").textContent = state.statsOpen ? "إخفاء الإحصائيات" : "إظهار الإحصائيات";
-
-      const allEntries = [
-        ...state.orangeTeam.map(p => ({ p, t: "Orange", g: state.goals[p] || 0 })),
-        ...state.greenTeam.map(p => ({ p, t: "Green", g: state.goals[p] || 0 }))
-      ];
-      const maxGoals = Math.max(0, ...allEntries.map(x => x.g));
-      const statsBody = document.getElementById("statsBody");
-      statsBody.innerHTML = "";
-      allEntries.forEach(item => {
-        const isTop = maxGoals > 0 && item.g === maxGoals;
-        const tr = document.createElement("tr");
-        tr.innerHTML = `<td class="${isTop ? "top-scorer" : ""}">${isTop ? "★ " : ""}${item.p}</td><td>${item.t}</td><td>${item.g}</td>`;
-        statsBody.appendChild(tr);
-      });
-
+      renderStats();
       requestAnimationFrame(fitScoreBoxes);
-      if (document.getElementById("timeModal").classList.contains("open")) renderTimeModal();
-      if (document.getElementById("splitModal").classList.contains("open")) renderSplitModal();
-      if (document.getElementById("playerModal").classList.contains("open")) renderModalPlayers();
-      if (document.getElementById("rosterModal").classList.contains("open")) renderRosterList();
     }
 
     function openTimeModal() {
@@ -1218,7 +1177,6 @@
 
     function toggleSound() {
       state.soundEnabled = !state.soundEnabled;
-      if (!state.soundEnabled) stopCrowdSound();
       saveState();
       renderTimeModal();
       setSoundStatus(state.soundEnabled ? "الصوت مفعّل" : "الصوت مكتوم");
@@ -1272,7 +1230,8 @@
       saveState();
       closeModal("rosterModal");
       document.getElementById("splitModal").classList.add("open");
-      renderAll();
+      renderSplitModal();
+      renderStats();
     }
 
     function handleSwapClick(team, index) {
@@ -1296,7 +1255,8 @@
       swapPick = null;
       document.getElementById("swapHint").textContent = "تم التبديل بنجاح";
       saveState();
-      renderAll();
+      renderSplitModal();
+      renderStats();
     }
 
     function renderSplitModal() {
@@ -1324,7 +1284,20 @@
       });
     }
 
-    document.getElementById("btnResplitTeams").addEventListener("click", splitAndOpenModal);
+    document.getElementById("rosterInput")?.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        addRosterNames();
+      }
+    });
+
+    document.getElementById("modalPlayerInput")?.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        addPlayerFromModal();
+      }
+    });
+
     window.addEventListener("resize", () => requestAnimationFrame(fitScoreBoxes));
 
     if ("serviceWorker" in navigator) {
