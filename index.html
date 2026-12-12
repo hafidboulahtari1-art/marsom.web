@@ -147,7 +147,7 @@
     .score-box {
       background: transparent;
       border: none;
-      padding: 0;
+      padding: 0 8px;
       flex: 1;
       width: 100%;
       min-height: 0;
@@ -156,10 +156,20 @@
       justify-content: center;
       font-size: clamp(230px, 74dvh, 980px);
       font-weight: 900;
-      line-height: 0.72;
+      line-height: 0.78;
+      letter-spacing: -0.03em;
       font-variant-numeric: tabular-nums;
+      white-space: nowrap;
       overflow: hidden;
       user-select: none;
+    }
+
+    .score-box.digits-2 {
+      letter-spacing: -0.05em;
+    }
+
+    .score-box.digits-3 {
+      letter-spacing: -0.06em;
     }
 
     .orange-score { color: var(--orange); }
@@ -377,13 +387,8 @@
       color: #facc15;
     }
 
-    .btn-goal-plus {
-      background: #0f766e;
-    }
-
-    .btn-goal-minus {
-      background: #dc2626;
-    }
+    .btn-goal-plus { background: #0f766e; }
+    .btn-goal-minus { background: #dc2626; }
 
     .btn-goal-plus:disabled, .btn-goal-minus:disabled {
       opacity: 0.35;
@@ -752,7 +757,7 @@
   </div>
 
   <script>
-    const STORAGE_KEY = "fc_marsom_v23_state";
+    const STORAGE_KEY = "fc_marsom_v24_state";
     const PRESET_KEY = "fc_marsom_weekly_preset_v1";
     const DURATIONS = [15, 25, 35, 45];
 
@@ -1216,16 +1221,28 @@
         { el: document.getElementById("scoreGreen"), val: String(state.scoreGreen) }
       ];
       const isMobile = window.innerWidth <= 860;
-      const minSize = isMobile ? 160 : 220;
-      const maxSize = isMobile ? 520 : 1050;
 
       pairs.forEach(({ el, val }) => {
         if (!el) return;
         const rect = el.getBoundingClientRect();
         if (!rect.width || !rect.height) return;
+
         const digits = Math.max(1, val.length);
-        const byHeight = rect.height * 1.18;
-        const byWidth = (rect.width * 1.55) / (digits * 0.72);
+        el.classList.toggle("digits-2", digits === 2);
+        el.classList.toggle("digits-3", digits >= 3);
+
+        const usableWidth = Math.max(40, rect.width - 16);
+        const byHeight = rect.height * 1.12;
+        const widthFactor = digits === 1 ? 1.45 : (digits === 2 ? 0.88 : 0.62);
+        const byWidth = usableWidth * widthFactor;
+
+        const minSize = isMobile
+          ? (digits === 1 ? 160 : digits === 2 ? 78 : 54)
+          : (digits === 1 ? 220 : digits === 2 ? 110 : 76);
+        const maxSize = isMobile
+          ? (digits === 1 ? 480 : digits === 2 ? 210 : 140)
+          : (digits === 1 ? 980 : digits === 2 ? 420 : 280);
+
         const target = Math.max(minSize, Math.min(maxSize, Math.min(byHeight, byWidth)));
         el.style.fontSize = `${Math.round(target)}px`;
       });
