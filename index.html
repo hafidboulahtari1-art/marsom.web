@@ -23,7 +23,7 @@
       --text: #ffffff;
     }
 
-    * {
+    *, *::before, *::after {
       box-sizing: border-box;
       -webkit-tap-highlight-color: transparent;
     }
@@ -96,7 +96,7 @@
 
     .arena-grid {
       display: grid;
-      grid-template-columns: minmax(0, 1fr) 220px minmax(0, 1fr);
+      grid-template-columns: minmax(0, 1fr) 210px minmax(0, 1fr);
       gap: 8px;
       align-items: stretch;
       flex: 1;
@@ -111,7 +111,7 @@
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 6px;
+      gap: 8px;
       min-width: 0;
       min-height: 0;
       overflow: hidden;
@@ -120,10 +120,10 @@
     .team-header {
       background: transparent;
       border: none;
-      padding: 6px 4px;
+      padding: 4px 4px;
       width: 100%;
       text-align: center;
-      font-size: clamp(16px, 2.2vw, 32px);
+      font-size: clamp(18px, 2.5vw, 34px);
       font-weight: 900;
       letter-spacing: clamp(1px, 0.4vw, 6px);
       text-transform: uppercase;
@@ -145,9 +145,9 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: clamp(120px, 32dvh, 480px);
+      font-size: clamp(160px, 46dvh, 620px);
       font-weight: 900;
-      line-height: 0.82;
+      line-height: 0.78;
       font-variant-numeric: tabular-nums;
       overflow: hidden;
       user-select: none;
@@ -156,44 +156,20 @@
     .orange-score { color: var(--orange); }
     .green-score { color: var(--green); }
 
-    .action-row {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      flex-shrink: 0;
-    }
-
-    .btn-action {
-      height: 46px;
-      font-size: 30px;
-      font-weight: 800;
-      background: var(--btn-dark);
-      border: 1px solid #3f4654;
-      border-radius: 8px;
-      cursor: pointer;
-      line-height: 1;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .btn-orange-action { color: var(--orange); }
-    .btn-green-action { color: var(--green); }
-
     .btn-spieler {
       width: 100%;
-      height: 40px;
+      height: 48px;
       background: var(--btn);
       color: #ffffff;
       border: 1.5px solid #475569;
-      border-radius: 8px;
-      font-size: 14px;
-      font-weight: 800;
+      border-radius: 10px;
+      font-size: 16px;
+      font-weight: 900;
       cursor: pointer;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
-      padding: 0 10px;
+      padding: 0 12px;
       flex-shrink: 0;
     }
 
@@ -348,6 +324,55 @@
       color: #cbd5e1;
       text-align: center;
       min-height: 18px;
+    }
+
+    .scorer-bar {
+      background: #0d1016;
+      border: 1px solid #334155;
+      border-radius: 10px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .scorer-label {
+      font-size: 14px;
+      font-weight: 800;
+      color: #e2e8f0;
+    }
+
+    .scorer-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .btn-goal-plus, .btn-goal-minus {
+      min-width: 64px;
+      height: 44px;
+      border-radius: 9px;
+      border: none;
+      font-size: 26px;
+      font-weight: 900;
+      cursor: pointer;
+      line-height: 1;
+    }
+
+    .btn-goal-plus {
+      background: #16a34a;
+      color: #ffffff;
+    }
+
+    .btn-goal-minus {
+      background: #991b1b;
+      color: #ffffff;
+    }
+
+    .btn-goal-plus:disabled, .btn-goal-minus:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
     }
 
     .time-options {
@@ -549,9 +574,8 @@
 
     @media (max-width: 860px) {
       .arena-grid { grid-template-columns: minmax(0, 1fr) 136px minmax(0, 1fr); gap: 5px; }
-      .team-header { font-size: clamp(11px, 2.7vw, 15px); letter-spacing: 0.5px; }
-      .score-box { font-size: clamp(90px, 24dvh, 230px); }
-      .btn-action { height: 42px; font-size: 26px; }
+      .team-header { font-size: clamp(12px, 2.8vw, 16px); letter-spacing: 0.5px; }
+      .score-box { font-size: clamp(120px, 34dvh, 300px); }
       .players-list, .split-columns { grid-template-columns: 1fr; }
     }
   </style>
@@ -568,10 +592,6 @@
       <div class="team-panel">
         <div class="team-header orange-title">ORANGE TEAM</div>
         <div id="scoreOrange" class="score-box orange-score">0</div>
-        <div class="action-row">
-          <button class="btn-action btn-orange-action" type="button" onclick="changeScore('orange', 1)">+</button>
-          <button class="btn-action btn-orange-action" type="button" onclick="changeScore('orange', -1)">-</button>
-        </div>
         <button id="btnSpielerOrange" class="btn-spieler" type="button" onclick="openPlayerModal('orange')">Spieler</button>
       </div>
 
@@ -592,10 +612,6 @@
       <div class="team-panel">
         <div class="team-header green-title">GREEN TEAM</div>
         <div id="scoreGreen" class="score-box green-score">0</div>
-        <div class="action-row">
-          <button class="btn-action btn-green-action" type="button" onclick="changeScore('green', 1)">+</button>
-          <button class="btn-action btn-green-action" type="button" onclick="changeScore('green', -1)">-</button>
-        </div>
         <button id="btnSpielerGreen" class="btn-spieler" type="button" onclick="openPlayerModal('green')">Spieler</button>
       </div>
     </div>
@@ -668,6 +684,14 @@
         <button class="modal-close" type="button" onclick="closeModal('playerModal')">إغلاق</button>
       </div>
 
+      <div class="scorer-bar">
+        <span id="scorerStatus" class="scorer-label">اختر صاحب الهدف أولًا</span>
+        <div class="scorer-actions">
+          <button id="btnGoalPlus" class="btn-goal-plus" type="button" disabled onclick="applyScorerGoal(1)">+</button>
+          <button id="btnGoalMinus" class="btn-goal-minus" type="button" disabled onclick="applyScorerGoal(-1)">-</button>
+        </div>
+      </div>
+
       <div class="add-row">
         <input id="modalPlayerInput" class="small-input" type="text" placeholder="أضف اسم لاعب..." />
         <button class="btn-add" type="button" onclick="addPlayerFromModal()">إضافة</button>
@@ -699,7 +723,7 @@
   </div>
 
   <script>
-    const STORAGE_KEY = "fc_marsom_v17_state";
+    const STORAGE_KEY = "fc_marsom_v18_state";
     const PRESET_KEY = "fc_marsom_weekly_preset_v1";
     const DURATIONS = [15, 25, 35, 45];
 
@@ -709,6 +733,7 @@
     let swapPick = null;
     let audioCtx = null;
     let fallbackAudio = null;
+    let timerInterval = null;
 
     let state = {
       scoreOrange: 0,
@@ -741,6 +766,7 @@
         if (!Array.isArray(state.roster)) state.roster = [];
         if (!Array.isArray(state.orangeTeam)) state.orangeTeam = [];
         if (!Array.isArray(state.greenTeam)) state.greenTeam = [];
+        if (!state.goals || typeof state.goals !== "object") state.goals = {};
       } catch (e) {}
     }
 
@@ -866,12 +892,12 @@
             osc.type = "triangle";
             osc.frequency.setValueAtTime(freq, now + i * 0.11);
             gain.gain.setValueAtTime(0.001, now + i * 0.11);
-            gain.gain.linearRampToValueAtTime(0.26, now + i * 0.11 + 0.02);
-            gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.11 + 0.16);
+            gain.gain.linearRampToValueAtTime(0.28, now + i * 0.11 + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.11 + 0.17);
             osc.connect(gain);
             gain.connect(audioCtx.destination);
             osc.start(now + i * 0.11);
-            osc.stop(now + i * 0.11 + 0.17);
+            osc.stop(now + i * 0.11 + 0.18);
           });
         }
       } catch (e) {}
@@ -891,6 +917,268 @@
       } else {
         document.exitFullscreen?.().catch(() => {});
       }
+    }
+
+    function closeModal(id) {
+      document.getElementById(id)?.classList.remove("open");
+    }
+
+    function closeModalOnBackdrop(event, id) {
+      if (event.target.id === id) closeModal(id);
+    }
+
+    function getSelectedPlayer(team) {
+      return team === "orange" ? state.selectedOrange : state.selectedGreen;
+    }
+
+    function setSelectedPlayer(team, name) {
+      if (team === "orange") state.selectedOrange = name;
+      else state.selectedGreen = name;
+    }
+
+    function getTeamList(team) {
+      return team === "orange" ? state.orangeTeam : state.greenTeam;
+    }
+
+    function openPlayerModal(team) {
+      activeModalTeam = team;
+      document.getElementById("modalTitle").textContent =
+        team === "orange" ? "Spieler — ORANGE TEAM" : "Spieler — GREEN TEAM";
+      document.getElementById("playerModal").classList.add("open");
+      renderModalPlayers();
+    }
+
+    function selectScorer(name) {
+      setSelectedPlayer(activeModalTeam, name);
+      saveState();
+      renderAll();
+    }
+
+    function applyScorerGoal(delta) {
+      const scorer = getSelectedPlayer(activeModalTeam);
+      if (!scorer) return;
+
+      const currentGoals = state.goals[scorer] || 0;
+      if (delta > 0) {
+        state.goals[scorer] = currentGoals + 1;
+        if (activeModalTeam === "orange") state.scoreOrange += 1;
+        else state.scoreGreen += 1;
+        playGoalSound();
+      } else if (delta < 0 && currentGoals > 0) {
+        state.goals[scorer] = currentGoals - 1;
+        if (activeModalTeam === "orange") state.scoreOrange = Math.max(0, state.scoreOrange - 1);
+        else state.scoreGreen = Math.max(0, state.scoreGreen - 1);
+      }
+
+      saveState();
+      renderAll();
+    }
+
+    function addPlayerFromModal() {
+      const input = document.getElementById("modalPlayerInput");
+      const name = input.value.trim();
+      if (!name) return;
+
+      const teamList = getTeamList(activeModalTeam);
+      if (!teamList.includes(name)) teamList.push(name);
+      if (!state.roster.includes(name)) state.roster.push(name);
+      setSelectedPlayer(activeModalTeam, name);
+
+      input.value = "";
+      saveState();
+      renderAll();
+    }
+
+    function deletePlayerFromTeam(name) {
+      state.orangeTeam = state.orangeTeam.filter(p => p !== name);
+      state.greenTeam = state.greenTeam.filter(p => p !== name);
+      if (state.selectedOrange === name) state.selectedOrange = "";
+      if (state.selectedGreen === name) state.selectedGreen = "";
+      saveState();
+      renderAll();
+    }
+
+    function renderModalPlayers() {
+      const teamList = getTeamList(activeModalTeam);
+      const selected = getSelectedPlayer(activeModalTeam);
+      const goals = selected ? (state.goals[selected] || 0) : 0;
+
+      const statusEl = document.getElementById("scorerStatus");
+      const plusBtn = document.getElementById("btnGoalPlus");
+      const minusBtn = document.getElementById("btnGoalMinus");
+
+      if (selected) {
+        statusEl.textContent = `صاحب الهدف: ${selected} (${goals})`;
+        plusBtn.disabled = false;
+        minusBtn.disabled = goals <= 0;
+      } else {
+        statusEl.textContent = "اختر صاحب الهدف أولًا";
+        plusBtn.disabled = true;
+        minusBtn.disabled = true;
+      }
+
+      const listEl = document.getElementById("modalPlayersList");
+      listEl.innerHTML = "";
+      teamList.forEach(name => {
+        const chip = document.createElement("div");
+        chip.className = "player-chip";
+
+        const selBtn = document.createElement("button");
+        selBtn.type = "button";
+        selBtn.className = `chip-select ${selected === name ? "active" : ""}`;
+        selBtn.textContent = `${name} (${state.goals[name] || 0})`;
+        selBtn.onclick = () => selectScorer(name);
+
+        const delBtn = document.createElement("button");
+        delBtn.type = "button";
+        delBtn.className = "chip-del";
+        delBtn.textContent = "×";
+        delBtn.onclick = () => deletePlayerFromTeam(name);
+
+        chip.appendChild(selBtn);
+        chip.appendChild(delBtn);
+        listEl.appendChild(chip);
+      });
+    }
+
+    function openRosterModal() {
+      document.getElementById("rosterModal").classList.add("open");
+      renderRosterList();
+    }
+
+    function addRosterNames() {
+      const input = document.getElementById("rosterInput");
+      const raw = input.value.trim();
+      if (!raw) return;
+
+      const names = raw.split(/[,،\n]+/).map(s => s.trim()).filter(Boolean);
+      names.forEach(n => {
+        if (!state.roster.includes(n)) state.roster.push(n);
+      });
+      input.value = "";
+      saveState();
+      renderAll();
+    }
+
+    function removeRosterName(name) {
+      state.roster = state.roster.filter(p => p !== name);
+      state.orangeTeam = state.orangeTeam.filter(p => p !== name);
+      state.greenTeam = state.greenTeam.filter(p => p !== name);
+      if (state.selectedOrange === name) state.selectedOrange = "";
+      if (state.selectedGreen === name) state.selectedGreen = "";
+      saveState();
+      renderAll();
+    }
+
+    function renderRosterList() {
+      const el = document.getElementById("rosterList");
+      el.innerHTML = "";
+      state.roster.forEach(name => {
+        const chip = document.createElement("div");
+        chip.className = "player-chip";
+
+        const label = document.createElement("div");
+        label.className = "chip-select";
+        label.textContent = name;
+
+        const del = document.createElement("button");
+        del.type = "button";
+        del.className = "chip-del";
+        del.textContent = "×";
+        del.onclick = () => removeRosterName(name);
+
+        chip.appendChild(label);
+        chip.appendChild(del);
+        el.appendChild(chip);
+      });
+    }
+
+    function saveWeeklyPreset() {
+      try {
+        localStorage.setItem(PRESET_KEY, JSON.stringify(state.roster));
+        alert("تم حفظ القائمة الأسبوعية.");
+      } catch (e) {}
+    }
+
+    function loadWeeklyPreset() {
+      try {
+        const raw = localStorage.getItem(PRESET_KEY);
+        if (!raw) return alert("لا توجد قائمة أسبوعية محفوظة.");
+        const list = JSON.parse(raw);
+        if (Array.isArray(list)) {
+          state.roster = list;
+          saveState();
+          renderAll();
+        }
+      } catch (e) {}
+    }
+
+    function clearGoalsOnly() {
+      state.goals = {};
+      state.scoreOrange = 0;
+      state.scoreGreen = 0;
+      saveState();
+      renderAll();
+    }
+
+    function toggleStats() {
+      state.statsOpen = !state.statsOpen;
+      saveState();
+      renderAll();
+    }
+
+    function syncTimerInterval() {
+      clearInterval(timerInterval);
+      if (!state.running) return;
+      timerInterval = setInterval(() => {
+        if (state.remainingSeconds > 0) {
+          state.remainingSeconds -= 1;
+          saveState();
+          renderAll();
+        } else {
+          state.running = false;
+          clearInterval(timerInterval);
+          saveState();
+          renderAll();
+          playBuzzer();
+        }
+      }, 1000);
+    }
+
+    function toggleTimer() {
+      unlockAudio();
+      state.running = !state.running;
+      syncTimerInterval();
+      saveState();
+      renderAll();
+    }
+
+    function resetMatch() {
+      state.running = false;
+      clearInterval(timerInterval);
+      state.remainingSeconds = state.matchMinutes * 60;
+      state.scoreOrange = 0;
+      state.scoreGreen = 0;
+      state.selectedOrange = "";
+      state.selectedGreen = "";
+      state.goals = {};
+      saveState();
+      renderAll();
+    }
+
+    function sendWhatsAppReport() {
+      const lines = [
+        `FC-MarSom (${formatTime(state.matchMinutes * 60 - state.remainingSeconds)})`,
+        `ORANGE TEAM: ${state.scoreOrange}`,
+        `GREEN TEAM: ${state.scoreGreen}`
+      ];
+      const scorers = Object.entries(state.goals).filter(([, g]) => g > 0);
+      if (scorers.length) {
+        lines.push("Tore:");
+        scorers.forEach(([p, g]) => lines.push(`- ${p}: ${g}`));
+      }
+      const url = "https://wa.me/?text=" + encodeURIComponent(lines.join("\n"));
+      window.open(url, "_blank", "noopener,noreferrer");
     }
 
     function renderAll() {
@@ -952,6 +1240,7 @@
           state.matchMinutes = mins;
           state.remainingSeconds = mins * 60;
           state.running = false;
+          clearInterval(timerInterval);
           saveState();
           renderAll();
           closeModal("timeModal");
@@ -1083,271 +1372,13 @@
       });
     }
 
-    function openPlayerModal(team) {
-      activeModalTeam = team;
-      document.getElementById("modalTitle").textContent =
-        team === "orange" ? "Spieler - ORANGE TEAM" : "Spieler - GREEN TEAM";
-      document.getElementById("playerModal").classList.add("open");
-      renderModalPlayers();
-      setTimeout(() => document.getElementById("modalPlayerInput").focus(), 60);
-    }
-
-    function openRosterModal() {
-      document.getElementById("rosterModal").classList.add("open");
-      renderRosterList();
-      setTimeout(() => document.getElementById("rosterInput").focus(), 60);
-    }
-
-    function closeModal(id) {
-      if (id === "splitModal") swapPick = null;
-      document.getElementById(id).classList.remove("open");
-    }
-
-    function closeModalOnBackdrop(e, id) {
-      if (e.target.id === id) closeModal(id);
-    }
-
-    function renderModalPlayers() {
-      const list = activeModalTeam === "orange" ? state.orangeTeam : state.greenTeam;
-      const selected = activeModalTeam === "orange" ? state.selectedOrange : state.selectedGreen;
-      const container = document.getElementById("modalPlayersList");
-      container.innerHTML = "";
-
-      list.forEach(name => {
-        const row = document.createElement("div");
-        row.className = "player-chip";
-
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = `chip-select ${selected === name ? "active" : ""}`;
-        const g = state.goals[name] || 0;
-        btn.textContent = g > 0 ? `${name} (${g})` : name;
-        btn.onclick = () => {
-          if (activeModalTeam === "orange") state.selectedOrange = state.selectedOrange === name ? "" : name;
-          else state.selectedGreen = state.selectedGreen === name ? "" : name;
-          saveState();
-          renderAll();
-        };
-
-        const del = document.createElement("button");
-        del.type = "button";
-        del.className = "chip-del";
-        del.textContent = "×";
-        del.onclick = () => {
-          if (activeModalTeam === "orange") {
-            state.orangeTeam = state.orangeTeam.filter(p => p !== name);
-            if (state.selectedOrange === name) state.selectedOrange = "";
-          } else {
-            state.greenTeam = state.greenTeam.filter(p => p !== name);
-            if (state.selectedGreen === name) state.selectedGreen = "";
-          }
-          saveState();
-          renderAll();
-        };
-
-        row.appendChild(btn);
-        row.appendChild(del);
-        container.appendChild(row);
-      });
-    }
-
-    function addPlayerFromModal() {
-      const input = document.getElementById("modalPlayerInput");
-      const name = input.value.trim();
-      if (!name) return;
-
-      if (!state.roster.includes(name)) state.roster.push(name);
-      if (activeModalTeam === "orange" && !state.orangeTeam.includes(name)) state.orangeTeam.push(name);
-      if (activeModalTeam === "green" && !state.greenTeam.includes(name)) state.greenTeam.push(name);
-      if (!(name in state.goals)) state.goals[name] = 0;
-
-      input.value = "";
-      saveState();
-      renderAll();
-    }
-
-    function renderRosterList() {
-      const container = document.getElementById("rosterList");
-      container.innerHTML = "";
-
-      state.roster.forEach(name => {
-        const row = document.createElement("div");
-        row.className = "player-chip";
-
-        const label = document.createElement("div");
-        label.className = "chip-select";
-        label.textContent = name;
-
-        const del = document.createElement("button");
-        del.type = "button";
-        del.className = "chip-del";
-        del.textContent = "×";
-        del.onclick = () => {
-          state.roster = state.roster.filter(p => p !== name);
-          state.orangeTeam = state.orangeTeam.filter(p => p !== name);
-          state.greenTeam = state.greenTeam.filter(p => p !== name);
-          if (state.selectedOrange === name) state.selectedOrange = "";
-          if (state.selectedGreen === name) state.selectedGreen = "";
-          saveState();
-          renderAll();
-        };
-
-        row.appendChild(label);
-        row.appendChild(del);
-        container.appendChild(row);
-      });
-    }
-
-    function addRosterNames() {
-      const input = document.getElementById("rosterInput");
-      const raw = input.value.trim();
-      if (!raw) return;
-
-      const names = raw.split(/[,،\n]+/).map(s => s.trim()).filter(Boolean);
-      names.forEach(name => {
-        if (!state.roster.includes(name)) state.roster.push(name);
-        if (!(name in state.goals)) state.goals[name] = 0;
-      });
-
-      input.value = "";
-      saveState();
-      renderAll();
-    }
-
-    function saveWeeklyPreset() {
-      try {
-        localStorage.setItem(PRESET_KEY, JSON.stringify({
-          roster: state.roster,
-          orangeTeam: state.orangeTeam,
-          greenTeam: state.greenTeam
-        }));
-        alert("تم حفظ القائمة الأسبوعية.");
-      } catch (e) {}
-    }
-
-    function loadWeeklyPreset() {
-      try {
-        const raw = localStorage.getItem(PRESET_KEY);
-        if (!raw) {
-          alert("لا توجد قائمة أسبوعية محفوظة بعد.");
-          return;
-        }
-        const preset = JSON.parse(raw);
-        if (Array.isArray(preset.roster)) state.roster = preset.roster;
-        if (Array.isArray(preset.orangeTeam)) state.orangeTeam = preset.orangeTeam;
-        if (Array.isArray(preset.greenTeam)) state.greenTeam = preset.greenTeam;
-        state.selectedOrange = "";
-        state.selectedGreen = "";
-        saveState();
-        renderAll();
-      } catch (e) {}
-    }
-
-    function clearGoalsOnly() {
-      if (!confirm("تصفير الأهداف فقط مع الإبقاء على الأسماء؟")) return;
-      state.scoreOrange = 0;
-      state.scoreGreen = 0;
-      state.goals = {};
-      saveState();
-      renderAll();
-    }
-
-    function changeScore(team, delta) {
-      if (team === "orange") {
-        state.scoreOrange = Math.max(0, state.scoreOrange + delta);
-        if (delta > 0 && state.selectedOrange) {
-          state.goals[state.selectedOrange] = (state.goals[state.selectedOrange] || 0) + 1;
-        }
-      } else {
-        state.scoreGreen = Math.max(0, state.scoreGreen + delta);
-        if (delta > 0 && state.selectedGreen) {
-          state.goals[state.selectedGreen] = (state.goals[state.selectedGreen] || 0) + 1;
-        }
-      }
-      if (delta > 0) {
-        playGoalSound();
-      }
-      saveState();
-      renderAll();
-    }
-
-    function toggleTimer() {
-      unlockAudio();
-      if (!state.running && state.remainingSeconds <= 0) {
-        state.remainingSeconds = state.matchMinutes * 60;
-      }
-      state.running = !state.running;
-      saveState();
-      renderAll();
-    }
-
-    function toggleStats() {
-      state.statsOpen = !state.statsOpen;
-      saveState();
-      renderAll();
-    }
-
-    function resetMatch() {
-      if (!confirm("Spielstand, Timer und Tore zurücksetzen?")) return;
-      state.scoreOrange = 0;
-      state.scoreGreen = 0;
-      state.selectedOrange = "";
-      state.selectedGreen = "";
-      state.goals = {};
-      state.remainingSeconds = state.matchMinutes * 60;
-      state.running = false;
-      saveState();
-      renderAll();
-    }
-
-    function sendWhatsAppReport() {
-      const scorers = Object.entries(state.goals)
-        .filter(([, g]) => g > 0)
-        .map(([name, g]) => `- ${name}: ${g}`)
-        .join("\n");
-      const elapsedSec = Math.max(0, state.matchMinutes * 60 - state.remainingSeconds);
-
-      let text = `FC-MarSom Spielbericht\nZeit: ${formatTime(elapsedSec)}\nORANGE ${state.scoreOrange} : ${state.scoreGreen} GREEN`;
-      if (state.orangeTeam.length) text += `\n\nORANGE TEAM: ${state.orangeTeam.join(", ")}`;
-      if (state.greenTeam.length) text += `\nGREEN TEAM: ${state.greenTeam.join(", ")}`;
-      if (scorers) text += `\n\nTorschützen:\n${scorers}`;
-
-      window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, "_blank", "noopener,noreferrer");
-    }
-
     document.getElementById("btnSplitTeams").addEventListener("click", splitAndOpenModal);
     document.getElementById("btnResplitTeams").addEventListener("click", splitAndOpenModal);
 
-    document.getElementById("modalPlayerInput").addEventListener("keydown", e => {
-      if (e.key === "Enter") addPlayerFromModal();
-    });
-    document.getElementById("rosterInput").addEventListener("keydown", e => {
-      if (e.key === "Enter") addRosterNames();
-    });
-
-    setInterval(() => {
-      if (state.running) {
-        if (state.remainingSeconds > 1) {
-          state.remainingSeconds -= 1;
-        } else {
-          state.remainingSeconds = 0;
-          state.running = false;
-          playBuzzer();
-        }
-        saveState();
-        renderAll();
-      }
-    }, 1000);
-
-    if ("serviceWorker" in navigator) {
-      window.addEventListener("load", () => {
-        navigator.serviceWorker.register("./sw.js").catch(() => {});
-      });
-    }
-
-    setupClockLongPress();
     loadState();
+    setupClockLongPress();
     renderAll();
+    syncTimerInterval();
   </script>
 </body>
 </html>
