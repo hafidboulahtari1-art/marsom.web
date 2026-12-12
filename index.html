@@ -96,7 +96,7 @@
 
     .arena-grid {
       display: grid;
-      grid-template-columns: minmax(0, 1fr) 210px minmax(0, 1fr);
+      grid-template-columns: minmax(0, 1fr) 215px minmax(0, 1fr);
       gap: 8px;
       align-items: stretch;
       flex: 1;
@@ -107,7 +107,7 @@
       background: var(--panel);
       border: 1.5px solid var(--border);
       border-radius: 12px;
-      padding: 8px;
+      padding: 10px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
@@ -117,24 +117,32 @@
       overflow: hidden;
     }
 
-    .team-header {
-      background: transparent;
-      border: none;
-      padding: 4px 4px;
+    .team-header-btn {
+      background: #171b24;
+      border: 1.5px solid #3c4557;
+      border-radius: 10px;
+      padding: 8px 10px;
       width: 100%;
       text-align: center;
-      font-size: clamp(18px, 2.5vw, 34px);
+      font-size: clamp(16px, 2.3vw, 32px);
       font-weight: 900;
-      letter-spacing: clamp(1px, 0.4vw, 6px);
+      letter-spacing: clamp(1px, 0.35vw, 5px);
       text-transform: uppercase;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
       flex-shrink: 0;
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
     }
 
-    .orange-title { color: var(--orange); }
-    .green-title { color: var(--green); }
+    .team-header-btn:hover {
+      background: #202634;
+      transform: translateY(-1px);
+    }
+
+    .orange-title { color: var(--orange); border-color: rgba(255, 95, 31, 0.55); }
+    .green-title { color: var(--green); border-color: rgba(0, 255, 0, 0.45); }
 
     .score-box {
       background: transparent;
@@ -145,9 +153,9 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: clamp(160px, 46dvh, 620px);
+      font-size: clamp(180px, 56dvh, 720px);
       font-weight: 900;
-      line-height: 0.78;
+      line-height: 0.76;
       font-variant-numeric: tabular-nums;
       overflow: hidden;
       user-select: none;
@@ -156,23 +164,6 @@
     .orange-score { color: var(--orange); }
     .green-score { color: var(--green); }
 
-    .btn-spieler {
-      width: 100%;
-      height: 48px;
-      background: var(--btn);
-      color: #ffffff;
-      border: 1.5px solid #475569;
-      border-radius: 10px;
-      font-size: 16px;
-      font-weight: 900;
-      cursor: pointer;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-      padding: 0 12px;
-      flex-shrink: 0;
-    }
-
     .center-panel {
       background: var(--card);
       border: 1.5px solid var(--border);
@@ -180,17 +171,23 @@
       padding: 10px 8px;
       display: flex;
       flex-direction: column;
-      justify-content: flex-start;
+      justify-content: space-between;
       gap: 8px;
       min-height: 0;
       overflow-y: auto;
+    }
+
+    .center-top {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
     }
 
     .clock-box {
       background: #030406;
       border: 2.5px solid #334155;
       border-radius: 11px;
-      padding: 16px 6px;
+      padding: 14px 6px;
       text-align: center;
       box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.95);
       cursor: pointer;
@@ -204,7 +201,7 @@
     }
 
     .clock-main {
-      font-size: clamp(40px, 4.4vw, 66px);
+      font-size: clamp(38px, 4.2vw, 64px);
       font-weight: 900;
       color: #ffffff;
       line-height: 1;
@@ -214,13 +211,13 @@
     .center-controls {
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 7px;
     }
 
     .btn-ctrl {
       width: 100%;
-      padding: 12px 6px;
-      font-size: 14px;
+      padding: 11px 6px;
+      font-size: 13.5px;
       font-weight: 800;
       border: none;
       border-radius: 9px;
@@ -234,6 +231,25 @@
     .btn-split { background: #7c3aed; }
     .btn-report { background: #15803d; }
     .btn-reset { background: #b91c1c; }
+
+    .center-logo-wrap {
+      margin-top: auto;
+      padding-top: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 64px;
+    }
+
+    .center-logo {
+      max-width: 100%;
+      max-height: 110px;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      border-radius: 10px;
+      opacity: 0.95;
+    }
 
     .modal-backdrop {
       display: none;
@@ -250,7 +266,7 @@
 
     .modal-card {
       width: 100%;
-      max-width: 560px;
+      max-width: 580px;
       background: #14171f;
       border: 2px solid #475569;
       border-radius: 14px;
@@ -327,34 +343,36 @@
     }
 
     .scorer-bar {
+      direction: rtl;
       background: #0d1016;
       border: 1px solid #334155;
-      border-radius: 10px;
-      padding: 10px 12px;
+      border-radius: 12px;
+      padding: 12px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 12px;
       flex-wrap: wrap;
     }
 
     .scorer-label {
-      font-size: 14px;
+      font-size: 15px;
       font-weight: 800;
       color: #e2e8f0;
     }
 
     .scorer-actions {
       display: flex;
-      gap: 8px;
+      gap: 10px;
+      align-items: center;
     }
 
     .btn-goal-plus, .btn-goal-minus {
-      min-width: 64px;
-      height: 44px;
-      border-radius: 9px;
+      min-width: 88px;
+      height: 58px;
+      border-radius: 11px;
       border: none;
-      font-size: 26px;
+      font-size: 34px;
       font-weight: 900;
       cursor: pointer;
       line-height: 1;
@@ -509,7 +527,7 @@
 
     .chip-select {
       flex: 1;
-      padding: 10px 8px;
+      padding: 11px 8px;
       background: #202530;
       color: #fff;
       border: 2px solid #3f4a5f;
@@ -574,8 +592,10 @@
 
     @media (max-width: 860px) {
       .arena-grid { grid-template-columns: minmax(0, 1fr) 136px minmax(0, 1fr); gap: 5px; }
-      .team-header { font-size: clamp(12px, 2.8vw, 16px); letter-spacing: 0.5px; }
-      .score-box { font-size: clamp(120px, 34dvh, 300px); }
+      .team-header-btn { font-size: clamp(11px, 2.6vw, 15px); letter-spacing: 0.5px; padding: 7px 6px; }
+      .score-box { font-size: clamp(140px, 42dvh, 360px); }
+      .center-logo { max-height: 76px; }
+      .btn-goal-plus, .btn-goal-minus { min-width: 72px; height: 52px; font-size: 30px; }
       .players-list, .split-columns { grid-template-columns: 1fr; }
     }
   </style>
@@ -590,29 +610,38 @@
 
     <div class="arena-grid">
       <div class="team-panel">
-        <div class="team-header orange-title">ORANGE TEAM</div>
+        <button id="btnTeamOrange" class="team-header-btn orange-title" type="button" onclick="openPlayerModal('orange')" title="افتح قائمة لاعبي ORANGE TEAM">ORANGE TEAM</button>
         <div id="scoreOrange" class="score-box orange-score">0</div>
-        <button id="btnSpielerOrange" class="btn-spieler" type="button" onclick="openPlayerModal('orange')">Spieler</button>
       </div>
 
       <div class="center-panel">
-        <div id="clockBox" class="clock-box" title="اضغط مطولاً لاختيار مدة الوقت">
-          <div id="liveTimer" class="clock-main">15:00</div>
+        <div class="center-top">
+          <div id="clockBox" class="clock-box" title="اضغط مطولاً لاختيار مدة الوقت">
+            <div id="liveTimer" class="clock-main">15:00</div>
+          </div>
+
+          <div class="center-controls">
+            <button id="toggleTimerBtn" class="btn-ctrl btn-start" type="button" onclick="toggleTimer()">Start / Pause</button>
+            <button class="btn-ctrl btn-names" type="button" onclick="openRosterModal()">إدخال الأسماء</button>
+            <button id="btnSplitTeams" class="btn-ctrl btn-split" type="button">تقسيم الفريقين</button>
+            <button class="btn-ctrl btn-report" type="button" onclick="sendWhatsAppReport()">WhatsApp</button>
+            <button class="btn-ctrl btn-reset" type="button" onclick="resetMatch()">Reset</button>
+          </div>
         </div>
 
-        <div class="center-controls">
-          <button id="toggleTimerBtn" class="btn-ctrl btn-start" type="button" onclick="toggleTimer()">Start / Pause</button>
-          <button class="btn-ctrl btn-names" type="button" onclick="openRosterModal()">إدخال الأسماء</button>
-          <button id="btnSplitTeams" class="btn-ctrl btn-split" type="button">تقسيم الفريقين</button>
-          <button class="btn-ctrl btn-report" type="button" onclick="sendWhatsAppReport()">WhatsApp</button>
-          <button class="btn-ctrl btn-reset" type="button" onclick="resetMatch()">Reset</button>
+        <div class="center-logo-wrap">
+          <img
+            src="./marsom_logo.png"
+            alt="FC-MarSom Logo"
+            class="center-logo"
+            onerror="this.parentElement.style.display='none'"
+          />
         </div>
       </div>
 
       <div class="team-panel">
-        <div class="team-header green-title">GREEN TEAM</div>
+        <button id="btnTeamGreen" class="team-header-btn green-title" type="button" onclick="openPlayerModal('green')" title="افتح قائمة لاعبي GREEN TEAM">GREEN TEAM</button>
         <div id="scoreGreen" class="score-box green-score">0</div>
-        <button id="btnSpielerGreen" class="btn-spieler" type="button" onclick="openPlayerModal('green')">Spieler</button>
       </div>
     </div>
 
@@ -723,7 +752,7 @@
   </div>
 
   <script>
-    const STORAGE_KEY = "fc_marsom_v18_state";
+    const STORAGE_KEY = "fc_marsom_v19_state";
     const PRESET_KEY = "fc_marsom_weekly_preset_v1";
     const DURATIONS = [15, 25, 35, 45];
 
@@ -943,7 +972,7 @@
     function openPlayerModal(team) {
       activeModalTeam = team;
       document.getElementById("modalTitle").textContent =
-        team === "orange" ? "Spieler — ORANGE TEAM" : "Spieler — GREEN TEAM";
+        team === "orange" ? "ORANGE TEAM — Spieler" : "GREEN TEAM — Spieler";
       document.getElementById("playerModal").classList.add("open");
       renderModalPlayers();
     }
@@ -1008,7 +1037,7 @@
       const minusBtn = document.getElementById("btnGoalMinus");
 
       if (selected) {
-        statusEl.textContent = `صاحب الهدف: ${selected} (${goals})`;
+        statusEl.textContent = `اللاعب: ${selected} (${goals})`;
         plusBtn.disabled = false;
         minusBtn.disabled = goals <= 0;
       } else {
@@ -1190,10 +1219,10 @@
       timerBtn.textContent = state.running ? "Pause" : "Start / Pause";
       timerBtn.classList.toggle("running", state.running);
 
-      document.getElementById("btnSpielerOrange").textContent =
-        state.selectedOrange ? `Spieler: ${state.selectedOrange}` : "Spieler";
-      document.getElementById("btnSpielerGreen").textContent =
-        state.selectedGreen ? `Spieler: ${state.selectedGreen}` : "Spieler";
+      document.getElementById("btnTeamOrange").textContent =
+        state.selectedOrange ? `ORANGE TEAM · ${state.selectedOrange}` : "ORANGE TEAM";
+      document.getElementById("btnTeamGreen").textContent =
+        state.selectedGreen ? `GREEN TEAM · ${state.selectedGreen}` : "GREEN TEAM";
 
       const statsWrap = document.getElementById("statsWrap");
       const toggleStatsBtn = document.getElementById("toggleStatsBtn");
