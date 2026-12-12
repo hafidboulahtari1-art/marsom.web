@@ -261,6 +261,12 @@
 
     .modal-backdrop.open { display: flex; }
 
+    /* رفع نافذة البطاقات فوق قائمة الأسماء مباشرة */
+    #badgeModal.modal-backdrop {
+      z-index: 2000;
+      background: rgba(0, 0, 0, 0.72);
+    }
+
     .modal-card {
       width: 100%;
       max-width: 780px;
@@ -481,6 +487,33 @@
 
     .chip-select.active { background: #0066cc; border-color: #ffffff; }
 
+    /* ألوان خلفيات أسماء اللاعبين حسب الفريق */
+    .players-list.team-orange .chip-select {
+      background: var(--orange);
+      color: #090a0d;
+      border-color: #ff9d76;
+    }
+
+    .players-list.team-orange .chip-select.active {
+      background: #ff7b47;
+      color: #050608;
+      border-color: #ffffff;
+      box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.55);
+    }
+
+    .players-list.team-green .chip-select {
+      background: var(--green);
+      color: #050608;
+      border-color: #86efac;
+    }
+
+    .players-list.team-green .chip-select.active {
+      background: #4ade80;
+      color: #050608;
+      border-color: #ffffff;
+      box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.55);
+    }
+
     .chip-del {
       width: 44px;
       background: #2a1215;
@@ -690,18 +723,18 @@
   </div>
 
   <script>
-    const STORAGE_KEY = "fc_marsom_v35_state";
+    const STORAGE_KEY = "fc_marsom_v36_state";
     const PRESET_KEY = "fc_marsom_weekly_preset_v1";
     const DURATIONS = [15, 25, 35, 45];
 
     const EMOJI = {
-      orange: String.fromCodePoint(0x1F7E0), // 🟠
-      green: String.fromCodePoint(0x1F7E2),  // 🟢
-      ball: String.fromCodePoint(0x26BD),    // ⚽
-      medal: String.fromCodePoint(0x1F3C5),  // 🏅
-      yellow: String.fromCodePoint(0x1F7E8), // 🟨
-      red: String.fromCodePoint(0x1F7E5),    // 🟥
-      pc: String.fromCodePoint(0x1F5A5)      // 🖥
+      orange: String.fromCodePoint(0x1F7E0),
+      green: String.fromCodePoint(0x1F7E2),
+      ball: String.fromCodePoint(0x26BD),
+      medal: String.fromCodePoint(0x1F3C5),
+      yellow: String.fromCodePoint(0x1F7E8),
+      red: String.fromCodePoint(0x1F7E5),
+      pc: String.fromCodePoint(0x1F5A5)
     };
 
     let activeModalTeam = "orange";
@@ -1071,11 +1104,16 @@
       const goals = selected ? (state.goals[selected] || 0) : 0;
       document.getElementById("btnGoalPlus").disabled = !selected;
       document.getElementById("btnGoalMinus").disabled = !selected || goals <= 0;
+
       const listEl = document.getElementById("modalPlayersList");
+      listEl.classList.remove("team-orange", "team-green");
+      listEl.classList.add(activeModalTeam === "orange" ? "team-orange" : "team-green");
       listEl.innerHTML = "";
+
       teamList.forEach(name => {
         const chip = document.createElement("div");
         chip.className = "player-chip";
+
         const selBtn = document.createElement("button");
         selBtn.type = "button";
         selBtn.className = `chip-select ${selected === name ? "active" : ""}`;
@@ -1087,6 +1125,7 @@
         delBtn.className = "chip-del";
         delBtn.textContent = "×";
         delBtn.onclick = () => deletePlayerFromTeam(name);
+
         chip.appendChild(selBtn);
         chip.appendChild(delBtn);
         listEl.appendChild(chip);
@@ -1125,6 +1164,7 @@
 
     function renderRosterList() {
       const el = document.getElementById("rosterList");
+      el.classList.remove("team-orange", "team-green");
       el.innerHTML = "";
       state.roster.forEach(name => {
         const chip = document.createElement("div");
