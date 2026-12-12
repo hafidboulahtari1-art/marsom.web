@@ -776,11 +776,17 @@
     </div>
   </div>
 
-  <audio id="crowdAudio" src="./crowd.mp3" loop preload="auto"></audio>
-  <audio id="whistleAudio" src="./whistle.mp3" preload="auto"></audio>
+  <audio id="crowdAudio" loop preload="auto">
+    <source src="./crowd.ogg" type="audio/ogg" />
+    <source src="./crowd.mp3" type="audio/mpeg" />
+  </audio>
+  <audio id="whistleAudio" preload="auto">
+    <source src="./whistle.mp4" type="audio/mp4" />
+    <source src="./whistle.mp3" type="audio/mpeg" />
+  </audio>
 
   <script>
-    const STORAGE_KEY = "fc_marsom_v27_state";
+    const STORAGE_KEY = "fc_marsom_v28_state";
     const PRESET_KEY = "fc_marsom_weekly_preset_v1";
     const DURATIONS = [15, 25, 35, 45];
 
@@ -991,10 +997,10 @@
       crowdEl.play().then(() => {
         state.crowdPlaying = true;
         renderCrowdButton();
-      }).catch(() => {
+      }).catch((err) => {
         state.crowdPlaying = false;
         renderCrowdButton();
-        alert("تأكد من رفع ملف crowd.mp3 في جذر المستودع ثم أعد التحميل.");
+        alert(`تعذر تشغيل صوت الجمهور (${err?.name || "error"}). تأكد من رفع crowd.ogg في المستودع.`);
       });
     }
 
