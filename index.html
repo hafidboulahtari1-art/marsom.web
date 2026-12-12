@@ -758,7 +758,7 @@
   </div>
 
   <script>
-    const STORAGE_KEY = "fc_marsom_v25_state";
+    const STORAGE_KEY = "fc_marsom_v26_state";
     const PRESET_KEY = "fc_marsom_weekly_preset_v1";
     const DURATIONS = [15, 25, 35, 45];
 
@@ -770,7 +770,7 @@
     let fallbackAudio = null;
     let timerInterval = null;
     let crowdNodes = null;
-    let crowdPulseTimer = null;
+    let crowdChantTimer = null;
 
     let state = {
       scoreOrange: 0,
@@ -920,83 +920,161 @@
       setSoundStatus(triggered ? "تم إرسال إشارة الصوت" : "تعذر تشغيل الصوت في المتصفح");
     }
 
-    function triggerRefereeWhistleBurst(startOffset, durationSec) {
-      if (!audioCtx) return;
-      const now = audioCtx.currentTime + startOffset;
-
-      const carrier = audioCtx.createOscillator();
-      const trill = audioCtx.createOscillator();
-      const trillGain = audioCtx.createGain();
-      const filter = audioCtx.createBiquadFilter();
-      const env = audioCtx.createGain();
-
-      carrier.type = "triangle";
-      carrier.frequency.setValueAtTime(2820, now);
-      carrier.frequency.exponentialRampToValueAtTime(2980, now + durationSec * 0.45);
-      carrier.frequency.exponentialRampToValueAtTime(2680, now + durationSec);
-
-      trill.type = "sine";
-      trill.frequency.setValueAtTime(36, now);
-      trillGain.gain.setValueAtTime(190, now);
-
-      filter.type = "bandpass";
-      filter.frequency.setValueAtTime(2850, now);
-      filter.Q.setValueAtTime(5.5, now);
-
-      env.gain.setValueAtTime(0.0001, now);
-      env.gain.linearRampToValueAtTime(0.45, now + 0.025);
-      env.gain.setValueAtTime(0.42, now + Math.max(0.04, durationSec - 0.05));
-      env.gain.exponentialRampToValueAtTime(0.0001, now + durationSec);
-
-      trill.connect(trillGain);
-      trillGain.connect(carrier.frequency);
-      carrier.connect(filter);
-      filter.connect(env);
-      env.connect(audioCtx.destination);
-
-      carrier.start(now);
-      trill.start(now);
-      carrier.stop(now + durationSec + 0.02);
-      trill.stop(now + durationSec + 0.02);
-    }
-
     function playGoalSound() {
       if (!state.soundEnabled) return;
       unlockAudio();
 
       try {
         if (audioCtx) {
-          triggerRefereeWhistleBurst(0, 0.19);
-          triggerRefereeWhistleBurst(0.25, 0.19);
-          triggerRefereeWhistleBurst(0.50, 0.46);
+          const now = audioCtx.currentTime;
+          const duration = 1.25;
+
+          const carrier = audioCtx.createOscillator();
+          const subTone = audioCtx.createOscillator();
+          const pea = audioCtx.createOscillator();
+          const peaGain = audioCtx.createGain();
+          const breathNoise = audioCtx.createBufferSource();
+
+          const noiseLen = Math.floor(audioCtx.sampleRate * duration);
+          const noiseBuf = audioCtx.createBuffer(1, noiseLen, audioCtx.sampleRate);
+          const nd = noiseBuf.getChannelData(0);
+          for (let i = 0; i < noiseLen; i++) nd[i] = Math.random() * 2 - 1;
+          breathNoise.buffer = noiseBuf;
+
+          const bandpass = audioCtx.createBiquadFilter();
+          bandpass.type = "bandpass";
+          bandpass.frequency.setValueAtTime(2760, now);
+          bandpass.Q.setValueAtTime(7, now);
+
+          const noiseFilter = audioCtx.createBiquadFilter();
+          noiseFilter.type = "bandpass";
+          noiseFilter.frequency.setValueAtTime(2900, now);
+          noiseFilter.Q.setValueAtTime(2.2, now);
+
+          const masterEnv = audioCtx.createGain();
+          const noiseEnv = audioCtx.createGain();
+
+          carrier.type = "sine";
+          carrier.frequency.setValueAtTime(2740, now);
+          carrier.frequency.linearRampToValueAtTime(2810, now + 0.14);
+          carrier.frequency.linearRampToValueAtTime(2765, now + duration);
+
+          subTone.type = "triangle";
+          subTone.frequency.setValueAtTime(1380, now);
+          subTone.frequency.linearRampToValueAtTime(1405, now + duration);
+
+          pea.type = "sine";
+          pea.frequency.setValueAtTime(54, now);
+          peaGain.gain.setValueAtTime(95, now);
+
+          masterEnv.gain.setValueAtTime(0.0001, now);
+          masterEnv.gain.linearRampToValueAtTime(0.55, now + 0.045);
+          masterEnv.gain.setValueAtTime(0.5, now + duration - 0.18);
+          masterEnv.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+          noiseEnv.gain.setValueAtTime(0.0001, now);
+          noiseEnv.gain.linearRampToValueAtTime(0.11, now + 0.05);
+          noiseEnv.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+          pea.connect(peaGain);
+          peaGain.connect(carrier.frequency);
+
+          carrier.connect(bandpass);
+          subTone.connect(bandpass);
+          bandpass.connect(masterEnv);
+          masterEnv.connect(audioCtx.destination);
+
+          breathNoise.connect(noiseFilter);
+          noiseFilter.connect(noiseEnv);
+          noiseEnv.connect(audioCtx.destination);
+
+          carrier.start(now);
+          subTone.start(now);
+          pea.start(now);
+          breathNoise.start(now);
+
+          carrier.stop(now + duration + 0.02);
+          subTone.stop(now + duration + 0.02);
+          pea.stop(now + duration + 0.02);
+          breathNoise.stop(now + duration + 0.02);
           return;
         }
       } catch (e) {}
 
       try {
         if (!fallbackAudio) {
-          fallbackAudio = new Audio(createWavDataUri(2750, 0.35));
+          fallbackAudio = new Audio(createWavDataUri(2760, 1.1));
         }
         fallbackAudio.currentTime = 0;
         fallbackAudio.play().catch(() => {});
       } catch (e) {}
     }
 
+    function createCrowdBuffer(ctx, seconds, mode) {
+      const length = Math.floor(ctx.sampleRate * seconds);
+      const buffer = ctx.createBuffer(1, length, ctx.sampleRate);
+      const data = buffer.getChannelData(0);
+
+      let last = 0;
+      for (let i = 0; i < length; i++) {
+        const white = Math.random() * 2 - 1;
+        if (mode === "bed") {
+          last = (last + 0.08 * white) / 1.08;
+          data[i] = (white * 0.45 + last * 1.4) * 0.16;
+        } else {
+          const grain = Math.random() > 0.9965 ? (Math.random() * 2 - 1) * 3.5 : 0;
+          data[i] = (white * 0.25 + grain) * 0.14;
+        }
+      }
+      return buffer;
+    }
+
+    function spawnCrowdCheerBurst() {
+      if (!audioCtx || !crowdNodes || !state.crowdPlaying) return;
+      const now = audioCtx.currentTime;
+      const dur = 0.75 + Math.random() * 1.25;
+
+      const src = audioCtx.createBufferSource();
+      src.buffer = createCrowdBuffer(audioCtx, dur + 0.2, "bed");
+
+      const filter = audioCtx.createBiquadFilter();
+      filter.type = "bandpass";
+      const baseFreq = 750 + Math.random() * 950;
+      filter.frequency.setValueAtTime(baseFreq, now);
+      filter.frequency.exponentialRampToValueAtTime(baseFreq * (0.85 + Math.random() * 0.4), now + dur);
+      filter.Q.setValueAtTime(1.6 + Math.random() * 2.4, now);
+
+      const gain = audioCtx.createGain();
+      const peak = 0.14 + Math.random() * 0.24;
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.linearRampToValueAtTime(peak, now + dur * 0.25);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+
+      src.connect(filter);
+      filter.connect(gain);
+      gain.connect(crowdNodes.bus);
+
+      src.start(now);
+      src.stop(now + dur + 0.05);
+    }
+
     function stopCrowdSound() {
-      clearInterval(crowdPulseTimer);
-      crowdPulseTimer = null;
+      clearInterval(crowdChantTimer);
+      crowdChantTimer = null;
 
       if (crowdNodes && audioCtx) {
         try {
           const now = audioCtx.currentTime;
-          crowdNodes.master.gain.cancelScheduledValues(now);
-          crowdNodes.master.gain.setValueAtTime(Math.max(0.0001, crowdNodes.master.gain.value), now);
-          crowdNodes.master.gain.exponentialRampToValueAtTime(0.0001, now + 0.25);
+          crowdNodes.bus.gain.cancelScheduledValues(now);
+          crowdNodes.bus.gain.setValueAtTime(Math.max(0.0001, crowdNodes.bus.gain.value), now);
+          crowdNodes.bus.gain.exponentialRampToValueAtTime(0.0001, now + 0.25);
           const ref = crowdNodes;
           setTimeout(() => {
-            try { ref.src.stop(); } catch (e) {}
-            try { ref.src.disconnect(); } catch (e) {}
-            try { ref.master.disconnect(); } catch (e) {}
+            ref.sources.forEach(s => {
+              try { s.stop(); } catch (e) {}
+              try { s.disconnect(); } catch (e) {}
+            });
+            try { ref.bus.disconnect(); } catch (e) {}
           }, 300);
         } catch (e) {}
       }
@@ -1015,55 +1093,56 @@
 
       if (!audioCtx) return;
 
-      const sampleRate = audioCtx.sampleRate;
-      const length = sampleRate * 3;
-      const buffer = audioCtx.createBuffer(1, length, sampleRate);
-      const data = buffer.getChannelData(0);
-
-      let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
-      for (let i = 0; i < length; i++) {
-        const white = Math.random() * 2 - 1;
-        b0 = 0.99886 * b0 + white * 0.0555179;
-        b1 = 0.99332 * b1 + white * 0.0750759;
-        b2 = 0.96900 * b2 + white * 0.1538520;
-        b3 = 0.86650 * b3 + white * 0.3104856;
-        b4 = 0.55000 * b4 + white * 0.5329522;
-        b5 = -0.7616 * b5 - white * 0.0168980;
-        data[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + white * 0.5362) * 0.045;
-        b6 = white * 0.115926;
-      }
-
-      const src = audioCtx.createBufferSource();
-      src.buffer = buffer;
-      src.loop = true;
-
-      const bandpass = audioCtx.createBiquadFilter();
-      bandpass.type = "bandpass";
-      bandpass.frequency.setValueAtTime(980, audioCtx.currentTime);
-      bandpass.Q.setValueAtTime(0.65, audioCtx.currentTime);
-
-      const master = audioCtx.createGain();
       const now = audioCtx.currentTime;
-      master.gain.setValueAtTime(0.001, now);
-      master.gain.exponentialRampToValueAtTime(0.42, now + 0.6);
+      const bus = audioCtx.createGain();
+      bus.gain.setValueAtTime(0.0001, now);
+      bus.gain.exponentialRampToValueAtTime(0.75, now + 0.35);
+      bus.connect(audioCtx.destination);
 
-      src.connect(bandpass);
-      bandpass.connect(master);
-      master.connect(audioCtx.destination);
-      src.start(now);
+      const bedSrc = audioCtx.createBufferSource();
+      bedSrc.buffer = createCrowdBuffer(audioCtx, 4, "bed");
+      bedSrc.loop = true;
 
-      crowdNodes = { src, master, bandpass };
+      const bedFilter = audioCtx.createBiquadFilter();
+      bedFilter.type = "bandpass";
+      bedFilter.frequency.setValueAtTime(1180, now);
+      bedFilter.Q.setValueAtTime(0.55, now);
+
+      const bedGain = audioCtx.createGain();
+      bedGain.gain.setValueAtTime(0.45, now);
+
+      bedSrc.connect(bedFilter);
+      bedFilter.connect(bedGain);
+      bedGain.connect(bus);
+      bedSrc.start(now);
+
+      const clapSrc = audioCtx.createBufferSource();
+      clapSrc.buffer = createCrowdBuffer(audioCtx, 3, "claps");
+      clapSrc.loop = true;
+
+      const clapFilter = audioCtx.createBiquadFilter();
+      clapFilter.type = "highpass";
+      clapFilter.frequency.setValueAtTime(1650, now);
+
+      const clapGain = audioCtx.createGain();
+      clapGain.gain.setValueAtTime(0.28, now);
+
+      clapSrc.connect(clapFilter);
+      clapFilter.connect(clapGain);
+      clapGain.connect(bus);
+      clapSrc.start(now);
+
+      crowdNodes = { bus, sources: [bedSrc, clapSrc] };
       state.crowdPlaying = true;
       renderCrowdButton();
 
-      crowdPulseTimer = setInterval(() => {
-        if (!crowdNodes || !audioCtx) return;
-        const t = audioCtx.currentTime;
-        const surge = 0.28 + Math.random() * 0.42;
-        const freq = 820 + Math.random() * 520;
-        crowdNodes.bandpass.frequency.setTargetAtTime(freq, t, 0.25);
-        crowdNodes.master.gain.setTargetAtTime(surge, t, 0.22);
-      }, 950);
+      spawnCrowdCheerBurst();
+      crowdChantTimer = setInterval(() => {
+        spawnCrowdCheerBurst();
+        if (Math.random() > 0.55) {
+          setTimeout(spawnCrowdCheerBurst, 260);
+        }
+      }, 650);
     }
 
     function toggleCrowdSound() {
