@@ -217,13 +217,13 @@
     .center-controls {
       display: flex;
       flex-direction: column;
-      gap: 5px;
+      gap: 6px;
     }
 
     .btn-ctrl {
       width: 100%;
-      padding: 8px 6px;
-      font-size: 12.5px;
+      padding: 10px 6px;
+      font-size: 13px;
       font-weight: 800;
       border: none;
       border-radius: 9px;
@@ -237,7 +237,6 @@
     .btn-start { background: #2563eb; }
     .btn-start.running { background: #d97706; }
     .btn-names { background: #0f766e; }
-    .btn-split { background: #7c3aed; }
     .btn-crowd { background: #b45309; }
     .btn-crowd.active { background: #f59e0b; color: #090a0d; }
     .btn-report { background: #15803d; }
@@ -245,7 +244,7 @@
 
     .center-logo-wrap {
       flex: 1;
-      min-height: 110px;
+      min-height: 120px;
       width: 100%;
       padding-top: 4px;
       display: flex;
@@ -256,7 +255,7 @@
     .center-logo {
       width: 100%;
       height: 100%;
-      min-height: clamp(110px, 21dvh, 220px);
+      min-height: clamp(120px, 23dvh, 240px);
       object-fit: contain;
       border-radius: 12px;
       background: #090b10;
@@ -269,18 +268,18 @@
       display: none;
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.86);
+      background: rgba(0, 0, 0, 0.88);
       z-index: 999;
       align-items: center;
       justify-content: center;
-      padding: 14px;
+      padding: 12px;
     }
 
     .modal-backdrop.open { display: flex; }
 
     .modal-card {
       width: 100%;
-      max-width: 760px;
+      max-width: 780px;
       background: #14171f;
       border: 2px solid #475569;
       border-radius: 16px;
@@ -292,7 +291,15 @@
       overflow-y: auto;
     }
 
-    .modal-card.split-card { max-width: 840px; }
+    .modal-card.split-fullscreen-card {
+      width: 97vw;
+      height: 94dvh;
+      max-width: none;
+      max-height: 94dvh;
+      padding: 20px 24px;
+      justify-content: space-between;
+    }
+
     .modal-card.time-card { max-width: 460px; }
 
     .modal-top {
@@ -322,7 +329,8 @@
       color: #fff;
       border: none;
       border-radius: 8px;
-      padding: 7px 14px;
+      padding: 9px 18px;
+      font-size: 15px;
       font-weight: 800;
       cursor: pointer;
     }
@@ -332,7 +340,7 @@
       color: #fff;
       border: none;
       border-radius: 8px;
-      padding: 7px 12px;
+      padding: 8px 14px;
       font-weight: 800;
       cursor: pointer;
       font-size: 13px;
@@ -343,17 +351,18 @@
       color: #fff;
       border: none;
       border-radius: 8px;
-      padding: 7px 12px;
+      padding: 8px 14px;
       font-weight: 800;
       cursor: pointer;
       font-size: 13px;
     }
 
     .swap-hint {
-      font-size: 13px;
+      font-size: 15px;
       color: #cbd5e1;
       text-align: center;
-      min-height: 18px;
+      min-height: 22px;
+      font-weight: 700;
     }
 
     .scorer-bar {
@@ -441,27 +450,31 @@
     .split-columns {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 12px;
+      gap: 18px;
+      flex: 1;
+      min-height: 0;
     }
 
     .split-col {
       background: #0d1016;
-      border-radius: 12px;
-      padding: 12px;
+      border-radius: 14px;
+      padding: 16px;
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 12px;
+      min-height: 0;
     }
 
-    .split-col.orange-col { border: 2px solid var(--orange); }
-    .split-col.green-col { border: 2px solid var(--green); }
+    .split-col.orange-col { border: 2.5px solid var(--orange); }
+    .split-col.green-col { border: 2.5px solid var(--green); }
 
     .split-col-title {
       text-align: center;
-      font-size: 18px;
+      font-size: clamp(22px, 2.5vw, 34px);
       font-weight: 900;
-      padding-bottom: 6px;
-      border-bottom: 1px solid #2b313d;
+      padding-bottom: 10px;
+      border-bottom: 1.5px solid #2b313d;
+      flex-shrink: 0;
     }
 
     .split-col.orange-col .split-col-title { color: var(--orange); }
@@ -469,18 +482,23 @@
 
     .split-cells {
       display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 8px;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+      align-content: start;
+      overflow-y: auto;
+      flex: 1;
+      padding-right: 4px;
     }
 
     .split-cell {
-      padding: 11px 8px;
-      border-radius: 8px;
+      padding: 20px 12px;
+      border-radius: 12px;
       font-weight: 900;
-      font-size: 15px;
+      font-size: clamp(18px, 2.2vw, 28px);
       text-align: center;
       cursor: pointer;
-      border: 2px solid transparent;
+      border: 2.5px solid transparent;
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
     }
 
     .split-cell.orange-cell { background: var(--orange); color: #090a0d; }
@@ -488,7 +506,7 @@
 
     .split-cell.swap-picked {
       border-color: #ffffff;
-      box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.55);
+      box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.65);
       transform: scale(1.03);
     }
 
@@ -521,7 +539,7 @@
       display: grid;
       grid-template-columns: repeat(2, 1fr);
       gap: 10px;
-      max-height: 460px;
+      max-height: 420px;
       overflow-y: auto;
     }
 
@@ -602,6 +620,7 @@
       .btn-goal-plus, .btn-goal-minus { height: 74px; font-size: 46px; }
       .chip-select { padding: 14px 10px; font-size: 16px; }
       .players-list, .split-columns { grid-template-columns: 1fr; }
+      .modal-card.split-fullscreen-card { width: 98vw; height: 96dvh; padding: 14px; }
     }
   </style>
 </head>
@@ -628,7 +647,6 @@
           <div class="center-controls">
             <button id="toggleTimerBtn" class="btn-ctrl btn-start" type="button" onclick="toggleTimer()">Start / Pause</button>
             <button class="btn-ctrl btn-names" type="button" onclick="openRosterModal()">إدخال الأسماء</button>
-            <button id="btnSplitTeams" class="btn-ctrl btn-split" type="button">تقسيم الفريقين</button>
             <button id="btnCrowdSound" class="btn-ctrl btn-crowd" type="button" onclick="toggleCrowdSound()">صوت الجمهور</button>
             <button class="btn-ctrl btn-report" type="button" onclick="sendWhatsAppReport()">WhatsApp</button>
             <button class="btn-ctrl btn-reset" type="button" onclick="resetMatch()">Reset</button>
@@ -689,7 +707,7 @@
   </div>
 
   <div id="splitModal" class="modal-backdrop" onclick="closeModalOnBackdrop(event, 'splitModal')">
-    <div class="modal-card split-card">
+    <div class="modal-card split-fullscreen-card">
       <div class="modal-top">
         <span>نتيجة التقسيم التلقائي</span>
         <div class="modal-actions">
@@ -741,6 +759,7 @@
       <div class="modal-top">
         <span>قائمة اللاعبين</span>
         <div class="modal-actions">
+          <button class="modal-resplit" type="button" onclick="splitAndOpenModal()">تقسيم الفريقين</button>
           <button class="modal-preset" type="button" onclick="saveWeeklyPreset()">حفظ الأسبوع</button>
           <button class="modal-preset" type="button" onclick="loadWeeklyPreset()">استدعاء الأسبوع</button>
           <button class="modal-warn" type="button" onclick="clearGoalsOnly()">تصفير الأهداف</button>
@@ -757,8 +776,11 @@
     </div>
   </div>
 
+  <audio id="crowdAudio" src="./crowd.mp3" loop preload="auto"></audio>
+  <audio id="whistleAudio" src="./whistle.mp3" preload="auto"></audio>
+
   <script>
-    const STORAGE_KEY = "fc_marsom_v26_state";
+    const STORAGE_KEY = "fc_marsom_v27_state";
     const PRESET_KEY = "fc_marsom_weekly_preset_v1";
     const DURATIONS = [15, 25, 35, 45];
 
@@ -769,8 +791,6 @@
     let audioCtx = null;
     let fallbackAudio = null;
     let timerInterval = null;
-    let crowdNodes = null;
-    let crowdChantTimer = null;
 
     let state = {
       scoreOrange: 0,
@@ -903,9 +923,7 @@
       } catch (e) {}
 
       try {
-        if (!fallbackAudio) {
-          fallbackAudio = new Audio(createWavDataUri(920, 0.28));
-        }
+        if (!fallbackAudio) fallbackAudio = new Audio(createWavDataUri(920, 0.28));
         let count = 0;
         const ringOnce = () => {
           count += 1;
@@ -922,163 +940,41 @@
 
     function playGoalSound() {
       if (!state.soundEnabled) return;
-      unlockAudio();
-
-      try {
-        if (audioCtx) {
-          const now = audioCtx.currentTime;
-          const duration = 1.25;
-
-          const carrier = audioCtx.createOscillator();
-          const subTone = audioCtx.createOscillator();
-          const pea = audioCtx.createOscillator();
-          const peaGain = audioCtx.createGain();
-          const breathNoise = audioCtx.createBufferSource();
-
-          const noiseLen = Math.floor(audioCtx.sampleRate * duration);
-          const noiseBuf = audioCtx.createBuffer(1, noiseLen, audioCtx.sampleRate);
-          const nd = noiseBuf.getChannelData(0);
-          for (let i = 0; i < noiseLen; i++) nd[i] = Math.random() * 2 - 1;
-          breathNoise.buffer = noiseBuf;
-
-          const bandpass = audioCtx.createBiquadFilter();
-          bandpass.type = "bandpass";
-          bandpass.frequency.setValueAtTime(2760, now);
-          bandpass.Q.setValueAtTime(7, now);
-
-          const noiseFilter = audioCtx.createBiquadFilter();
-          noiseFilter.type = "bandpass";
-          noiseFilter.frequency.setValueAtTime(2900, now);
-          noiseFilter.Q.setValueAtTime(2.2, now);
-
-          const masterEnv = audioCtx.createGain();
-          const noiseEnv = audioCtx.createGain();
-
-          carrier.type = "sine";
-          carrier.frequency.setValueAtTime(2740, now);
-          carrier.frequency.linearRampToValueAtTime(2810, now + 0.14);
-          carrier.frequency.linearRampToValueAtTime(2765, now + duration);
-
-          subTone.type = "triangle";
-          subTone.frequency.setValueAtTime(1380, now);
-          subTone.frequency.linearRampToValueAtTime(1405, now + duration);
-
-          pea.type = "sine";
-          pea.frequency.setValueAtTime(54, now);
-          peaGain.gain.setValueAtTime(95, now);
-
-          masterEnv.gain.setValueAtTime(0.0001, now);
-          masterEnv.gain.linearRampToValueAtTime(0.55, now + 0.045);
-          masterEnv.gain.setValueAtTime(0.5, now + duration - 0.18);
-          masterEnv.gain.exponentialRampToValueAtTime(0.0001, now + duration);
-
-          noiseEnv.gain.setValueAtTime(0.0001, now);
-          noiseEnv.gain.linearRampToValueAtTime(0.11, now + 0.05);
-          noiseEnv.gain.exponentialRampToValueAtTime(0.0001, now + duration);
-
-          pea.connect(peaGain);
-          peaGain.connect(carrier.frequency);
-
-          carrier.connect(bandpass);
-          subTone.connect(bandpass);
-          bandpass.connect(masterEnv);
-          masterEnv.connect(audioCtx.destination);
-
-          breathNoise.connect(noiseFilter);
-          noiseFilter.connect(noiseEnv);
-          noiseEnv.connect(audioCtx.destination);
-
-          carrier.start(now);
-          subTone.start(now);
-          pea.start(now);
-          breathNoise.start(now);
-
-          carrier.stop(now + duration + 0.02);
-          subTone.stop(now + duration + 0.02);
-          pea.stop(now + duration + 0.02);
-          breathNoise.stop(now + duration + 0.02);
-          return;
-        }
-      } catch (e) {}
-
-      try {
-        if (!fallbackAudio) {
-          fallbackAudio = new Audio(createWavDataUri(2760, 1.1));
-        }
-        fallbackAudio.currentTime = 0;
-        fallbackAudio.play().catch(() => {});
-      } catch (e) {}
-    }
-
-    function createCrowdBuffer(ctx, seconds, mode) {
-      const length = Math.floor(ctx.sampleRate * seconds);
-      const buffer = ctx.createBuffer(1, length, ctx.sampleRate);
-      const data = buffer.getChannelData(0);
-
-      let last = 0;
-      for (let i = 0; i < length; i++) {
-        const white = Math.random() * 2 - 1;
-        if (mode === "bed") {
-          last = (last + 0.08 * white) / 1.08;
-          data[i] = (white * 0.45 + last * 1.4) * 0.16;
-        } else {
-          const grain = Math.random() > 0.9965 ? (Math.random() * 2 - 1) * 3.5 : 0;
-          data[i] = (white * 0.25 + grain) * 0.14;
-        }
+      const whistleEl = document.getElementById("whistleAudio");
+      if (whistleEl) {
+        whistleEl.currentTime = 0;
+        whistleEl.volume = 1.0;
+        whistleEl.play().catch(() => {
+          playFallbackWhistle();
+        });
+        return;
       }
-      return buffer;
+      playFallbackWhistle();
     }
 
-    function spawnCrowdCheerBurst() {
-      if (!audioCtx || !crowdNodes || !state.crowdPlaying) return;
+    function playFallbackWhistle() {
+      unlockAudio();
+      if (!audioCtx) return;
       const now = audioCtx.currentTime;
-      const dur = 0.75 + Math.random() * 1.25;
-
-      const src = audioCtx.createBufferSource();
-      src.buffer = createCrowdBuffer(audioCtx, dur + 0.2, "bed");
-
-      const filter = audioCtx.createBiquadFilter();
-      filter.type = "bandpass";
-      const baseFreq = 750 + Math.random() * 950;
-      filter.frequency.setValueAtTime(baseFreq, now);
-      filter.frequency.exponentialRampToValueAtTime(baseFreq * (0.85 + Math.random() * 0.4), now + dur);
-      filter.Q.setValueAtTime(1.6 + Math.random() * 2.4, now);
-
+      const osc = audioCtx.createOscillator();
       const gain = audioCtx.createGain();
-      const peak = 0.14 + Math.random() * 0.24;
-      gain.gain.setValueAtTime(0.0001, now);
-      gain.gain.linearRampToValueAtTime(peak, now + dur * 0.25);
-      gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
-
-      src.connect(filter);
-      filter.connect(gain);
-      gain.connect(crowdNodes.bus);
-
-      src.start(now);
-      src.stop(now + dur + 0.05);
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(2780, now);
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.linearRampToValueAtTime(0.35, now + 0.05);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 1.1);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + 1.15);
     }
 
     function stopCrowdSound() {
-      clearInterval(crowdChantTimer);
-      crowdChantTimer = null;
-
-      if (crowdNodes && audioCtx) {
-        try {
-          const now = audioCtx.currentTime;
-          crowdNodes.bus.gain.cancelScheduledValues(now);
-          crowdNodes.bus.gain.setValueAtTime(Math.max(0.0001, crowdNodes.bus.gain.value), now);
-          crowdNodes.bus.gain.exponentialRampToValueAtTime(0.0001, now + 0.25);
-          const ref = crowdNodes;
-          setTimeout(() => {
-            ref.sources.forEach(s => {
-              try { s.stop(); } catch (e) {}
-              try { s.disconnect(); } catch (e) {}
-            });
-            try { ref.bus.disconnect(); } catch (e) {}
-          }, 300);
-        } catch (e) {}
+      const crowdEl = document.getElementById("crowdAudio");
+      if (crowdEl) {
+        crowdEl.pause();
+        crowdEl.currentTime = 0;
       }
-      crowdNodes = null;
       state.crowdPlaying = false;
       renderCrowdButton();
     }
@@ -1088,61 +984,18 @@
         alert("الصوت مكتوم حاليًا. فعّله من نافذة الوقت أولًا.");
         return;
       }
-      unlockAudio();
-      stopCrowdSound();
+      const crowdEl = document.getElementById("crowdAudio");
+      if (!crowdEl) return;
 
-      if (!audioCtx) return;
-
-      const now = audioCtx.currentTime;
-      const bus = audioCtx.createGain();
-      bus.gain.setValueAtTime(0.0001, now);
-      bus.gain.exponentialRampToValueAtTime(0.75, now + 0.35);
-      bus.connect(audioCtx.destination);
-
-      const bedSrc = audioCtx.createBufferSource();
-      bedSrc.buffer = createCrowdBuffer(audioCtx, 4, "bed");
-      bedSrc.loop = true;
-
-      const bedFilter = audioCtx.createBiquadFilter();
-      bedFilter.type = "bandpass";
-      bedFilter.frequency.setValueAtTime(1180, now);
-      bedFilter.Q.setValueAtTime(0.55, now);
-
-      const bedGain = audioCtx.createGain();
-      bedGain.gain.setValueAtTime(0.45, now);
-
-      bedSrc.connect(bedFilter);
-      bedFilter.connect(bedGain);
-      bedGain.connect(bus);
-      bedSrc.start(now);
-
-      const clapSrc = audioCtx.createBufferSource();
-      clapSrc.buffer = createCrowdBuffer(audioCtx, 3, "claps");
-      clapSrc.loop = true;
-
-      const clapFilter = audioCtx.createBiquadFilter();
-      clapFilter.type = "highpass";
-      clapFilter.frequency.setValueAtTime(1650, now);
-
-      const clapGain = audioCtx.createGain();
-      clapGain.gain.setValueAtTime(0.28, now);
-
-      clapSrc.connect(clapFilter);
-      clapFilter.connect(clapGain);
-      clapGain.connect(bus);
-      clapSrc.start(now);
-
-      crowdNodes = { bus, sources: [bedSrc, clapSrc] };
-      state.crowdPlaying = true;
-      renderCrowdButton();
-
-      spawnCrowdCheerBurst();
-      crowdChantTimer = setInterval(() => {
-        spawnCrowdCheerBurst();
-        if (Math.random() > 0.55) {
-          setTimeout(spawnCrowdCheerBurst, 260);
-        }
-      }, 650);
+      crowdEl.volume = 0.85;
+      crowdEl.play().then(() => {
+        state.crowdPlaying = true;
+        renderCrowdButton();
+      }).catch(() => {
+        state.crowdPlaying = false;
+        renderCrowdButton();
+        alert("تأكد من رفع ملف crowd.mp3 في جذر المستودع ثم أعد التحميل.");
+      });
     }
 
     function toggleCrowdSound() {
@@ -1599,6 +1452,7 @@
       swapPick = null;
       saveState();
 
+      closeModal("rosterModal");
       document.getElementById("splitModal").classList.add("open");
       renderAll();
     }
@@ -1657,7 +1511,6 @@
       });
     }
 
-    document.getElementById("btnSplitTeams").addEventListener("click", splitAndOpenModal);
     document.getElementById("btnResplitTeams").addEventListener("click", splitAndOpenModal);
     window.addEventListener("resize", () => requestAnimationFrame(fitScoreBoxes));
 
