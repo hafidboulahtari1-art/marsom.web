@@ -776,8 +776,17 @@
     </div>
   </div>
 
+  <audio id="crowdAudio" loop preload="auto">
+    <source src="./crowd.ogg" type="audio/ogg" />
+    <source src="./crowd.mp3" type="audio/mpeg" />
+  </audio>
+  <audio id="whistleAudio" preload="auto">
+    <source src="./whistle.mp4" type="audio/mp4" />
+    <source src="./whistle.mp3" type="audio/mpeg" />
+  </audio>
+
   <script>
-    const STORAGE_KEY = "fc_marsom_v29_state";
+    const STORAGE_KEY = "fc_marsom_v28_state";
     const PRESET_KEY = "fc_marsom_weekly_preset_v1";
     const DURATIONS = [15, 25, 35, 45];
 
@@ -787,7 +796,6 @@
     let swapPick = null;
     let audioCtx = null;
     let fallbackAudio = null;
-    let activeCrowdAudio = null;
     let timerInterval = null;
 
     let state = {
@@ -936,30 +944,18 @@
       setSoundStatus(triggered ? "تم إرسال إشارة الصوت" : "تعذر تشغيل الصوت في المتصفح");
     }
 
-    function tryPlayAudioCandidates(candidates, loop = false, volume = 1.0, onSuccess, onFail) {
-      const audio = new Audio();
-      audio.loop = loop;
-      audio.volume = volume;
-      audio.preload = "auto";
-
-      let index = 0;
-
-      const attempt = () => {
-        if (index >= candidates.length) {
-          if (onFail) onFail(new Error("No supported audio source played"));
-          return;
-        }
-        const src = candidates[index++];
-        audio.src = src;
-        audio.load();
-        audio.play().then(() => {
-          if (onSuccess) onSuccess(audio, src);
-        }).catch(() => {
-          attempt();
+    function playGoalSound() {
+      if (!state.soundEnabled) return;
+      const whistleEl = document.getElementById("whistleAudio");
+      if (whistleEl) {
+        whistleEl.currentTime = 0;
+        whistleEl.volume = 1.0;
+        whistleEl.play().catch(() => {
+          playFallbackWhistle();
         });
-      };
-
-      attempt();
+        return;
+      }
+      playFallbackWhistle();
     }
 
     function playFallbackWhistle() {
@@ -979,24 +975,11 @@
       osc.stop(now + 1.15);
     }
 
-    function playGoalSound() {
-      if (!state.soundEnabled) return;
-      tryPlayAudioCandidates(
-        ["./whistle.mp4", "./whistle.mp3"],
-        false,
-        1.0,
-        null,
-        () => playFallbackWhistle()
-      );
-    }
-
     function stopCrowdSound() {
-      if (activeCrowdAudio) {
-        try {
-          activeCrowdAudio.pause();
-          activeCrowdAudio.currentTime = 0;
-        } catch (e) {}
-        activeCrowdAudio = null;
+      const crowdEl = document.getElementById("crowdAudio");
+      if (crowdEl) {
+        crowdEl.pause();
+        crowdEl.currentTime = 0;
       }
       state.crowdPlaying = false;
       renderCrowdButton();
@@ -1007,23 +990,18 @@
         alert("الصوت مكتوم حاليًا. فعّله من نافذة الوقت أولًا.");
         return;
       }
-      stopCrowdSound();
+      const crowdEl = document.getElementById("crowdAudio");
+      if (!crowdEl) return;
 
-      tryPlayAudioCandidates(
-        ["./crowd.ogg", "./crowd.mp3"],
-        true,
-        0.85,
-        (audio) => {
-          activeCrowdAudio = audio;
-          state.crowdPlaying = true;
-          renderCrowdButton();
-        },
-        () => {
-          state.crowdPlaying = false;
-          renderCrowdButton();
-          alert("تعذر تشغيل صوت الجمهور. تأكد من وجود crowd.ogg أو crowd.mp3 في جذر المستودع.");
-        }
-      );
+      crowdEl.volume = 0.85;
+      crowdEl.play().then(() => {
+        state.crowdPlaying = true;
+        renderCrowdButton();
+      }).catch((err) => {
+        state.crowdPlaying = false;
+        renderCrowdButton();
+        alert(`تعذر تشغيل صوت الجمهور (${err?.name || "error"}). تأكد من رفع crowd.ogg في المستودع.`);
+      });
     }
 
     function toggleCrowdSound() {
