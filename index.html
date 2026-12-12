@@ -14,8 +14,6 @@
       --bg: #07080b;
       --panel: #11141a;
       --card: #0c0e13;
-      --btn: #1f2430;
-      --btn-dark: #262b34;
       --border: #323947;
       --orange: #FF5F1F;
       --green: #00FF00;
@@ -47,7 +45,6 @@
     .app {
       width: 100%;
       height: 100%;
-      max-width: none;
       margin: 0 auto;
       display: flex;
       flex-direction: column;
@@ -133,12 +130,6 @@
       text-overflow: ellipsis;
       flex-shrink: 0;
       cursor: pointer;
-      transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
-    }
-
-    .team-header-btn:hover {
-      background: #202634;
-      transform: translateY(-1px);
     }
 
     .orange-title { color: var(--orange); border-color: rgba(255, 95, 31, 0.55); }
@@ -198,7 +189,6 @@
       box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.95);
       cursor: pointer;
       user-select: none;
-      transition: border-color 0.15s ease, transform 0.15s ease;
     }
 
     .clock-box.holding {
@@ -229,10 +219,7 @@
       border-radius: 9px;
       color: #ffffff;
       cursor: pointer;
-      transition: transform 0.1s ease, background 0.15s ease;
     }
-
-    .btn-ctrl:active { transform: scale(0.98); }
 
     .btn-start { background: #2563eb; }
     .btn-start.running { background: #d97706; }
@@ -261,7 +248,6 @@
       background: #090b10;
       border: 1px solid #262e3d;
       padding: 4px;
-      opacity: 0.98;
     }
 
     .modal-backdrop {
@@ -314,48 +300,19 @@
 
     .modal-actions { display: flex; gap: 8px; flex-wrap: wrap; }
 
-    .modal-close {
-      background: #334155;
-      color: #fff;
-      border: none;
-      border-radius: 8px;
-      padding: 8px 16px;
-      font-weight: 800;
-      cursor: pointer;
-    }
-
-    .modal-resplit {
-      background: #7c3aed;
-      color: #fff;
-      border: none;
-      border-radius: 8px;
-      padding: 9px 18px;
-      font-size: 15px;
-      font-weight: 800;
-      cursor: pointer;
-    }
-
-    .modal-preset {
-      background: #0f766e;
+    .modal-close, .modal-resplit, .modal-preset, .modal-warn {
       color: #fff;
       border: none;
       border-radius: 8px;
       padding: 8px 14px;
       font-weight: 800;
       cursor: pointer;
-      font-size: 13px;
     }
 
-    .modal-warn {
-      background: #92400e;
-      color: #fff;
-      border: none;
-      border-radius: 8px;
-      padding: 8px 14px;
-      font-weight: 800;
-      cursor: pointer;
-      font-size: 13px;
-    }
+    .modal-close { background: #334155; }
+    .modal-resplit { background: #7c3aed; }
+    .modal-preset { background: #0f766e; font-size: 13px; }
+    .modal-warn { background: #92400e; font-size: 13px; }
 
     .swap-hint {
       font-size: 15px;
@@ -371,9 +328,6 @@
       border: 1.5px solid #334155;
       border-radius: 14px;
       padding: 12px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
     }
 
     .scorer-actions {
@@ -392,23 +346,14 @@
       font-size: 56px;
       font-weight: 900;
       cursor: pointer;
-      line-height: 1;
       color: #facc15;
     }
 
     .btn-goal-plus { background: #0f766e; }
     .btn-goal-minus { background: #dc2626; }
+    .btn-goal-plus:disabled, .btn-goal-minus:disabled { opacity: 0.35; cursor: not-allowed; }
 
-    .btn-goal-plus:disabled, .btn-goal-minus:disabled {
-      opacity: 0.35;
-      cursor: not-allowed;
-    }
-
-    .time-options {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 10px;
-    }
+    .time-options { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
 
     .btn-time-opt {
       padding: 16px 10px;
@@ -421,10 +366,7 @@
       cursor: pointer;
     }
 
-    .btn-time-opt.active {
-      background: #2563eb;
-      border-color: #ffffff;
-    }
+    .btn-time-opt.active { background: #2563eb; border-color: #ffffff; }
 
     .sound-row {
       display: flex;
@@ -437,23 +379,11 @@
       padding: 10px 12px;
       font-size: 14px;
       font-weight: 700;
-      flex-wrap: wrap;
     }
 
-    .sound-status {
-      font-size: 12px;
-      color: #94a3b8;
-      text-align: center;
-      min-height: 16px;
-    }
+    .sound-status { font-size: 12px; color: #94a3b8; text-align: center; min-height: 16px; }
 
-    .split-columns {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 18px;
-      flex: 1;
-      min-height: 0;
-    }
+    .split-columns { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; flex: 1; min-height: 0; }
 
     .split-col {
       background: #0d1016;
@@ -474,7 +404,6 @@
       font-weight: 900;
       padding-bottom: 10px;
       border-bottom: 1.5px solid #2b313d;
-      flex-shrink: 0;
     }
 
     .split-col.orange-col .split-col-title { color: var(--orange); }
@@ -487,7 +416,6 @@
       align-content: start;
       overflow-y: auto;
       flex: 1;
-      padding-right: 4px;
     }
 
     .split-cell {
@@ -498,17 +426,11 @@
       text-align: center;
       cursor: pointer;
       border: 2.5px solid transparent;
-      transition: transform 0.12s ease, box-shadow 0.12s ease;
     }
 
     .split-cell.orange-cell { background: var(--orange); color: #090a0d; }
     .split-cell.green-cell { background: var(--green); color: #050608; }
-
-    .split-cell.swap-picked {
-      border-color: #ffffff;
-      box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.65);
-      transform: scale(1.03);
-    }
+    .split-cell.swap-picked { border-color: #ffffff; box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.65); }
 
     .add-row { display: flex; gap: 8px; }
 
@@ -558,10 +480,7 @@
       text-align: center;
     }
 
-    .chip-select.active {
-      background: #0066cc;
-      border-color: #ffffff;
-    }
+    .chip-select.active { background: #0066cc; border-color: #ffffff; }
 
     .chip-del {
       width: 44px;
@@ -599,7 +518,6 @@
     }
 
     .stats-wrap.open { display: block; }
-
     .stats-table { width: 100%; border-collapse: collapse; }
 
     .stats-table th, .stats-table td {
@@ -614,13 +532,8 @@
 
     @media (max-width: 860px) {
       .arena-grid { grid-template-columns: minmax(0, 1fr) 136px minmax(0, 1fr); gap: 4px; }
-      .team-header-btn { font-size: clamp(11px, 2.6vw, 15px); letter-spacing: 0.5px; padding: 6px 5px; }
       .score-box { font-size: clamp(180px, 56dvh, 480px); }
-      .center-logo { min-height: 92px; }
-      .btn-goal-plus, .btn-goal-minus { height: 74px; font-size: 46px; }
-      .chip-select { padding: 14px 10px; font-size: 16px; }
       .players-list, .split-columns { grid-template-columns: 1fr; }
-      .modal-card.split-fullscreen-card { width: 98vw; height: 96dvh; padding: 14px; }
     }
   </style>
 </head>
@@ -629,12 +542,12 @@
     <div class="club-header">
       <div class="header-spacer"></div>
       <h1 class="club-name">FC-MarSom</h1>
-      <button id="btnFullscreen" class="btn-fs" type="button" title="ملء الشاشة" onclick="toggleFullscreen()">⛶</button>
+      <button class="btn-fs" type="button" title="ملء الشاشة" onclick="toggleFullscreen()">⛶</button>
     </div>
 
     <div class="arena-grid">
       <div class="team-panel">
-        <button id="btnTeamOrange" class="team-header-btn orange-title" type="button" onclick="openPlayerModal('orange')" title="افتح قائمة لاعبي ORANGE TEAM">ORANGE TEAM</button>
+        <button id="btnTeamOrange" class="team-header-btn orange-title" type="button" onclick="openPlayerModal('orange')">ORANGE TEAM</button>
         <div id="scoreOrange" class="score-box orange-score">0</div>
       </div>
 
@@ -665,7 +578,7 @@
       </div>
 
       <div class="team-panel">
-        <button id="btnTeamGreen" class="team-header-btn green-title" type="button" onclick="openPlayerModal('green')" title="افتح قائمة لاعبي GREEN TEAM">GREEN TEAM</button>
+        <button id="btnTeamGreen" class="team-header-btn green-title" type="button" onclick="openPlayerModal('green')">GREEN TEAM</button>
         <div id="scoreGreen" class="score-box green-score">0</div>
       </div>
     </div>
@@ -677,11 +590,7 @@
     <div id="statsWrap" class="stats-wrap">
       <table class="stats-table">
         <thead>
-          <tr>
-            <th>Spieler</th>
-            <th>Team</th>
-            <th>Tore</th>
-          </tr>
+          <tr><th>Spieler</th><th>Team</th><th>Tore</th></tr>
         </thead>
         <tbody id="statsBody"></tbody>
       </table>
@@ -715,9 +624,7 @@
           <button class="modal-close" type="button" onclick="closeModal('splitModal')">إغلاق</button>
         </div>
       </div>
-
       <div id="swapHint" class="swap-hint">اضغط على لاعبين متتاليين لتبديلهما بين الفريقين</div>
-
       <div class="split-columns">
         <div class="split-col orange-col">
           <div class="split-col-title">ORANGE TEAM</div>
@@ -737,19 +644,16 @@
         <span id="modalTitle">Spieler</span>
         <button class="modal-close" type="button" onclick="closeModal('playerModal')">إغلاق</button>
       </div>
-
       <div class="scorer-bar">
         <div class="scorer-actions">
-          <button id="btnGoalMinus" class="btn-goal-minus" type="button" disabled onclick="applyScorerGoal(-1)" title="ناقص هدف">-</button>
-          <button id="btnGoalPlus" class="btn-goal-plus" type="button" disabled onclick="applyScorerGoal(1)" title="إضافة هدف">+</button>
+          <button id="btnGoalMinus" class="btn-goal-minus" type="button" disabled onclick="applyScorerGoal(-1)">-</button>
+          <button id="btnGoalPlus" class="btn-goal-plus" type="button" disabled onclick="applyScorerGoal(1)">+</button>
         </div>
       </div>
-
       <div class="add-row">
         <input id="modalPlayerInput" class="small-input" type="text" placeholder="أضف اسم لاعب..." />
         <button class="btn-add" type="button" onclick="addPlayerFromModal()">إضافة</button>
       </div>
-
       <div id="modalPlayersList" class="players-list"></div>
     </div>
   </div>
@@ -766,18 +670,16 @@
           <button class="modal-close" type="button" onclick="closeModal('rosterModal')">إغلاق</button>
         </div>
       </div>
-
       <div class="add-row">
         <input id="rosterInput" class="small-input" type="text" placeholder="أضف اسم لاعب (أو عدة أسماء مفصولة بفاصلة)..." />
         <button class="btn-add" type="button" onclick="addRosterNames()">إضافة</button>
       </div>
-
       <div id="rosterList" class="players-list"></div>
     </div>
   </div>
 
   <script>
-    const STORAGE_KEY = "fc_marsom_v31_state";
+    const STORAGE_KEY = "fc_marsom_v32_state";
     const PRESET_KEY = "fc_marsom_weekly_preset_v1";
     const DURATIONS = [15, 25, 35, 45];
 
@@ -788,8 +690,6 @@
     let audioCtx = null;
     let fallbackAudio = null;
     let activeCrowdAudio = null;
-    let crowdNodes = null;
-    let crowdSurgeTimer = null;
     let timerInterval = null;
 
     let state = {
@@ -811,8 +711,7 @@
 
     function saveState() {
       try {
-        const toSave = { ...state, crowdPlaying: false };
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(toSave));
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...state, crowdPlaying: false }));
       } catch (e) {}
     }
 
@@ -842,11 +741,9 @@
       const numSamples = Math.floor(sampleRate * durationSec);
       const buffer = new ArrayBuffer(44 + numSamples * 2);
       const view = new DataView(buffer);
-
       const writeStr = (offset, str) => {
         for (let i = 0; i < str.length; i++) view.setUint8(offset + i, str.charCodeAt(i));
       };
-
       writeStr(0, "RIFF");
       view.setUint32(4, 36 + numSamples * 2, true);
       writeStr(8, "WAVE");
@@ -860,14 +757,12 @@
       view.setUint16(34, 16, true);
       writeStr(36, "data");
       view.setUint32(40, numSamples * 2, true);
-
       for (let i = 0; i < numSamples; i++) {
         const t = i / sampleRate;
         const env = Math.min(1, t * 40) * Math.max(0, 1 - t / durationSec);
         const sample = Math.sign(Math.sin(2 * Math.PI * freq * t)) * 0.65 * env;
         view.setInt16(44 + i * 2, sample * 32767, true);
       }
-
       let binary = "";
       const bytes = new Uint8Array(buffer);
       for (let i = 0; i < bytes.length; i++) binary += String.fromCharCode(bytes[i]);
@@ -876,12 +771,8 @@
 
     function unlockAudio() {
       try {
-        if (!audioCtx) {
-          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-        }
-        if (audioCtx.state === "suspended") {
-          audioCtx.resume().catch(() => {});
-        }
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
         if (!fallbackAudio) {
           fallbackAudio = new Audio(createWavDataUri(920, 0.28));
           fallbackAudio.volume = 1.0;
@@ -900,28 +791,6 @@
         return;
       }
       unlockAudio();
-      let triggered = false;
-
-      try {
-        if (audioCtx) {
-          const now = audioCtx.currentTime;
-          [0, 0.3, 0.6].forEach(offset => {
-            const osc = audioCtx.createOscillator();
-            const gain = audioCtx.createGain();
-            osc.type = "square";
-            osc.frequency.setValueAtTime(920, now + offset);
-            gain.gain.setValueAtTime(0.001, now + offset);
-            gain.gain.linearRampToValueAtTime(0.3, now + offset + 0.02);
-            gain.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.24);
-            osc.connect(gain);
-            gain.connect(audioCtx.destination);
-            osc.start(now + offset);
-            osc.stop(now + offset + 0.25);
-          });
-          triggered = true;
-        }
-      } catch (e) {}
-
       try {
         if (!fallbackAudio) fallbackAudio = new Audio(createWavDataUri(920, 0.28));
         let count = 0;
@@ -932,10 +801,8 @@
           if (count < 3) setTimeout(ringOnce, 320);
         };
         ringOnce();
-        triggered = true;
+        setSoundStatus("تم إرسال إشارة الصوت");
       } catch (e) {}
-
-      setSoundStatus(triggered ? "تم إرسال إشارة الصوت" : "تعذر تشغيل الصوت في المتصفح");
     }
 
     function tryPlayAudioCandidates(candidates, loop = false, volume = 1.0, onSuccess, onFail) {
@@ -943,26 +810,19 @@
       audio.loop = loop;
       audio.volume = volume;
       audio.preload = "auto";
-
       let index = 0;
-      let lastError = new Error("No supported audio source played");
-
       const attempt = () => {
         if (index >= candidates.length) {
-          if (onFail) onFail(lastError);
+          if (onFail) onFail();
           return;
         }
         const src = candidates[index++];
         audio.src = src;
         audio.load();
         audio.play().then(() => {
-          if (onSuccess) onSuccess(audio, src);
-        }).catch((err) => {
-          lastError = err || lastError;
-          attempt();
-        });
+          if (onSuccess) onSuccess(audio);
+        }).catch(() => attempt());
       };
-
       attempt();
     }
 
@@ -983,7 +843,7 @@
       osc.stop(now + 1.15);
     }
 
-    // الإبقاء على صوت الصفارة الخارجية كما هو
+    // الصفارة الخارجية فقط (مع احتياطي بسيط)
     function playGoalSound() {
       if (!state.soundEnabled) return;
       tryPlayAudioCandidates(
@@ -995,143 +855,6 @@
       );
     }
 
-    function stopWebCrowdSound() {
-      if (crowdSurgeTimer) {
-        clearInterval(crowdSurgeTimer);
-        crowdSurgeTimer = null;
-      }
-      if (!crowdNodes) return;
-      try {
-        crowdNodes.stopables.forEach(n => {
-          try { n.stop(); } catch (e) {}
-        });
-        crowdNodes.disposables.forEach(n => {
-          try { n.disconnect(); } catch (e) {}
-        });
-      } catch (e) {}
-      crowdNodes = null;
-    }
-
-    function makeNoiseBuffer(ctx, seconds = 3) {
-      const length = Math.floor(ctx.sampleRate * seconds);
-      const buffer = ctx.createBuffer(1, length, ctx.sampleRate);
-      const data = buffer.getChannelData(0);
-      let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
-      for (let i = 0; i < length; i++) {
-        const white = Math.random() * 2 - 1;
-        b0 = 0.99886 * b0 + white * 0.0555179;
-        b1 = 0.99332 * b1 + white * 0.0750759;
-        b2 = 0.96900 * b2 + white * 0.1538520;
-        b3 = 0.86650 * b3 + white * 0.3104856;
-        b4 = 0.55000 * b4 + white * 0.5329522;
-        b5 = -0.7616 * b5 - white * 0.0168980;
-        data[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + white * 0.5362) * 0.045;
-        b6 = white * 0.115926;
-      }
-      return buffer;
-    }
-
-    function startWebCrowdSound() {
-      unlockAudio();
-      if (!audioCtx) return false;
-      if (audioCtx.state === "suspended") {
-        audioCtx.resume().catch(() => {});
-      }
-
-      stopWebCrowdSound();
-
-      const now = audioCtx.currentTime;
-      const masterGain = audioCtx.createGain();
-      masterGain.gain.setValueAtTime(0.001, now);
-      masterGain.gain.exponentialRampToValueAtTime(0.55, now + 0.8);
-      masterGain.connect(audioCtx.destination);
-
-      const stopables = [];
-      const disposables = [masterGain];
-
-      const bands = [
-        { freq: 460, q: 1.4, gain: 0.24, lfoRate: 0.19, lfoDepth: 0.11 },
-        { freq: 820, q: 1.8, gain: 0.20, lfoRate: 0.27, lfoDepth: 0.10 },
-        { freq: 1450, q: 1.2, gain: 0.12, lfoRate: 0.41, lfoDepth: 0.06 }
-      ];
-
-      bands.forEach((b, idx) => {
-        const src = audioCtx.createBufferSource();
-        src.buffer = makeNoiseBuffer(audioCtx, 3 + idx);
-        src.loop = true;
-
-        const filter = audioCtx.createBiquadFilter();
-        filter.type = "bandpass";
-        filter.frequency.setValueAtTime(b.freq, now);
-        filter.Q.setValueAtTime(b.q, now);
-
-        const g = audioCtx.createGain();
-        g.gain.setValueAtTime(b.gain, now);
-
-        const lfo = audioCtx.createOscillator();
-        lfo.type = "sine";
-        lfo.frequency.setValueAtTime(b.lfoRate, now);
-
-        const lfoGain = audioCtx.createGain();
-        lfoGain.gain.setValueAtTime(b.lfoDepth, now);
-
-        lfo.connect(lfoGain);
-        lfoGain.connect(g.gain);
-
-        src.connect(filter);
-        filter.connect(g);
-        g.connect(masterGain);
-
-        src.start(now);
-        lfo.start(now);
-
-        stopables.push(src, lfo);
-        disposables.push(src, filter, g, lfo, lfoGain);
-      });
-
-      [155, 195, 235].forEach((freq, i) => {
-        const osc = audioCtx.createOscillator();
-        osc.type = "triangle";
-        osc.frequency.setValueAtTime(freq, now);
-
-        const lp = audioCtx.createBiquadFilter();
-        lp.type = "lowpass";
-        lp.frequency.setValueAtTime(340, now);
-
-        const g = audioCtx.createGain();
-        g.gain.setValueAtTime(0.018 / (i + 1), now);
-
-        osc.connect(lp);
-        lp.connect(g);
-        g.connect(masterGain);
-
-        osc.start(now);
-        stopables.push(osc);
-        disposables.push(osc, lp, g);
-      });
-
-      const triggerSurge = () => {
-        if (!crowdNodes || !audioCtx) return;
-        const t = audioCtx.currentTime;
-        const peak = 0.72 + Math.random() * 0.35;
-        const rise = 0.6 + Math.random() * 0.8;
-        const hold = 0.5 + Math.random() * 1.0;
-        const fall = 1.4 + Math.random() * 1.4;
-
-        masterGain.gain.cancelScheduledValues(t);
-        masterGain.gain.setValueAtTime(Math.max(0.2, masterGain.gain.value), t);
-        masterGain.gain.linearRampToValueAtTime(peak, t + rise);
-        masterGain.gain.linearRampToValueAtTime(peak * 0.85, t + rise + hold);
-        masterGain.gain.exponentialRampToValueAtTime(0.45, t + rise + hold + fall);
-      };
-
-      crowdSurgeTimer = setInterval(triggerSurge, 4200);
-      setTimeout(triggerSurge, 1200);
-
-      crowdNodes = { stopables, disposables, masterGain };
-      return true;
-    }
-
     function stopCrowdSound() {
       if (activeCrowdAudio) {
         try {
@@ -1140,20 +863,21 @@
         } catch (e) {}
         activeCrowdAudio = null;
       }
-      stopWebCrowdSound();
       state.crowdPlaying = false;
       renderCrowdButton();
     }
 
-    function startCrowdSound() {
+    function toggleCrowdSound() {
+      if (state.crowdPlaying) {
+        stopCrowdSound();
+        return;
+      }
       if (!state.soundEnabled) {
         alert("الصوت مكتوم حاليًا. فعّله من نافذة الوقت أولًا.");
         return;
       }
-      stopCrowdSound();
-
       tryPlayAudioCandidates(
-        ["./crowd.mp3", "./crowd.ogg", "./crowd.mp4"],
+        ["./crowd.mp3", "./crowd.mp4", "./crowd.ogg"],
         true,
         0.85,
         (audio) => {
@@ -1162,19 +886,10 @@
           renderCrowdButton();
         },
         () => {
-          const ok = startWebCrowdSound();
-          state.crowdPlaying = ok;
+          state.crowdPlaying = false;
           renderCrowdButton();
         }
       );
-    }
-
-    function toggleCrowdSound() {
-      if (state.crowdPlaying) {
-        stopCrowdSound();
-      } else {
-        startCrowdSound();
-      }
     }
 
     function renderCrowdButton() {
@@ -1185,33 +900,19 @@
     }
 
     function toggleFullscreen() {
-      if (!document.fullscreenElement) {
-        document.documentElement.requestFullscreen?.().catch(() => {});
-      } else {
-        document.exitFullscreen?.().catch(() => {});
-      }
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => {});
+      else document.exitFullscreen?.().catch(() => {});
     }
 
-    function closeModal(id) {
-      document.getElementById(id)?.classList.remove("open");
-    }
+    function closeModal(id) { document.getElementById(id)?.classList.remove("open"); }
+    function closeModalOnBackdrop(event, id) { if (event.target.id === id) closeModal(id); }
 
-    function closeModalOnBackdrop(event, id) {
-      if (event.target.id === id) closeModal(id);
-    }
-
-    function getSelectedPlayer(team) {
-      return team === "orange" ? state.selectedOrange : state.selectedGreen;
-    }
-
+    function getSelectedPlayer(team) { return team === "orange" ? state.selectedOrange : state.selectedGreen; }
     function setSelectedPlayer(team, name) {
       if (team === "orange") state.selectedOrange = name;
       else state.selectedGreen = name;
     }
-
-    function getTeamList(team) {
-      return team === "orange" ? state.orangeTeam : state.greenTeam;
-    }
+    function getTeamList(team) { return team === "orange" ? state.orangeTeam : state.greenTeam; }
 
     function openPlayerModal(team) {
       activeModalTeam = team;
@@ -1231,7 +932,6 @@
     function applyScorerGoal(delta) {
       const scorer = getSelectedPlayer(activeModalTeam);
       if (!scorer) return;
-
       const currentGoals = state.goals[scorer] || 0;
       if (delta > 0) {
         state.goals[scorer] = currentGoals + 1;
@@ -1244,7 +944,6 @@
         closeModal("playerModal");
         return;
       }
-
       if (delta < 0 && currentGoals > 0) {
         state.goals[scorer] = currentGoals - 1;
         if (activeModalTeam === "orange") state.scoreOrange = Math.max(0, state.scoreOrange - 1);
@@ -1259,12 +958,10 @@
       const input = document.getElementById("modalPlayerInput");
       const name = input.value.trim();
       if (!name) return;
-
       const teamList = getTeamList(activeModalTeam);
       if (!teamList.includes(name)) teamList.push(name);
       if (!state.roster.includes(name)) state.roster.push(name);
       setSelectedPlayer(activeModalTeam, name);
-
       input.value = "";
       saveState();
       renderAll();
@@ -1283,31 +980,23 @@
       const teamList = getTeamList(activeModalTeam);
       const selected = getSelectedPlayer(activeModalTeam);
       const goals = selected ? (state.goals[selected] || 0) : 0;
-
-      const plusBtn = document.getElementById("btnGoalPlus");
-      const minusBtn = document.getElementById("btnGoalMinus");
-
-      plusBtn.disabled = !selected;
-      minusBtn.disabled = !selected || goals <= 0;
-
+      document.getElementById("btnGoalPlus").disabled = !selected;
+      document.getElementById("btnGoalMinus").disabled = !selected || goals <= 0;
       const listEl = document.getElementById("modalPlayersList");
       listEl.innerHTML = "";
       teamList.forEach(name => {
         const chip = document.createElement("div");
         chip.className = "player-chip";
-
         const selBtn = document.createElement("button");
         selBtn.type = "button";
         selBtn.className = `chip-select ${selected === name ? "active" : ""}`;
         selBtn.textContent = `${name} (${state.goals[name] || 0})`;
         selBtn.onclick = () => selectScorer(name);
-
         const delBtn = document.createElement("button");
         delBtn.type = "button";
         delBtn.className = "chip-del";
         delBtn.textContent = "×";
         delBtn.onclick = () => deletePlayerFromTeam(name);
-
         chip.appendChild(selBtn);
         chip.appendChild(delBtn);
         listEl.appendChild(chip);
@@ -1323,9 +1012,7 @@
       const input = document.getElementById("rosterInput");
       const raw = input.value.trim();
       if (!raw) return;
-
-      const names = raw.split(/[,،\n]+/).map(s => s.trim()).filter(Boolean);
-      names.forEach(n => {
+      raw.split(/[,،\n]+/).map(s => s.trim()).filter(Boolean).forEach(n => {
         if (!state.roster.includes(n)) state.roster.push(n);
       });
       input.value = "";
@@ -1349,17 +1036,14 @@
       state.roster.forEach(name => {
         const chip = document.createElement("div");
         chip.className = "player-chip";
-
         const label = document.createElement("div");
         label.className = "chip-select";
         label.textContent = name;
-
         const del = document.createElement("button");
         del.type = "button";
         del.className = "chip-del";
         del.textContent = "×";
         del.onclick = () => removeRosterName(name);
-
         chip.appendChild(label);
         chip.appendChild(del);
         el.appendChild(chip);
@@ -1451,8 +1135,7 @@
         lines.push("Tore:");
         scorers.forEach(([p, g]) => lines.push(`- ${p}: ${g}`));
       }
-      const url = "https://wa.me/?text=" + encodeURIComponent(lines.join("\n"));
-      window.open(url, "_blank", "noopener,noreferrer");
+      window.open("https://wa.me/?text=" + encodeURIComponent(lines.join("\n")), "_blank", "noopener,noreferrer");
     }
 
     function fitScoreBoxes() {
@@ -1461,29 +1144,19 @@
         { el: document.getElementById("scoreGreen"), val: String(state.scoreGreen) }
       ];
       const isMobile = window.innerWidth <= 860;
-
       pairs.forEach(({ el, val }) => {
         if (!el) return;
         const rect = el.getBoundingClientRect();
         if (!rect.width || !rect.height) return;
-
         const digits = Math.max(1, val.length);
         el.classList.toggle("digits-2", digits === 2);
         el.classList.toggle("digits-3", digits >= 3);
-
         const usableWidth = Math.max(40, rect.width - 16);
         const byHeight = rect.height * 1.12;
         const widthFactor = digits === 1 ? 1.45 : (digits === 2 ? 0.88 : 0.62);
-        const byWidth = usableWidth * widthFactor;
-
-        const minSize = isMobile
-          ? (digits === 1 ? 160 : digits === 2 ? 78 : 54)
-          : (digits === 1 ? 220 : digits === 2 ? 110 : 76);
-        const maxSize = isMobile
-          ? (digits === 1 ? 480 : digits === 2 ? 210 : 140)
-          : (digits === 1 ? 980 : digits === 2 ? 420 : 280);
-
-        const target = Math.max(minSize, Math.min(maxSize, Math.min(byHeight, byWidth)));
+        const minSize = isMobile ? (digits === 1 ? 160 : 78) : (digits === 1 ? 220 : 110);
+        const maxSize = isMobile ? (digits === 1 ? 480 : 210) : (digits === 1 ? 980 : 420);
+        const target = Math.max(minSize, Math.min(maxSize, Math.min(byHeight, usableWidth * widthFactor)));
         el.style.fontSize = `${Math.round(target)}px`;
       });
     }
@@ -1492,26 +1165,20 @@
       document.getElementById("scoreOrange").textContent = state.scoreOrange;
       document.getElementById("scoreGreen").textContent = state.scoreGreen;
       document.getElementById("liveTimer").textContent = formatTime(state.remainingSeconds);
-
       const timerBtn = document.getElementById("toggleTimerBtn");
       timerBtn.textContent = state.running ? "Pause" : "Start / Pause";
       timerBtn.classList.toggle("running", state.running);
-
-      document.getElementById("btnTeamOrange").textContent = "ORANGE TEAM";
-      document.getElementById("btnTeamGreen").textContent = "GREEN TEAM";
       renderCrowdButton();
 
       const statsWrap = document.getElementById("statsWrap");
-      const toggleStatsBtn = document.getElementById("toggleStatsBtn");
       statsWrap.classList.toggle("open", state.statsOpen);
-      toggleStatsBtn.textContent = state.statsOpen ? "إخفاء الإحصائيات" : "إظهار الإحصائيات";
+      document.getElementById("toggleStatsBtn").textContent = state.statsOpen ? "إخفاء الإحصائيات" : "إظهار الإحصائيات";
 
       const allEntries = [
         ...state.orangeTeam.map(p => ({ p, t: "Orange", g: state.goals[p] || 0 })),
         ...state.greenTeam.map(p => ({ p, t: "Green", g: state.goals[p] || 0 }))
       ];
       const maxGoals = Math.max(0, ...allEntries.map(x => x.g));
-
       const statsBody = document.getElementById("statsBody");
       statsBody.innerHTML = "";
       allEntries.forEach(item => {
@@ -1522,7 +1189,6 @@
       });
 
       requestAnimationFrame(fitScoreBoxes);
-
       if (document.getElementById("timeModal").classList.contains("open")) renderTimeModal();
       if (document.getElementById("splitModal").classList.contains("open")) renderSplitModal();
       if (document.getElementById("playerModal").classList.contains("open")) renderModalPlayers();
@@ -1555,8 +1221,7 @@
         };
         box.appendChild(btn);
       });
-      const soundBtn = document.getElementById("btnSoundToggle");
-      soundBtn.textContent = state.soundEnabled ? "مفعّل" : "مكتوم";
+      document.getElementById("btnSoundToggle").textContent = state.soundEnabled ? "مفعّل" : "مكتوم";
     }
 
     function toggleSound() {
@@ -1583,38 +1248,29 @@
         clearTimeout(longPressTimer);
         clockBox.classList.remove("holding");
       };
-
       clockBox.addEventListener("pointerdown", startPress);
       clockBox.addEventListener("pointerup", cancelPress);
       clockBox.addEventListener("pointerleave", cancelPress);
       clockBox.addEventListener("pointercancel", cancelPress);
-      clockBox.addEventListener("contextmenu", (e) => {
-        e.preventDefault();
-        openTimeModal();
-      });
-      clockBox.addEventListener("click", () => {
-        if (longPressTriggered) longPressTriggered = false;
-      });
+      clockBox.addEventListener("contextmenu", (e) => { e.preventDefault(); openTimeModal(); });
+      clockBox.addEventListener("click", () => { if (longPressTriggered) longPressTriggered = false; });
     }
 
     function splitAndOpenModal() {
       const pool = state.roster.length > 0
         ? [...new Set(state.roster)]
         : [...new Set([...state.orangeTeam, ...state.greenTeam])];
-
-      if (pool.length === 0) {
+      if (!pool.length) {
         alert("أدخل أسماء اللاعبين أولًا من زر إدخال الأسماء.");
         openRosterModal();
         return;
       }
-
       state.roster = pool;
       const shuffled = [...pool];
       for (let i = shuffled.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
         [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
       }
-
       const mid = Math.ceil(shuffled.length / 2);
       state.orangeTeam = shuffled.slice(0, mid);
       state.greenTeam = shuffled.slice(mid);
@@ -1622,7 +1278,6 @@
       state.selectedGreen = "";
       swapPick = null;
       saveState();
-
       closeModal("rosterModal");
       document.getElementById("splitModal").classList.add("open");
       renderAll();
@@ -1635,20 +1290,17 @@
         renderSplitModal();
         return;
       }
-
       if (swapPick.team === team && swapPick.index === index) {
         swapPick = null;
         document.getElementById("swapHint").textContent = "اضغط على لاعبين متتاليين لتبديلهما بين الفريقين";
         renderSplitModal();
         return;
       }
-
       const listA = swapPick.team === "orange" ? state.orangeTeam : state.greenTeam;
       const listB = team === "orange" ? state.orangeTeam : state.greenTeam;
       const temp = listA[swapPick.index];
       listA[swapPick.index] = listB[index];
       listB[index] = temp;
-
       swapPick = null;
       document.getElementById("swapHint").textContent = "تم التبديل بنجاح";
       saveState();
@@ -1660,7 +1312,6 @@
       const greenBox = document.getElementById("splitGreenCells");
       orangeBox.innerHTML = "";
       greenBox.innerHTML = "";
-
       state.orangeTeam.forEach((name, idx) => {
         const cell = document.createElement("button");
         cell.type = "button";
@@ -1670,7 +1321,6 @@
         cell.onclick = () => handleSwapClick("orange", idx);
         orangeBox.appendChild(cell);
       });
-
       state.greenTeam.forEach((name, idx) => {
         const cell = document.createElement("button");
         cell.type = "button";
