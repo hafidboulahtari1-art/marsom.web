@@ -653,7 +653,7 @@
         <span id="modalTitle">Spieler</span>
         <button class="modal-close" type="button" onclick="closeModal('playerModal')">إغلاق</button>
       </div>
-      <div class="swap-hint">اضغط مطوّلًا على اسم اللاعب لإضافة 🏅 أو 🟨 أو 🟥</div>
+      <div id="playerBadgeHint" class="swap-hint"></div>
       <div class="scorer-bar">
         <div class="scorer-actions">
           <button id="btnGoalMinus" class="btn-goal-minus" type="button" disabled onclick="applyScorerGoal(-1)">-</button>
@@ -680,7 +680,7 @@
           <button class="modal-close" type="button" onclick="closeModal('rosterModal')">إغلاق</button>
         </div>
       </div>
-      <div class="swap-hint">اضغط مطوّلًا على اسم اللاعب لإضافة 🏅 أو 🟨 أو 🟥</div>
+      <div id="rosterBadgeHint" class="swap-hint"></div>
       <div class="add-row">
         <input id="rosterInput" class="small-input" type="text" placeholder="أضف اسم لاعب (أو عدة أسماء مفصولة بفاصلة)..." />
         <button class="btn-add" type="button" onclick="addRosterNames()">إضافة</button>
@@ -690,9 +690,19 @@
   </div>
 
   <script>
-    const STORAGE_KEY = "fc_marsom_v34_state";
+    const STORAGE_KEY = "fc_marsom_v35_state";
     const PRESET_KEY = "fc_marsom_weekly_preset_v1";
     const DURATIONS = [15, 25, 35, 45];
+
+    const EMOJI = {
+      orange: String.fromCodePoint(0x1F7E0), // 🟠
+      green: String.fromCodePoint(0x1F7E2),  // 🟢
+      ball: String.fromCodePoint(0x26BD),    // ⚽
+      medal: String.fromCodePoint(0x1F3C5),  // 🏅
+      yellow: String.fromCodePoint(0x1F7E8), // 🟨
+      red: String.fromCodePoint(0x1F7E5),    // 🟥
+      pc: String.fromCodePoint(0x1F5A5)      // 🖥
+    };
 
     let activeModalTeam = "orange";
     let activeBadgePlayer = "";
@@ -878,9 +888,9 @@
     function formatBadgeSuffix(name) {
       const b = getPlayerBadges(name);
       const icons = [];
-      if (b.medal) icons.push("🏅");
-      if (b.yellow > 0) icons.push("🟨".repeat(b.yellow));
-      if (b.red > 0) icons.push("🟥".repeat(b.red));
+      if (b.medal) icons.push(EMOJI.medal);
+      if (b.yellow > 0) icons.push(EMOJI.yellow.repeat(b.yellow));
+      if (b.red > 0) icons.push(EMOJI.red.repeat(b.red));
       return icons.length ? " " + icons.join(" ") : "";
     }
 
@@ -932,6 +942,7 @@
       renderBadgeModal();
       renderModalPlayers();
       renderRosterList();
+      renderStats();
     }
 
     function clearPlayerBadges() {
@@ -941,6 +952,7 @@
       renderBadgeModal();
       renderModalPlayers();
       renderRosterList();
+      renderStats();
     }
 
     function renderBadgeModal() {
@@ -950,9 +962,9 @@
       box.innerHTML = "";
 
       const items = [
-        { key: "medal", label: b.medal ? "🏅 ميدالية (مفعّلة)" : "🏅 ميدالية" },
-        { key: "yellow", label: `🟨 صفراء (${b.yellow})` },
-        { key: "red", label: b.red ? "🟥 حمراء (مفعّلة)" : "🟥 حمراء" }
+        { key: "medal", label: `${EMOJI.medal} ميدالية${b.medal ? " (مفعّلة)" : ""}` },
+        { key: "yellow", label: `${EMOJI.yellow} صفراء (${b.yellow})` },
+        { key: "red", label: `${EMOJI.red} حمراء${b.red ? " (مفعّلة)" : ""}` }
       ];
 
       items.forEach(item => {
@@ -963,6 +975,14 @@
         btn.onclick = () => togglePlayerBadge(item.key);
         box.appendChild(btn);
       });
+    }
+
+    function renderBadgeHints() {
+      const hintText = `اضغط مطوّلًا على اسم اللاعب لإضافة ${EMOJI.medal} أو ${EMOJI.yellow} أو ${EMOJI.red}`;
+      const pHint = document.getElementById("playerBadgeHint");
+      const rHint = document.getElementById("rosterBadgeHint");
+      if (pHint) pHint.textContent = hintText;
+      if (rHint) rHint.textContent = hintText;
     }
 
     function toggleFullscreen() {
@@ -984,7 +1004,8 @@
       activeModalTeam = team;
       setSelectedPlayer(team, "");
       document.getElementById("modalTitle").textContent =
-        team === "orange" ? "ORANGE TEAM — Spieler" : "GREEN TEAM — Spieler";
+        team === "orange" ? `${EMOJI.orange} ORANGE TEAM — Spieler` : `${EMOJI.green} GREEN TEAM — Spieler`;
+      renderBadgeHints();
       document.getElementById("playerModal").classList.add("open");
       renderModalPlayers();
     }
@@ -1073,6 +1094,7 @@
     }
 
     function openRosterModal() {
+      renderBadgeHints();
       document.getElementById("rosterModal").classList.add("open");
       renderRosterList();
     }
@@ -1229,20 +1251,21 @@
       const b = getPlayerBadges(name);
       const goals = Math.max(0, Number(state.goals?.[name]) || 0);
       const parts = [`- ${name}`];
-      if (b.medal) parts.push("🏅");
-      if (b.yellow > 0) parts.push("🟨".repeat(b.yellow));
-      if (b.red > 0) parts.push("🟥".repeat(b.red));
-      if (goals > 0) parts.push("⚽".repeat(goals));
+      if (b.medal) parts.push(EMOJI.medal);
+      if (b.yellow > 0) parts.push(EMOJI.yellow.repeat(b.yellow));
+      if (b.red > 0) parts.push(EMOJI.red.repeat(b.red));
+      if (goals > 0) parts.push(EMOJI.ball.repeat(goals));
       return parts.join(" ");
     }
 
     function sendWhatsAppReport() {
-      const statusLine =
-        state.scoreOrange > state.scoreGreen
-          ? "🟠 Orange hat gewonnen!"
-          : state.scoreGreen > state.scoreOrange
-          ? "🟢 Green hat gewonnen!"
-          : "⚖️ Unentschieden!";
+      const orangeWin = state.scoreOrange > state.scoreGreen;
+      const greenWin = state.scoreGreen > state.scoreOrange;
+      const statusLine = orangeWin
+        ? `${EMOJI.orange} Orange hat gewonnen!`
+        : greenWin
+        ? `${EMOJI.green} Green hat gewonnen!`
+        : "Unentschieden!";
 
       const orangeLines = state.orangeTeam.length
         ? state.orangeTeam.map(formatPlayerLine).join("\n")
@@ -1256,13 +1279,13 @@
         "*FC - MarSom Match Report*",
         "",
         `*Datum:* ${formatMatchDateNow()}`,
-        `*Ergebnis:* 🟠 Orange ${state.scoreOrange} : ${state.scoreGreen} Green 🟢`,
+        `*Ergebnis:* ${EMOJI.orange} Orange ${state.scoreOrange} : ${state.scoreGreen} Green ${EMOJI.green}`,
         `*Status:* ${statusLine}`,
         "",
-        "🟠 *DAS ORANGE TEAM:*",
+        `${EMOJI.orange} *DAS ORANGE TEAM:*`,
         orangeLines,
         "",
-        "🟢 *DAS GREEN TEAM:*",
+        `${EMOJI.green} *DAS GREEN TEAM:*`,
         greenLines,
         "",
         "Hallo zusammen, vielen Dank für dieses tolle und großartige Spiel. Hier sind einige wichtige Punkte für unsere nächsten Matches:",
@@ -1279,11 +1302,11 @@
         "*5. Sauberkeit:* Lasst uns bitte gemeinsam auf die Sauberkeit des Platzes achten.",
         "",
         "*6. Hallenregeln & Fairness:*",
-        "- *💻 Schiedsrichter:* Das System überwacht das Verhalten und verteilt Karten und Medaillen.",
-        "- *🟨 Gelbe Karte:* Bei schlechtem Verhalten, harten Fouls, Missachtung der Berichtsregeln, unentschuldigtem Fehlen nach Anmeldung oder Spielen ohne Anmeldung in der Umfrage.",
-        "- *🟥 Rote Karte:* Nach 2 Gelben Karten folgt eine Sperre für das nächste Spiel.",
-        "- *🏅 Medaille:* Für den fairsten Spieler des Matches. Wer 5 Medaillen sammelt, bekommt ein Geschenk vom Verein FC-MarSom 🎁.",
-        "- *🚫 Ausschluss:* Wer die Regeln missachtet oder die Entscheidungen des Schiedsrichters nicht respektiert, wird endgültig aus der Gruppe ausgeschlossen.",
+        `- *${EMOJI.pc} Schiedsrichter:* Das System überwacht das Verhalten und verteilt Karten und Medaillen.`,
+        `- *${EMOJI.yellow} Gelbe Karte:* Bei schlechtem Verhalten, harten Fouls, Missachtung der Berichtsregeln, unentschuldigtem Fehlen nach Anmeldung oder Spielen ohne Anmeldung in der Umfrage.`,
+        `- *${EMOJI.red} Rote Karte:* Nach 2 Gelben Karten folgt eine Sperre für das nächste Spiel.`,
+        `- *${EMOJI.medal} Medaille:* Für den fairsten Spieler des Matches. Wer 5 Medaillen sammelt, bekommt ein Geschenk vom Verein FC-MarSom.`,
+        "- *Ausschluss:* Wer die Regeln missachtet oder die Entscheidungen des Schiedsrichters nicht respektiert, wird endgültig aus der Gruppe ausgeschlossen.",
         "",
         "Willkommen beim nächsten Spiel, wir sehen uns am nächsten Wochenende.",
         "Mit freundlichen Grüßen,",
