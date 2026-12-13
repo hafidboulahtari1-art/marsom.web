@@ -225,6 +225,7 @@
     .btn-start.running { background: #d97706; }
     .btn-names { background: #0f766e; }
     .btn-report { background: #15803d; }
+    .btn-stats-nav { background: #334155; }
     .btn-reset { background: #b91c1c; }
 
     .center-logo-wrap {
@@ -268,7 +269,7 @@
 
     .modal-card {
       width: 100%;
-      max-width: 820px;
+      max-width: 860px;
       background: #14171f;
       border: 2px solid #475569;
       border-radius: 16px;
@@ -290,6 +291,14 @@
     }
 
     .modal-card.time-card { max-width: 540px; }
+
+    .roster-title-big {
+      font-size: clamp(28px, 3.6vw, 42px);
+      font-weight: 900;
+      text-align: center;
+      color: #ffffff;
+      line-height: 1.15;
+    }
 
     .modal-top {
       display: flex;
@@ -359,7 +368,6 @@
 
     .time-options { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
 
-    /* 3 خلايا متساوية للبطاقات */
     .badge-options {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -532,48 +540,118 @@
       cursor: pointer;
     }
 
-    .stats-toggle-row { display: flex; justify-content: center; flex-shrink: 0; }
+    /* نافذة الإحصائيات بنمط FC-MarSom Statistik & Disziplin */
+    .stats-modal-card {
+      max-width: 980px;
+      background: #1b1e24;
+      border: 2px solid #475569;
+    }
 
-    .btn-stats {
-      background: #1e293b;
-      color: #e2e8f0;
-      border: 1.5px solid #475569;
-      border-radius: 8px;
-      padding: 4px 16px;
-      font-size: 12.5px;
+    .stats-modal-title {
+      font-size: clamp(24px, 3vw, 36px);
+      font-weight: 900;
+      text-align: center;
+      color: #ffffff;
+    }
+
+    .stats-modal-wrap {
+      max-height: 62dvh;
+      overflow-y: auto;
+      border: 1px solid #334155;
+      border-radius: 10px;
+    }
+
+    .stats-table {
+      width: 100%;
+      border-collapse: collapse;
+      background: #22262e;
+    }
+
+    .stats-table th {
+      padding: 12px 10px;
+      font-size: 16px;
+      font-weight: 900;
+      color: #ffffff;
+      background: #14171f;
+      border: 1px solid #334155;
+      position: sticky;
+      top: 0;
+      z-index: 2;
+    }
+
+    .stats-table th.th-medal { color: #f59e0b; }
+    .stats-table th.th-yellow { color: #facc15; }
+    .stats-table th.th-red { color: #ef4444; }
+    .stats-table th.th-goals { color: #00FF00; }
+
+    .stats-table td {
+      border: 1px solid #334155;
+      padding: 11px 10px;
+      text-align: center;
+      font-size: 17px;
       font-weight: 800;
+      color: #e2e8f0;
+    }
+
+    .stats-table td.top-goals {
+      color: #00FF00;
+      font-weight: 900;
+    }
+
+    .stats-table td.cell-medal {
+      background: #d97706;
+      color: #ffffff;
+      font-weight: 900;
+    }
+
+    .stats-table td.cell-yellow {
+      background: #facc15;
+      color: #090a0d;
+      font-weight: 900;
+    }
+
+    .stats-table td.cell-red {
+      background: #b91c1c;
+      color: #ffffff;
+      font-weight: 900;
+    }
+
+    .stats-footer-bar {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 10px;
+    }
+
+    .btn-stats-lock {
+      padding: 12px;
+      border-radius: 10px;
+      border: none;
+      font-size: 16px;
+      font-weight: 900;
+      color: #ffffff;
       cursor: pointer;
     }
 
-    .stats-wrap {
-      display: none;
-      background: var(--panel);
-      border: 1.5px solid var(--border);
+    .btn-stats-lock.locked { background: #7f1d1d; }
+    .btn-stats-lock.unlocked { background: #9a3412; }
+
+    .btn-stats-close {
+      padding: 12px;
       border-radius: 10px;
-      padding: 8px;
-      flex-shrink: 0;
-      max-height: 180px;
-      overflow-y: auto;
+      border: none;
+      background: #1d4ed8;
+      color: #ffffff;
+      font-size: 16px;
+      font-weight: 900;
+      cursor: pointer;
     }
-
-    .stats-wrap.open { display: block; }
-    .stats-table { width: 100%; border-collapse: collapse; }
-
-    .stats-table th, .stats-table td {
-      border: 1px solid #334155;
-      padding: 7px;
-      text-align: center;
-      font-size: 13px;
-    }
-
-    .stats-table th { background: #1e293b; color: var(--accent); }
-    .top-scorer { color: #facc15; font-weight: 900; }
 
     @media (max-width: 860px) {
       .arena-grid { grid-template-columns: minmax(0, 1fr) 136px minmax(0, 1fr); gap: 4px; }
       .score-box { font-size: clamp(180px, 56dvh, 480px); }
       .players-list, .split-columns { grid-template-columns: 1fr; }
       .badge-options { grid-template-columns: 1fr; }
+      .stats-footer-bar { grid-template-columns: 1fr; }
     }
   </style>
 </head>
@@ -601,6 +679,7 @@
             <button id="toggleTimerBtn" class="btn-ctrl btn-start" type="button" onclick="toggleTimer()">Start / Pause</button>
             <button class="btn-ctrl btn-names" type="button" onclick="openRosterModal()">إدخال الأسماء</button>
             <button class="btn-ctrl btn-report" type="button" onclick="sendWhatsAppReport()">WhatsApp</button>
+            <button class="btn-ctrl btn-stats-nav" type="button" onclick="openStatsModal()">الإحصائيات</button>
             <button class="btn-ctrl btn-reset" type="button" onclick="resetMatch()">Reset</button>
           </div>
         </div>
@@ -620,19 +699,6 @@
         <button id="btnTeamGreen" class="team-header-btn green-title" type="button" onclick="openPlayerModal('green')">GREEN TEAM</button>
         <div id="scoreGreen" class="score-box green-score">0</div>
       </div>
-    </div>
-
-    <div class="stats-toggle-row">
-      <button id="toggleStatsBtn" class="btn-stats" type="button" onclick="toggleStats()">إظهار الإحصائيات</button>
-    </div>
-
-    <div id="statsWrap" class="stats-wrap">
-      <table class="stats-table">
-        <thead>
-          <tr><th>Spieler</th><th>Team</th><th>Tore</th></tr>
-        </thead>
-        <tbody id="statsBody"></tbody>
-      </table>
     </div>
   </div>
 
@@ -710,14 +776,16 @@
 
   <div id="rosterModal" class="modal-backdrop" onclick="closeModalOnBackdrop(event, 'rosterModal')">
     <div class="modal-card">
+      <div class="roster-title-big">قائمة اللاعبين</div>
       <div class="modal-top">
-        <span>قائمة اللاعبين</span>
         <div class="modal-actions">
           <button class="modal-view-split" type="button" onclick="openExistingSplitModal()">عرض التقسيم</button>
           <button class="modal-resplit" type="button" onclick="splitAndOpenModal()">تقسيم الفريقين</button>
           <button class="modal-preset" type="button" onclick="saveWeeklyPreset()">حفظ الأسبوع</button>
           <button class="modal-preset" type="button" onclick="loadWeeklyPreset()">استدعاء الأسبوع</button>
           <button class="modal-warn" type="button" onclick="clearGoalsOnly()">تصفير الأهداف</button>
+          <button class="modal-preset" type="button" onclick="copyWhatsAppReport()">نسخ التقرير</button>
+          <button class="modal-warn" type="button" onclick="clearAllBadges()">مسح البطاقات</button>
           <button class="modal-close" type="button" onclick="closeModal('rosterModal')">إغلاق</button>
         </div>
       </div>
@@ -729,8 +797,33 @@
     </div>
   </div>
 
+  <div id="statsModal" class="modal-backdrop" onclick="closeModalOnBackdrop(event, 'statsModal')">
+    <div class="modal-card stats-modal-card">
+      <div class="stats-modal-title">FC-MarSom Statistik &amp; Disziplin</div>
+      <div class="stats-modal-wrap">
+        <table class="stats-table">
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th class="th-medal">Medaille</th>
+              <th class="th-yellow">Gelb Karte</th>
+              <th class="th-red">Rot Karte</th>
+              <th class="th-goals">Tore</th>
+            </tr>
+          </thead>
+          <tbody id="statsBody"></tbody>
+        </table>
+      </div>
+      <div class="stats-footer-bar">
+        <button id="btnStatsLock" class="btn-stats-lock locked" type="button" onclick="toggleStatsLock()">Locked</button>
+        <button class="modal-warn" type="button" onclick="clearAllBadges()">مسح البطاقات</button>
+        <button class="btn-stats-close" type="button" onclick="closeModal('statsModal')">Schließen</button>
+      </div>
+    </div>
+  </div>
+
   <script>
-    const STORAGE_KEY = "fc_marsom_v37_state";
+    const STORAGE_KEY = "fc_marsom_v38_state";
     const PRESET_KEY = "fc_marsom_weekly_preset_v1";
     const DURATIONS = [15, 25, 35, 45];
 
@@ -752,22 +845,22 @@
     let audioCtx = null;
     let fallbackAudio = null;
     let timerInterval = null;
+    let statsLocked = true;
 
     let state = {
       scoreOrange: 0,
       scoreGreen: 0,
       selectedOrange: "",
       selectedGreen: "",
-      roster: ["Hafid", "Khalid", "Rachid", "karim", "Farid", "Hamza", "Youssef", "Omar"],
-      orangeTeam: ["Hafid", "Khalid", "Rachid", "karim"],
-      greenTeam: ["Farid", "Hamza", "Youssef", "Omar"],
+      roster: [],
+      orangeTeam: [],
+      greenTeam: [],
       goals: {},
       badges: {},
       matchMinutes: 15,
       remainingSeconds: 15 * 60,
       running: false,
-      soundEnabled: true,
-      statsOpen: false
+      soundEnabled: true
     };
 
     function saveState() {
@@ -995,6 +1088,14 @@
       renderStats();
     }
 
+    function clearAllBadges() {
+      state.badges = {};
+      saveState();
+      renderRosterList();
+      renderModalPlayers();
+      renderStats();
+    }
+
     function renderBadgeModal() {
       const b = getPlayerBadges(activeBadgePlayer);
       const box = document.getElementById("badgeOptions");
@@ -1212,28 +1313,102 @@
       renderAll();
     }
 
-    function toggleStats() {
-      state.statsOpen = !state.statsOpen;
-      saveState();
+    function openStatsModal() {
+      renderStats();
+      document.getElementById("statsModal")?.classList.add("open");
+    }
+
+    function toggleStatsLock() {
+      statsLocked = !statsLocked;
+      const btn = document.getElementById("btnStatsLock");
+      if (btn) {
+        btn.textContent = statsLocked ? "Locked" : "Bearbeiten";
+        btn.classList.toggle("locked", statsLocked);
+        btn.classList.toggle("unlocked", !statsLocked);
+      }
       renderStats();
     }
 
     function renderStats() {
-      const statsWrap = document.getElementById("statsWrap");
-      statsWrap.classList.toggle("open", state.statsOpen);
-      document.getElementById("toggleStatsBtn").textContent = state.statsOpen ? "إخفاء الإحصائيات" : "إظهار الإحصائيات";
-
-      const allEntries = [
-        ...state.orangeTeam.map(p => ({ p, t: "Orange", g: state.goals[p] || 0 })),
-        ...state.greenTeam.map(p => ({ p, t: "Green", g: state.goals[p] || 0 }))
-      ];
-      const maxGoals = Math.max(0, ...allEntries.map(x => x.g));
       const statsBody = document.getElementById("statsBody");
+      if (!statsBody) return;
+
+      const names = new Set([
+        ...Object.keys(state.goals || {}),
+        ...Object.keys(state.badges || {})
+      ]);
+
+      const rows = [];
+      names.forEach(name => {
+        const goals = Math.max(0, Number(state.goals?.[name]) || 0);
+        const b = getPlayerBadges(name);
+        const redCount = b.red > 0 || b.yellow >= 2 ? 1 : 0;
+        const active = goals > 0 || b.medal || b.yellow > 0 || redCount > 0;
+        if (!active) return;
+
+        rows.push({
+          name,
+          medal: b.medal ? 1 : 0,
+          yellow: b.yellow,
+          red: redCount,
+          goals
+        });
+      });
+
+      rows.sort((a, b) => b.goals - a.goals || b.medal - a.medal || a.name.localeCompare(b.name));
+      const maxGoals = Math.max(0, ...rows.map(r => r.goals));
       statsBody.innerHTML = "";
-      allEntries.forEach(item => {
-        const isTop = maxGoals > 0 && item.g === maxGoals;
+
+      rows.forEach(r => {
         const tr = document.createElement("tr");
-        tr.innerHTML = `<td class="${isTop ? "top-scorer" : ""}">${isTop ? "★ " : ""}${item.p}${formatBadgeSuffix(item.p)}</td><td>${item.t}</td><td>${item.g}</td>`;
+
+        const tdName = document.createElement("td");
+        tdName.textContent = r.name;
+
+        const tdMedal = document.createElement("td");
+        tdMedal.textContent = r.medal;
+        if (r.medal > 0) tdMedal.classList.add("cell-medal");
+        if (!statsLocked) {
+          tdMedal.style.cursor = "pointer";
+          tdMedal.onclick = () => {
+            const cur = getPlayerBadges(r.name);
+            state.badges[r.name] = { ...cur, medal: !cur.medal };
+            saveState();
+            renderStats();
+          };
+        }
+
+        const tdYellow = document.createElement("td");
+        tdYellow.textContent = r.yellow;
+        if (r.yellow > 0) tdYellow.classList.add("cell-yellow");
+        if (!statsLocked) {
+          tdYellow.style.cursor = "pointer";
+          tdYellow.onclick = () => {
+            const cur = getPlayerBadges(r.name);
+            state.badges[r.name] = { ...cur, yellow: (cur.yellow + 1) % 3 };
+            saveState();
+            renderStats();
+          };
+        }
+
+        const tdRed = document.createElement("td");
+        tdRed.textContent = r.red;
+        if (r.red > 0) tdRed.classList.add("cell-red");
+        if (!statsLocked) {
+          tdRed.style.cursor = "pointer";
+          tdRed.onclick = () => {
+            const cur = getPlayerBadges(r.name);
+            state.badges[r.name] = { ...cur, red: cur.red ? 0 : 1 };
+            saveState();
+            renderStats();
+          };
+        }
+
+        const tdGoals = document.createElement("td");
+        tdGoals.textContent = r.goals;
+        if (maxGoals > 0 && r.goals === maxGoals) tdGoals.classList.add("top-goals");
+
+        tr.append(tdName, tdMedal, tdYellow, tdRed, tdGoals);
         statsBody.appendChild(tr);
       });
     }
@@ -1295,7 +1470,7 @@
       return parts.join(" ");
     }
 
-    function sendWhatsAppReport() {
+    function buildWhatsAppReportText() {
       const orangeWin = state.scoreOrange > state.scoreGreen;
       const greenWin = state.scoreGreen > state.scoreOrange;
       const statusLine = orangeWin
@@ -1312,7 +1487,7 @@
         ? state.greenTeam.map(formatPlayerLine).join("\n")
         : "- Keine Spieler";
 
-      const report = [
+      return [
         "*FC - MarSom Match Report*",
         "",
         `*Datum:* ${formatMatchDateNow()}`,
@@ -1349,8 +1524,22 @@
         "Mit freundlichen Grüßen,",
         "*FC-MarSom*"
       ].join("\n");
+    }
 
+    function sendWhatsAppReport() {
+      const report = buildWhatsAppReportText();
       window.open("https://wa.me/?text=" + encodeURIComponent(report), "_blank", "noopener,noreferrer");
+    }
+
+    function copyWhatsAppReport() {
+      const text = buildWhatsAppReportText();
+      if (navigator.clipboard?.writeText) {
+        navigator.clipboard.writeText(text)
+          .then(() => alert("تم نسخ التقرير إلى الحافظة."))
+          .catch(() => alert("تعذر النسخ تلقائيًا."));
+      } else {
+        alert("المتصفح لا يدعم النسخ التلقائي.");
+      }
     }
 
     function fitScoreBoxes() {
