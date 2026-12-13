@@ -540,9 +540,8 @@
       cursor: pointer;
     }
 
-    /* نافذة الإحصائيات بنمط FC-MarSom Statistik & Disziplin */
     .stats-modal-card {
-      max-width: 980px;
+      max-width: 1040px;
       background: #1b1e24;
       border: 2px solid #475569;
     }
@@ -586,41 +585,72 @@
 
     .stats-table td {
       border: 1px solid #334155;
-      padding: 11px 10px;
+      padding: 9px 8px;
       text-align: center;
-      font-size: 17px;
+      font-size: 16px;
       font-weight: 800;
       color: #e2e8f0;
     }
 
-    .stats-table td.top-goals {
-      color: #00FF00;
-      font-weight: 900;
+    .stats-table td.top-goals { color: #00FF00; font-weight: 900; }
+    .stats-table td.cell-medal { background: #d97706; color: #ffffff; font-weight: 900; }
+    .stats-table td.cell-yellow { background: #facc15; color: #090a0d; font-weight: 900; }
+    .stats-table td.cell-red { background: #b91c1c; color: #ffffff; font-weight: 900; }
+
+    .edit-cell-box {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      flex-wrap: wrap;
     }
 
-    .stats-table td.cell-medal {
-      background: #d97706;
-      color: #ffffff;
-      font-weight: 900;
+    .edit-name-input {
+      width: 150px;
+      height: 34px;
+      background: #0d1016;
+      color: #fff;
+      border: 1.5px solid #60a5fa;
+      border-radius: 6px;
+      padding: 0 8px;
+      font-size: 14px;
+      font-weight: 800;
     }
 
-    .stats-table td.cell-yellow {
-      background: #facc15;
-      color: #090a0d;
+    .btn-mini {
+      border: none;
+      border-radius: 6px;
+      padding: 4px 8px;
+      font-size: 13px;
       font-weight: 900;
+      cursor: pointer;
+      color: #fff;
     }
 
-    .stats-table td.cell-red {
-      background: #b91c1c;
-      color: #ffffff;
-      font-weight: 900;
-    }
+    .btn-mini-ok { background: #15803d; }
+    .btn-mini-move { background: #334155; }
+    .btn-mini-plus { background: #0f766e; }
+    .btn-mini-minus { background: #b91c1c; }
+    .btn-mini-zero { background: #52525b; }
 
     .stats-footer-bar {
       display: grid;
       grid-template-columns: 1fr 1fr 1fr;
       gap: 10px;
     }
+
+    .btn-stats-edit {
+      padding: 12px;
+      border-radius: 10px;
+      border: none;
+      background: #ea580c;
+      color: #ffffff;
+      font-size: 16px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .btn-stats-edit.active { background: #15803d; }
 
     .btn-stats-lock {
       padding: 12px;
@@ -633,7 +663,7 @@
     }
 
     .btn-stats-lock.locked { background: #7f1d1d; }
-    .btn-stats-lock.unlocked { background: #9a3412; }
+    .btn-stats-lock.unlocked { background: #0f766e; }
 
     .btn-stats-close {
       padding: 12px;
@@ -785,7 +815,6 @@
           <button class="modal-preset" type="button" onclick="loadWeeklyPreset()">استدعاء الأسبوع</button>
           <button class="modal-warn" type="button" onclick="clearGoalsOnly()">تصفير الأهداف</button>
           <button class="modal-preset" type="button" onclick="copyWhatsAppReport()">نسخ التقرير</button>
-          <button class="modal-warn" type="button" onclick="clearAllBadges()">مسح البطاقات</button>
           <button class="modal-close" type="button" onclick="closeModal('rosterModal')">إغلاق</button>
         </div>
       </div>
@@ -815,16 +844,17 @@
         </table>
       </div>
       <div class="stats-footer-bar">
+        <button id="btnStatsEdit" class="btn-stats-edit" type="button" onclick="toggleStatsEditMode()">Bearbeiten</button>
         <button id="btnStatsLock" class="btn-stats-lock locked" type="button" onclick="toggleStatsLock()">Locked</button>
-        <button class="modal-warn" type="button" onclick="clearAllBadges()">مسح البطاقات</button>
         <button class="btn-stats-close" type="button" onclick="closeModal('statsModal')">Schließen</button>
       </div>
     </div>
   </div>
 
   <script>
-    const STORAGE_KEY = "fc_marsom_v38_state";
+    const STORAGE_KEY = "fc_marsom_v39_state";
     const PRESET_KEY = "fc_marsom_weekly_preset_v1";
+    const STATS_PIN = "0001";
     const DURATIONS = [15, 25, 35, 45];
 
     const EMOJI = {
@@ -846,6 +876,8 @@
     let fallbackAudio = null;
     let timerInterval = null;
     let statsLocked = true;
+    let statsEditMode = false;
+    let statsOrder = [];
 
     let state = {
       scoreOrange: 0,
@@ -1088,14 +1120,6 @@
       renderStats();
     }
 
-    function clearAllBadges() {
-      state.badges = {};
-      saveState();
-      renderRosterList();
-      renderModalPlayers();
-      renderStats();
-    }
-
     function renderBadgeModal() {
       const b = getPlayerBadges(activeBadgePlayer);
       const box = document.getElementById("badgeOptions");
@@ -1123,8 +1147,14 @@
       else document.exitFullscreen?.().catch(() => {});
     }
 
-    function closeModal(id) { document.getElementById(id)?.classList.remove("open"); }
-    function closeModalOnBackdrop(event, id) { if (event.target.id === id) closeModal(id); }
+    function closeModal(id) {
+      if (id === "statsModal") statsEditMode = false;
+      document.getElementById(id)?.classList.remove("open");
+    }
+
+    function closeModalOnBackdrop(event, id) {
+      if (event.target.id === id) closeModal(id);
+    }
 
     function getSelectedPlayer(team) { return team === "orange" ? state.selectedOrange : state.selectedGreen; }
     function setSelectedPlayer(team, name) {
@@ -1313,100 +1343,240 @@
       renderAll();
     }
 
+    function syncStatsLockButton() {
+      const btn = document.getElementById("btnStatsLock");
+      if (!btn) return;
+      btn.textContent = statsLocked ? "Locked" : "Unlocked";
+      btn.classList.toggle("locked", statsLocked);
+      btn.classList.toggle("unlocked", !statsLocked);
+    }
+
+    function syncStatsEditButton() {
+      const btn = document.getElementById("btnStatsEdit");
+      if (!btn) return;
+      btn.textContent = statsEditMode ? "Fertig" : "Bearbeiten";
+      btn.classList.toggle("active", statsEditMode);
+    }
+
     function openStatsModal() {
+      if (statsLocked) {
+        const code = prompt("أدخل الكود لفتح اللائحة (0001):");
+        if (code !== STATS_PIN) {
+          alert("الكود غير صحيح.");
+          return;
+        }
+        statsLocked = false;
+      }
+      statsEditMode = false;
+      syncStatsLockButton();
+      syncStatsEditButton();
       renderStats();
       document.getElementById("statsModal")?.classList.add("open");
     }
 
     function toggleStatsLock() {
-      statsLocked = !statsLocked;
-      const btn = document.getElementById("btnStatsLock");
-      if (btn) {
-        btn.textContent = statsLocked ? "Locked" : "Bearbeiten";
-        btn.classList.toggle("locked", statsLocked);
-        btn.classList.toggle("unlocked", !statsLocked);
+      if (!statsLocked) {
+        statsLocked = true;
+        statsEditMode = false;
+        syncStatsLockButton();
+        syncStatsEditButton();
+        renderStats();
+        return;
       }
+      const code = prompt("أدخل الكود لفتح اللائحة (0001):");
+      if (code !== STATS_PIN) {
+        alert("الكود غير صحيح.");
+        return;
+      }
+      statsLocked = false;
+      syncStatsLockButton();
       renderStats();
+    }
+
+    function toggleStatsEditMode() {
+      if (statsLocked) {
+        const code = prompt("أدخل الكود لفتح اللائحة (0001):");
+        if (code !== STATS_PIN) {
+          alert("الكود غير صحيح.");
+          return;
+        }
+        statsLocked = false;
+        syncStatsLockButton();
+      }
+      statsEditMode = !statsEditMode;
+      syncStatsEditButton();
+      renderStats();
+    }
+
+    function renamePlayerEverywhere(oldName, newName) {
+      const clean = newName.trim();
+      if (!clean || clean === oldName) return;
+
+      const replaceInArr = (arr) => arr.map(p => (p === oldName ? clean : p));
+      state.roster = replaceInArr(state.roster);
+      state.orangeTeam = replaceInArr(state.orangeTeam);
+      state.greenTeam = replaceInArr(state.greenTeam);
+
+      if (state.selectedOrange === oldName) state.selectedOrange = clean;
+      if (state.selectedGreen === oldName) state.selectedGreen = clean;
+
+      if (Object.prototype.hasOwnProperty.call(state.goals, oldName)) {
+        state.goals[clean] = (state.goals[clean] || 0) + state.goals[oldName];
+        delete state.goals[oldName];
+      }
+      if (Object.prototype.hasOwnProperty.call(state.badges, oldName)) {
+        state.badges[clean] = state.badges[oldName];
+        delete state.badges[oldName];
+      }
+
+      statsOrder = statsOrder.map(p => (p === oldName ? clean : p));
+      saveState();
+      renderAll();
+    }
+
+    function movePlayerInStatsOrder(name, direction) {
+      const idx = statsOrder.indexOf(name);
+      if (idx === -1) return;
+      const target = idx + direction;
+      if (target < 0 || target >= statsOrder.length) return;
+      [statsOrder[idx], statsOrder[target]] = [statsOrder[target], statsOrder[idx]];
+      renderStats();
+    }
+
+    function adjustPlayerGoalFromStats(name, delta, setZero = false) {
+      const cur = Math.max(0, Number(state.goals?.[name]) || 0);
+      const next = setZero ? 0 : Math.max(0, cur + delta);
+      const diff = next - cur;
+      state.goals[name] = next;
+
+      if (state.orangeTeam.includes(name)) {
+        state.scoreOrange = Math.max(0, state.scoreOrange + diff);
+      } else if (state.greenTeam.includes(name)) {
+        state.scoreGreen = Math.max(0, state.scoreGreen + diff);
+      }
+      saveState();
+      renderAll();
+    }
+
+    function adjustPlayerBadgeFromStats(name, field, delta, setZero = false) {
+      const cur = getPlayerBadges(name);
+      if (field === "medal") {
+        cur.medal = setZero ? false : !cur.medal;
+      } else if (field === "yellow") {
+        cur.yellow = setZero ? 0 : Math.max(0, Math.min(2, cur.yellow + delta));
+      } else if (field === "red") {
+        cur.red = setZero ? 0 : (cur.red ? 0 : 1);
+      }
+      state.badges[name] = cur;
+      saveState();
+      renderStats();
+      renderModalPlayers();
+      renderRosterList();
     }
 
     function renderStats() {
       const statsBody = document.getElementById("statsBody");
       if (!statsBody) return;
 
-      const names = new Set([
+      const namesSet = new Set([
         ...Object.keys(state.goals || {}),
         ...Object.keys(state.badges || {})
       ]);
 
-      const rows = [];
-      names.forEach(name => {
+      const activeNames = [...namesSet].filter(name => {
         const goals = Math.max(0, Number(state.goals?.[name]) || 0);
         const b = getPlayerBadges(name);
         const redCount = b.red > 0 || b.yellow >= 2 ? 1 : 0;
-        const active = goals > 0 || b.medal || b.yellow > 0 || redCount > 0;
-        if (!active) return;
+        return goals > 0 || b.medal || b.yellow > 0 || redCount > 0;
+      });
 
-        rows.push({
+      statsOrder = statsOrder.filter(n => activeNames.includes(n));
+      activeNames.forEach(n => {
+        if (!statsOrder.includes(n)) statsOrder.push(n);
+      });
+
+      const rows = statsOrder.map(name => {
+        const goals = Math.max(0, Number(state.goals?.[name]) || 0);
+        const b = getPlayerBadges(name);
+        return {
           name,
           medal: b.medal ? 1 : 0,
           yellow: b.yellow,
-          red: redCount,
+          red: b.red > 0 || b.yellow >= 2 ? 1 : 0,
           goals
-        });
+        };
       });
 
-      rows.sort((a, b) => b.goals - a.goals || b.medal - a.medal || a.name.localeCompare(b.name));
       const maxGoals = Math.max(0, ...rows.map(r => r.goals));
       statsBody.innerHTML = "";
 
-      rows.forEach(r => {
+      rows.forEach((r, idx) => {
         const tr = document.createElement("tr");
 
         const tdName = document.createElement("td");
-        tdName.textContent = r.name;
+        if (statsEditMode && !statsLocked) {
+          const box = document.createElement("div");
+          box.className = "edit-cell-box";
+          const input = document.createElement("input");
+          input.className = "edit-name-input";
+          input.value = r.name;
+          const okBtn = document.createElement("button");
+          okBtn.type = "button";
+          okBtn.className = "btn-mini btn-mini-ok";
+          okBtn.textContent = "حفظ";
+          okBtn.onclick = () => renamePlayerEverywhere(r.name, input.value);
+
+          const upBtn = document.createElement("button");
+          upBtn.type = "button";
+          upBtn.className = "btn-mini btn-mini-move";
+          upBtn.textContent = "↑";
+          upBtn.disabled = idx === 0;
+          upBtn.onclick = () => movePlayerInStatsOrder(r.name, -1);
+
+          const downBtn = document.createElement("button");
+          downBtn.type = "button";
+          downBtn.className = "btn-mini btn-mini-move";
+          downBtn.textContent = "↓";
+          downBtn.disabled = idx === rows.length - 1;
+          downBtn.onclick = () => movePlayerInStatsOrder(r.name, 1);
+
+          box.append(input, okBtn, upBtn, downBtn);
+          tdName.appendChild(box);
+        } else {
+          tdName.textContent = r.name;
+        }
 
         const tdMedal = document.createElement("td");
-        tdMedal.textContent = r.medal;
         if (r.medal > 0) tdMedal.classList.add("cell-medal");
-        if (!statsLocked) {
-          tdMedal.style.cursor = "pointer";
-          tdMedal.onclick = () => {
-            const cur = getPlayerBadges(r.name);
-            state.badges[r.name] = { ...cur, medal: !cur.medal };
-            saveState();
-            renderStats();
-          };
+        if (statsEditMode && !statsLocked) {
+          tdMedal.innerHTML = `<div class="edit-cell-box"><span>${r.medal}</span><button type="button" class="btn-mini btn-mini-plus" onclick="adjustPlayerBadgeFromStats('${r.name.replace(/'/g, "\\'")}','medal',1)">تبديل</button><button type="button" class="btn-mini btn-mini-zero" onclick="adjustPlayerBadgeFromStats('${r.name.replace(/'/g, "\\'")}','medal',0,true)">0</button></div>`;
+        } else {
+          tdMedal.textContent = r.medal;
         }
 
         const tdYellow = document.createElement("td");
-        tdYellow.textContent = r.yellow;
         if (r.yellow > 0) tdYellow.classList.add("cell-yellow");
-        if (!statsLocked) {
-          tdYellow.style.cursor = "pointer";
-          tdYellow.onclick = () => {
-            const cur = getPlayerBadges(r.name);
-            state.badges[r.name] = { ...cur, yellow: (cur.yellow + 1) % 3 };
-            saveState();
-            renderStats();
-          };
+        if (statsEditMode && !statsLocked) {
+          tdYellow.innerHTML = `<div class="edit-cell-box"><button type="button" class="btn-mini btn-mini-minus" onclick="adjustPlayerBadgeFromStats('${r.name.replace(/'/g, "\\'")}','yellow',-1)">-</button><span>${r.yellow}</span><button type="button" class="btn-mini btn-mini-plus" onclick="adjustPlayerBadgeFromStats('${r.name.replace(/'/g, "\\'")}','yellow',1)">+</button><button type="button" class="btn-mini btn-mini-zero" onclick="adjustPlayerBadgeFromStats('${r.name.replace(/'/g, "\\'")}','yellow',0,true)">0</button></div>`;
+        } else {
+          tdYellow.textContent = r.yellow;
         }
 
         const tdRed = document.createElement("td");
-        tdRed.textContent = r.red;
         if (r.red > 0) tdRed.classList.add("cell-red");
-        if (!statsLocked) {
-          tdRed.style.cursor = "pointer";
-          tdRed.onclick = () => {
-            const cur = getPlayerBadges(r.name);
-            state.badges[r.name] = { ...cur, red: cur.red ? 0 : 1 };
-            saveState();
-            renderStats();
-          };
+        if (statsEditMode && !statsLocked) {
+          tdRed.innerHTML = `<div class="edit-cell-box"><span>${r.red}</span><button type="button" class="btn-mini btn-mini-plus" onclick="adjustPlayerBadgeFromStats('${r.name.replace(/'/g, "\\'")}','red',1)">تبديل</button><button type="button" class="btn-mini btn-mini-zero" onclick="adjustPlayerBadgeFromStats('${r.name.replace(/'/g, "\\'")}','red',0,true)">0</button></div>`;
+        } else {
+          tdRed.textContent = r.red;
         }
 
         const tdGoals = document.createElement("td");
-        tdGoals.textContent = r.goals;
         if (maxGoals > 0 && r.goals === maxGoals) tdGoals.classList.add("top-goals");
+        if (statsEditMode && !statsLocked) {
+          tdGoals.innerHTML = `<div class="edit-cell-box"><button type="button" class="btn-mini btn-mini-minus" onclick="adjustPlayerGoalFromStats('${r.name.replace(/'/g, "\\'")}',-1)">-</button><span>${r.goals}</span><button type="button" class="btn-mini btn-mini-plus" onclick="adjustPlayerGoalFromStats('${r.name.replace(/'/g, "\\'")}',1)">+</button><button type="button" class="btn-mini btn-mini-zero" onclick="adjustPlayerGoalFromStats('${r.name.replace(/'/g, "\\'")}',0,true)">0</button></div>`;
+        } else {
+          tdGoals.textContent = r.goals;
+        }
 
         tr.append(tdName, tdMedal, tdYellow, tdRed, tdGoals);
         statsBody.appendChild(tr);
@@ -1449,6 +1619,7 @@
       state.selectedGreen = "";
       state.goals = {};
       state.badges = {};
+      statsOrder = [];
       saveState();
       renderAll();
     }
@@ -1573,6 +1744,8 @@
       timerBtn.textContent = state.running ? "Pause" : "Start / Pause";
       timerBtn.classList.toggle("running", state.running);
 
+      syncStatsLockButton();
+      syncStatsEditButton();
       renderStats();
       requestAnimationFrame(fitScoreBoxes);
     }
