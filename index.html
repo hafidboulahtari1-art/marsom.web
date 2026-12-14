@@ -305,6 +305,15 @@
       line-height: 1.15;
     }
 
+    .split-title-center {
+      font-size: clamp(34px, 4.6vw, 56px);
+      font-weight: 900;
+      text-align: center;
+      color: #ffffff;
+      line-height: 1.1;
+      margin: 2px 0 6px;
+    }
+
     .modal-top {
       display: flex;
       align-items: center;
@@ -331,14 +340,6 @@
     .modal-view-split { background: #1d4ed8; font-size: 13px; }
     .modal-preset { background: #0f766e; font-size: 13px; }
     .modal-warn { background: #92400e; font-size: 13px; }
-
-    .swap-hint {
-      font-size: 15px;
-      color: #cbd5e1;
-      text-align: center;
-      min-height: 22px;
-      font-weight: 700;
-    }
 
     .scorer-bar {
       direction: ltr;
@@ -803,13 +804,13 @@
   <div id="splitModal" class="modal-backdrop" onclick="closeModalOnBackdrop(event, 'splitModal')">
     <div class="modal-card split-fullscreen-card">
       <div class="modal-top">
-        <span>نتيجة التقسيم التلقائي</span>
+        <span></span>
         <div class="modal-actions">
           <button id="btnResplitTeams" class="modal-resplit" type="button" onclick="splitAndOpenModal()">إعادة التقسيم</button>
           <button class="modal-close" type="button" onclick="closeModal('splitModal')">إغلاق</button>
         </div>
       </div>
-      <div id="swapHint" class="swap-hint">اضغط على لاعبين متتاليين لتبديلهما بين الفريقين</div>
+      <div class="split-title-center">نتيجة التقسيم</div>
       <div class="split-columns">
         <div class="split-col orange-col">
           <div class="split-col-title">ORANGE TEAM</div>
@@ -891,7 +892,7 @@
   </div>
 
   <script>
-    const STORAGE_KEY = "fc_marsom_v40_state";
+    const STORAGE_KEY = "fc_marsom_v41_state";
     const PRESET_KEY = "fc_marsom_weekly_preset_v1";
     const STATS_PIN = "0001";
     const DURATIONS = [15, 25, 35, 45];
@@ -1885,7 +1886,6 @@
         return;
       }
       swapPick = null;
-      document.getElementById("swapHint").textContent = "اضغط على لاعبين متتاليين لتبديلهما بين الفريقين";
       closeModal("rosterModal");
       document.getElementById("splitModal").classList.add("open");
       renderSplitModal();
@@ -1922,13 +1922,11 @@
     function handleSwapClick(team, index) {
       if (!swapPick) {
         swapPick = { team, index };
-        document.getElementById("swapHint").textContent = "اختر اللاعب الثاني لتبديل مكانه...";
         renderSplitModal();
         return;
       }
       if (swapPick.team === team && swapPick.index === index) {
         swapPick = null;
-        document.getElementById("swapHint").textContent = "اضغط على لاعبين متتاليين لتبديلهما بين الفريقين";
         renderSplitModal();
         return;
       }
@@ -1938,7 +1936,6 @@
       listA[swapPick.index] = listB[index];
       listB[index] = temp;
       swapPick = null;
-      document.getElementById("swapHint").textContent = "تم التبديل بنجاح";
       saveState();
       renderSplitModal();
       renderStats();
