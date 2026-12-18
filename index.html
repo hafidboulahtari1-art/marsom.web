@@ -56,49 +56,43 @@
       background: var(--panel);
       border: 1.5px solid var(--border);
       border-radius: 9px;
-      padding: 3px 10px;
+      padding: 4px 10px;
       display: grid;
-      grid-template-columns: 1fr auto 1fr;
+      grid-template-columns: 1fr 1fr auto;
       align-items: center;
       gap: 10px;
       flex-shrink: 0;
-      min-height: 44px;
+      min-height: 54px;
     }
 
-    .header-side {
+    .header-slot {
       display: flex;
       align-items: center;
-      min-width: 0;
       gap: 8px;
-    }
-
-    .header-side.left {
-      justify-content: flex-start;
-    }
-
-    .header-side.right {
-      justify-content: flex-end;
+      min-width: 0;
+      width: 100%;
     }
 
     .sub-pill {
       display: none;
+      flex: 1;
       align-items: center;
-      gap: 8px;
-      padding: 4px 12px;
-      border-radius: 8px;
-      font-size: clamp(13px, 1.5vw, 18px);
+      justify-content: space-between;
+      gap: 12px;
+      padding: 6px 16px;
+      border-radius: 10px;
+      font-size: clamp(18px, 2.5vw, 30px);
       font-weight: 900;
       white-space: nowrap;
       overflow: hidden;
-      text-overflow: ellipsis;
-      max-width: 100%;
-      border: 1.5px solid #475569;
+      min-width: 0;
+      border: 2px solid #475569;
       background: #171b24;
       color: #ffffff;
     }
 
     .sub-pill.visible {
-      display: inline-flex;
+      display: flex;
     }
 
     .sub-pill.orange {
@@ -111,10 +105,44 @@
       color: var(--green);
     }
 
-    .sub-pill .sub-time {
+    .sub-name {
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .sub-time {
       font-variant-numeric: tabular-nums;
-      color: #e2e8f0;
-      font-size: 0.9em;
+      color: #ffffff;
+      background: rgba(0, 0, 0, 0.45);
+      padding: 2px 10px;
+      border-radius: 7px;
+      cursor: pointer;
+      user-select: none;
+      flex-shrink: 0;
+    }
+
+    .sub-time.holding {
+      outline: 2px solid #f59e0b;
+      transform: scale(0.97);
+    }
+
+    .btn-sub-start {
+      display: none;
+      padding: 8px 14px;
+      border-radius: 9px;
+      border: 2px solid #ffffff;
+      background: #16a34a;
+      color: #ffffff;
+      font-size: clamp(14px, 1.5vw, 19px);
+      font-weight: 900;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .btn-sub-start.visible {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
     }
 
     @keyframes blinkRed {
@@ -122,7 +150,7 @@
         background: #b91c1c;
         border-color: #fecaca;
         color: #ffffff;
-        box-shadow: 0 0 12px rgba(239, 68, 68, 0.85);
+        box-shadow: 0 0 16px rgba(239, 68, 68, 0.95);
       }
       50% {
         background: #2b0909;
@@ -133,29 +161,17 @@
     }
 
     .sub-pill.blink-red {
-      animation: blinkRed 0.8s infinite;
-    }
-
-    .club-name {
-      margin: 0 auto;
-      font-size: clamp(20px, 2.8vw, 34px);
-      font-weight: 900;
-      letter-spacing: 1px;
-      direction: rtl;
-      color: #ffffff;
-      line-height: 1.05;
-      text-align: center;
-      white-space: nowrap;
+      animation: blinkRed 0.75s infinite;
     }
 
     .btn-fs {
-      width: 42px;
-      height: 34px;
+      width: 46px;
+      height: 40px;
       border-radius: 8px;
       border: 1px solid #475569;
       background: #1e293b;
       color: #e2e8f0;
-      font-size: 16px;
+      font-size: 18px;
       font-weight: 800;
       cursor: pointer;
       flex-shrink: 0;
@@ -781,29 +797,31 @@
       .players-list, .split-columns { grid-template-columns: 1fr; }
       .badge-options { grid-template-columns: 1fr; }
       .stats-footer-bar { grid-template-columns: 1fr; }
-      .sub-pill { padding: 3px 6px; font-size: 11px; gap: 4px; }
+      .sub-pill { padding: 4px 8px; font-size: 14px; gap: 6px; }
+      .btn-sub-start { padding: 6px 8px; font-size: 12px; }
     }
   </style>
 </head>
 <body>
   <div class="app">
     <div class="club-header">
-      <div class="header-side left">
+      <div class="header-slot">
         <div id="subOrangeBox" class="sub-pill orange">
-          <span id="subOrangeName"></span>
-          <span id="subOrangeTime" class="sub-time">10:00</span>
+          <span id="subOrangeName" class="sub-name"></span>
+          <span id="subOrangeTime" class="sub-time" title="اضغط مطولاً لاختيار مدة الاحتياط">10:00</span>
         </div>
+        <button id="btnSubOrangeStart" class="btn-sub-start" type="button" onclick="confirmSubRotation('orange')">Start</button>
       </div>
 
-      <h1 class="club-name">FC-MarSom</h1>
-
-      <div class="header-side right">
+      <div class="header-slot">
         <div id="subGreenBox" class="sub-pill green">
-          <span id="subGreenName"></span>
-          <span id="subGreenTime" class="sub-time">10:00</span>
+          <span id="subGreenName" class="sub-name"></span>
+          <span id="subGreenTime" class="sub-time" title="اضغط مطولاً لاختيار مدة الاحتياط">10:00</span>
         </div>
-        <button class="btn-fs" type="button" title="ملء الشاشة" onclick="toggleFullscreen()">⛶</button>
+        <button id="btnSubGreenStart" class="btn-sub-start" type="button" onclick="confirmSubRotation('green')">Start</button>
       </div>
+
+      <button class="btn-fs" type="button" title="ملء الشاشة" onclick="toggleFullscreen()">⛶</button>
     </div>
 
     <div class="arena-grid">
@@ -842,6 +860,16 @@
         <button id="btnTeamGreen" class="team-header-btn green-title" type="button" onclick="openPlayerModal('green')">GREEN TEAM</button>
         <div id="scoreGreen" class="score-box green-score">0</div>
       </div>
+    </div>
+  </div>
+
+  <div id="subTimeModal" class="modal-backdrop" onclick="closeModalOnBackdrop(event, 'subTimeModal')">
+    <div class="modal-card time-card">
+      <div class="modal-top">
+        <span>اختر مدة الاحتياط</span>
+        <button class="modal-close" type="button" onclick="closeModal('subTimeModal')">إغلاق</button>
+      </div>
+      <div id="subTimeOptions" class="time-options"></div>
     </div>
   </div>
 
@@ -976,11 +1004,11 @@
   </div>
 
   <script>
-    const STORAGE_KEY = "fc_marsom_v42_state";
+    const STORAGE_KEY = "fc_marsom_v43_state";
     const PRESET_KEY = "fc_marsom_weekly_preset_v1";
     const STATS_PIN = "0001";
     const DURATIONS = [15, 25, 35, 45];
-    const SUB_DURATION_SECONDS = 10 * 60;
+    const SUB_DURATIONS = [1, 5, 10, 15];
 
     const EMOJI = {
       orange: String.fromCodePoint(0x1F7E0),
@@ -1019,21 +1047,106 @@
       remainingSeconds: 15 * 60,
       running: false,
       soundEnabled: true,
+      subMinutes: 10,
       subOrangeIdx: 0,
       subGreenIdx: 0,
-      subRemainingSeconds: SUB_DURATION_SECONDS,
-      subAlertActive: false
+      subOrangeRemaining: 10 * 60,
+      subGreenRemaining: 10 * 60,
+      subOrangePending: false,
+      subGreenPending: false
     };
 
     function isSubRotationActive() {
       return state.orangeTeam.length === 7 && state.greenTeam.length === 7;
     }
 
+    function getSubDurationSeconds() {
+      const mins = SUB_DURATIONS.includes(state.subMinutes) ? state.subMinutes : 10;
+      return mins * 60;
+    }
+
     function resetSubRotation() {
+      const sec = getSubDurationSeconds();
       state.subOrangeIdx = 0;
       state.subGreenIdx = 0;
-      state.subRemainingSeconds = SUB_DURATION_SECONDS;
-      state.subAlertActive = false;
+      state.subOrangeRemaining = sec;
+      state.subGreenRemaining = sec;
+      state.subOrangePending = false;
+      state.subGreenPending = false;
+    }
+
+    function confirmSubRotation(team) {
+      if (!isSubRotationActive()) return;
+      const sec = getSubDurationSeconds();
+      if (team === "orange") {
+        state.subOrangeIdx = (state.subOrangeIdx + 1) % state.orangeTeam.length;
+        state.subOrangeRemaining = sec;
+        state.subOrangePending = false;
+      } else {
+        state.subGreenIdx = (state.subGreenIdx + 1) % state.greenTeam.length;
+        state.subGreenRemaining = sec;
+        state.subGreenPending = false;
+      }
+      saveState();
+      renderSubRotation();
+    }
+
+    function openSubTimeModal() {
+      unlockAudio();
+      const box = document.getElementById("subTimeOptions");
+      if (!box) return;
+      box.innerHTML = "";
+      SUB_DURATIONS.forEach(mins => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `btn-time-opt ${state.subMinutes === mins ? "active" : ""}`;
+        btn.textContent = mins === 1 ? "1 دقيقة" : `${mins} دقائق`;
+        btn.onclick = () => {
+          state.subMinutes = mins;
+          const sec = mins * 60;
+          if (!state.subOrangePending) state.subOrangeRemaining = sec;
+          if (!state.subGreenPending) state.subGreenRemaining = sec;
+          saveState();
+          renderSubRotation();
+          closeModal("subTimeModal");
+        };
+        box.appendChild(btn);
+      });
+      document.getElementById("subTimeModal")?.classList.add("open");
+    }
+
+    function setupSubTimeLongPress(el) {
+      if (!el) return;
+      let timer = null;
+      let triggered = false;
+      const start = () => {
+        triggered = false;
+        el.classList.add("holding");
+        clearTimeout(timer);
+        timer = setTimeout(() => {
+          triggered = true;
+          el.classList.remove("holding");
+          openSubTimeModal();
+        }, 550);
+      };
+      const cancel = () => {
+        clearTimeout(timer);
+        el.classList.remove("holding");
+      };
+      el.addEventListener("pointerdown", start);
+      el.addEventListener("pointerup", cancel);
+      el.addEventListener("pointerleave", cancel);
+      el.addEventListener("pointercancel", cancel);
+      el.addEventListener("contextmenu", (e) => {
+        e.preventDefault();
+        openSubTimeModal();
+      });
+      el.addEventListener("click", (e) => {
+        if (triggered) {
+          e.stopPropagation();
+          triggered = false;
+        }
+      });
     }
 
     function renderSubRotation() {
@@ -1043,7 +1156,9 @@
       const gNameEl = document.getElementById("subGreenName");
       const oTimeEl = document.getElementById("subOrangeTime");
       const gTimeEl = document.getElementById("subGreenTime");
-      if (!oBox || !gBox || !oNameEl || !gNameEl || !oTimeEl || !gTimeEl) return;
+      const oStartBtn = document.getElementById("btnSubOrangeStart");
+      const gStartBtn = document.getElementById("btnSubGreenStart");
+      if (!oBox || !gBox || !oNameEl || !gNameEl || !oTimeEl || !gTimeEl || !oStartBtn || !gStartBtn) return;
 
       const active = isSubRotationActive();
       oBox.classList.toggle("visible", active);
@@ -1052,22 +1167,28 @@
       if (!active) {
         oBox.classList.remove("blink-red");
         gBox.classList.remove("blink-red");
+        oStartBtn.classList.remove("visible");
+        gStartBtn.classList.remove("visible");
         return;
       }
 
       const oIdx = ((Number(state.subOrangeIdx) || 0) % state.orangeTeam.length + state.orangeTeam.length) % state.orangeTeam.length;
       const gIdx = ((Number(state.subGreenIdx) || 0) % state.greenTeam.length + state.greenTeam.length) % state.greenTeam.length;
 
-      oNameEl.textContent = state.orangeTeam[oIdx] || "";
-      gNameEl.textContent = state.greenTeam[gIdx] || "";
+      const oNextIdx = (oIdx + 1) % state.orangeTeam.length;
+      const gNextIdx = (gIdx + 1) % state.greenTeam.length;
 
-      const formatted = formatTime(state.subRemainingSeconds);
-      oTimeEl.textContent = formatted;
-      gTimeEl.textContent = formatted;
+      oNameEl.textContent = state.subOrangePending ? state.orangeTeam[oNextIdx] : state.orangeTeam[oIdx];
+      gNameEl.textContent = state.subGreenPending ? state.greenTeam[gNextIdx] : state.greenTeam[gIdx];
 
-      const blink = Boolean(state.subAlertActive);
-      oBox.classList.toggle("blink-red", blink);
-      gBox.classList.toggle("blink-red", blink);
+      oTimeEl.textContent = state.subOrangePending ? "تبديل" : formatTime(state.subOrangeRemaining);
+      gTimeEl.textContent = state.subGreenPending ? "تبديل" : formatTime(state.subGreenRemaining);
+
+      oBox.classList.toggle("blink-red", Boolean(state.subOrangePending));
+      gBox.classList.toggle("blink-red", Boolean(state.subGreenPending));
+
+      oStartBtn.classList.toggle("visible", Boolean(state.subOrangePending));
+      gStartBtn.classList.toggle("visible", Boolean(state.subGreenPending));
     }
 
     function saveState() {
@@ -1089,10 +1210,14 @@
         if (!Array.isArray(state.greenTeam)) state.greenTeam = [];
         if (!state.goals || typeof state.goals !== "object") state.goals = {};
         if (!state.badges || typeof state.badges !== "object") state.badges = {};
-        if (typeof state.subRemainingSeconds !== "number") state.subRemainingSeconds = SUB_DURATION_SECONDS;
+        if (!SUB_DURATIONS.includes(state.subMinutes)) state.subMinutes = 10;
+        const defSubSec = state.subMinutes * 60;
+        if (typeof state.subOrangeRemaining !== "number") state.subOrangeRemaining = defSubSec;
+        if (typeof state.subGreenRemaining !== "number") state.subGreenRemaining = defSubSec;
         if (typeof state.subOrangeIdx !== "number") state.subOrangeIdx = 0;
         if (typeof state.subGreenIdx !== "number") state.subGreenIdx = 0;
-        if (typeof state.subAlertActive !== "boolean") state.subAlertActive = false;
+        if (typeof state.subOrangePending !== "boolean") state.subOrangePending = false;
+        if (typeof state.subGreenPending !== "boolean") state.subGreenPending = false;
       } catch (e) {}
     }
 
@@ -1802,18 +1927,26 @@
           state.remainingSeconds -= 1;
 
           if (isSubRotationActive()) {
-            if (state.subRemainingSeconds > 1) {
-              state.subRemainingSeconds -= 1;
-              if (state.subRemainingSeconds <= SUB_DURATION_SECONDS - 10) {
-                state.subAlertActive = false;
+            let subChanged = false;
+            if (!state.subOrangePending) {
+              if (state.subOrangeRemaining > 1) {
+                state.subOrangeRemaining -= 1;
+              } else {
+                state.subOrangeRemaining = 0;
+                state.subOrangePending = true;
+                subChanged = true;
               }
-            } else {
-              state.subOrangeIdx = (state.subOrangeIdx + 1) % state.orangeTeam.length;
-              state.subGreenIdx = (state.subGreenIdx + 1) % state.greenTeam.length;
-              state.subRemainingSeconds = SUB_DURATION_SECONDS;
-              state.subAlertActive = true;
-              playBuzzer();
             }
+            if (!state.subGreenPending) {
+              if (state.subGreenRemaining > 1) {
+                state.subGreenRemaining -= 1;
+              } else {
+                state.subGreenRemaining = 0;
+                state.subGreenPending = true;
+                subChanged = true;
+              }
+            }
+            if (subChanged) playBuzzer();
             renderSubRotation();
           }
 
@@ -2160,6 +2293,8 @@
 
     loadState();
     setupClockLongPress();
+    setupSubTimeLongPress(document.getElementById("subOrangeTime"));
+    setupSubTimeLongPress(document.getElementById("subGreenTime"));
     renderAll();
     syncTimerInterval();
   </script>
