@@ -56,53 +56,52 @@
       background: var(--panel);
       border: 1.5px solid var(--border);
       border-radius: 9px;
-      padding: 4px 10px;
+      padding: 4px 8px;
       display: grid;
-      grid-template-columns: 1fr 1fr auto;
+      grid-template-columns: minmax(0, 1fr) 224px minmax(0, 1fr);
       align-items: center;
-      gap: 10px;
+      gap: 6px;
       flex-shrink: 0;
-      min-height: 54px;
+      min-height: 46px;
     }
 
     .header-slot {
       display: flex;
       align-items: center;
-      gap: 8px;
+      justify-content: center;
+      gap: 6px;
       min-width: 0;
+      width: 100%;
+    }
+
+    .header-center-fs {
+      display: flex;
+      align-items: center;
+      justify-content: center;
       width: 100%;
     }
 
     .sub-pill {
       display: none;
-      flex: 1;
       align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      padding: 6px 16px;
+      justify-content: center;
+      gap: 8px;
+      padding: 5px 12px;
       border-radius: 10px;
-      font-size: clamp(18px, 2.5vw, 30px);
+      border: none;
+      background: #facc15;
+      color: #090a0d;
+      font-size: clamp(14px, 1.8vw, 22px);
       font-weight: 900;
       white-space: nowrap;
       overflow: hidden;
+      max-width: 100%;
       min-width: 0;
-      border: 2px solid #475569;
-      background: #171b24;
-      color: #ffffff;
+      line-height: 1.1;
     }
 
     .sub-pill.visible {
-      display: flex;
-    }
-
-    .sub-pill.orange {
-      border-color: var(--orange);
-      color: var(--orange);
-    }
-
-    .sub-pill.green {
-      border-color: var(--green);
-      color: var(--green);
+      display: inline-flex;
     }
 
     .sub-name {
@@ -112,28 +111,28 @@
 
     .sub-time {
       font-variant-numeric: tabular-nums;
-      color: #ffffff;
-      background: rgba(0, 0, 0, 0.45);
-      padding: 2px 10px;
-      border-radius: 7px;
+      color: #090a0d;
+      background: rgba(0, 0, 0, 0.14);
+      padding: 1px 7px;
+      border-radius: 6px;
       cursor: pointer;
       user-select: none;
       flex-shrink: 0;
     }
 
     .sub-time.holding {
-      outline: 2px solid #f59e0b;
+      outline: 2px solid #090a0d;
       transform: scale(0.97);
     }
 
     .btn-sub-start {
       display: none;
-      padding: 8px 14px;
-      border-radius: 9px;
-      border: 2px solid #ffffff;
+      padding: 5px 10px;
+      border-radius: 8px;
+      border: none;
       background: #16a34a;
       color: #ffffff;
-      font-size: clamp(14px, 1.5vw, 19px);
+      font-size: 13px;
       font-weight: 900;
       cursor: pointer;
       flex-shrink: 0;
@@ -145,33 +144,33 @@
       justify-content: center;
     }
 
-    @keyframes blinkRed {
+    @keyframes blinkBrightRed {
       0%, 100% {
-        background: #b91c1c;
-        border-color: #fecaca;
+        background: #ff0000;
         color: #ffffff;
-        box-shadow: 0 0 16px rgba(239, 68, 68, 0.95);
+        box-shadow: 0 0 22px rgba(255, 0, 0, 1);
+        transform: scale(1.03);
       }
       50% {
-        background: #2b0909;
-        border-color: #ef4444;
-        color: #fca5a5;
+        background: #6b0000;
+        color: #ffcccc;
         box-shadow: none;
+        transform: scale(0.98);
       }
     }
 
     .sub-pill.blink-red {
-      animation: blinkRed 0.75s infinite;
+      animation: blinkBrightRed 0.42s infinite;
     }
 
     .btn-fs {
-      width: 46px;
-      height: 40px;
+      width: 56px;
+      height: 34px;
       border-radius: 8px;
       border: 1px solid #475569;
       background: #1e293b;
       color: #e2e8f0;
-      font-size: 18px;
+      font-size: 17px;
       font-weight: 800;
       cursor: pointer;
       flex-shrink: 0;
@@ -320,19 +319,31 @@
       width: 100%;
       padding-top: 4px;
       display: flex;
-      align-items: stretch;
+      flex-direction: column;
+      align-items: center;
       justify-content: center;
+      gap: 4px;
     }
 
     .center-logo {
       width: 100%;
-      height: 100%;
-      min-height: clamp(120px, 23dvh, 240px);
+      flex: 1;
+      min-height: clamp(100px, 20dvh, 220px);
       object-fit: contain;
       border-radius: 12px;
       background: #090b10;
       border: 1px solid #262e3d;
       padding: 4px;
+    }
+
+    .brand-url {
+      font-size: 10.5px;
+      font-weight: 300;
+      letter-spacing: 0.4px;
+      color: #9ca3af;
+      text-align: center;
+      line-height: 1.1;
+      user-select: none;
     }
 
     .modal-backdrop {
@@ -792,13 +803,15 @@
     }
 
     @media (max-width: 860px) {
+      .club-header { grid-template-columns: minmax(0, 1fr) 136px minmax(0, 1fr); gap: 4px; }
       .arena-grid { grid-template-columns: minmax(0, 1fr) 136px minmax(0, 1fr); gap: 4px; }
       .score-box { font-size: clamp(180px, 56dvh, 480px); }
       .players-list, .split-columns { grid-template-columns: 1fr; }
       .badge-options { grid-template-columns: 1fr; }
       .stats-footer-bar { grid-template-columns: 1fr; }
-      .sub-pill { padding: 4px 8px; font-size: 14px; gap: 6px; }
-      .btn-sub-start { padding: 6px 8px; font-size: 12px; }
+      .sub-pill { padding: 4px 7px; font-size: 12px; gap: 4px; }
+      .btn-sub-start { padding: 4px 6px; font-size: 11px; }
+      .btn-fs { width: 44px; height: 30px; font-size: 15px; }
     }
   </style>
 </head>
@@ -806,22 +819,24 @@
   <div class="app">
     <div class="club-header">
       <div class="header-slot">
-        <div id="subOrangeBox" class="sub-pill orange">
+        <div id="subOrangeBox" class="sub-pill">
           <span id="subOrangeName" class="sub-name"></span>
           <span id="subOrangeTime" class="sub-time" title="اضغط مطولاً لاختيار مدة احتياط البرتقالي">10:00</span>
         </div>
         <button id="btnSubOrangeStart" class="btn-sub-start" type="button" onclick="confirmSubRotation('orange')">Start</button>
       </div>
 
+      <div class="header-center-fs">
+        <button class="btn-fs" type="button" title="ملء الشاشة" onclick="toggleFullscreen()">⛶</button>
+      </div>
+
       <div class="header-slot">
-        <div id="subGreenBox" class="sub-pill green">
+        <div id="subGreenBox" class="sub-pill">
           <span id="subGreenName" class="sub-name"></span>
           <span id="subGreenTime" class="sub-time" title="اضغط مطولاً لاختيار مدة احتياط الأخضر">10:00</span>
         </div>
         <button id="btnSubGreenStart" class="btn-sub-start" type="button" onclick="confirmSubRotation('green')">Start</button>
       </div>
-
-      <button class="btn-fs" type="button" title="ملء الشاشة" onclick="toggleFullscreen()">⛶</button>
     </div>
 
     <div class="arena-grid">
@@ -851,8 +866,9 @@
             src="./marsom_banner.png"
             alt="FC-MarSom Logo"
             class="center-logo"
-            onerror="if (!this.dataset.fallback) { this.dataset.fallback = '1'; this.src = './marsom_logo.png'; } else { this.parentElement.style.display = 'none'; }"
+            onerror="if (!this.dataset.fallback) { this.dataset.fallback = '1'; this.src = './marsom_logo.png'; } else { this.style.display = 'none'; }"
           />
+          <div class="brand-url">www.FC-MarSom.com</div>
         </div>
       </div>
 
@@ -895,7 +911,7 @@
       <div class="sound-row">
         <span>الصوت</span>
         <div class="modal-actions">
-          <button class="modal-close" type="button" onclick="playBuzzer()">اختبار الصوت</button>
+          <button class="modal-close" type="button" onclick="playAlertAlarm()">اختبار الصوت</button>
           <button id="btnSoundToggle" class="modal-close" type="button" onclick="toggleSound()">مفعّل</button>
         </div>
       </div>
@@ -980,7 +996,7 @@
 
   <div id="statsModal" class="modal-backdrop" onclick="closeModalOnBackdrop(event, 'statsModal')">
     <div class="modal-card stats-modal-card">
-      <div class="stats-modal-title">FC-MarSom Statistik &amp; Disziplin</div>
+      <div class="stats-modal-title">FC-MarSom Statistik &amp; Disziplin (Archiv)</div>
       <div class="stats-modal-wrap">
         <table class="stats-table">
           <thead>
@@ -1004,7 +1020,8 @@
   </div>
 
   <script>
-    const STORAGE_KEY = "fc_marsom_v44_state";
+    const STORAGE_KEY = "fc_marsom_v45_state";
+    const ARCHIVE_KEY = "fc_marsom_stats_archive_v1";
     const PRESET_KEY = "fc_marsom_weekly_preset_v1";
     const STATS_PIN = "0001";
     const DURATIONS = [15, 25, 35, 45];
@@ -1027,12 +1044,17 @@
     let longPressTriggered = false;
     let swapPick = null;
     let audioCtx = null;
-    let fallbackAudio = null;
     let timerInterval = null;
     let statsLocked = true;
     let statsEditMode = false;
     let statsOrder = [];
     let pendingPinCallback = null;
+
+    let archive = {
+      goals: {},
+      badges: {},
+      order: []
+    };
 
     let state = {
       scoreOrange: 0,
@@ -1057,6 +1079,51 @@
       subOrangePending: false,
       subGreenPending: false
     };
+
+    function saveArchive() {
+      try {
+        localStorage.setItem(ARCHIVE_KEY, JSON.stringify(archive));
+      } catch (e) {}
+    }
+
+    function loadArchive() {
+      try {
+        const raw = localStorage.getItem(ARCHIVE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          archive = {
+            goals: parsed.goals && typeof parsed.goals === "object" ? parsed.goals : {},
+            badges: parsed.badges && typeof parsed.badges === "object" ? parsed.badges : {},
+            order: Array.isArray(parsed.order) ? parsed.order : []
+          };
+        }
+        // دمج أي بيانات قديمة من state إن وُجدت
+        const names = new Set([...Object.keys(state.goals || {}), ...Object.keys(state.badges || {})]);
+        names.forEach(name => {
+          const g = Math.max(0, Number(state.goals?.[name]) || 0);
+          const b = state.badges?.[name] || {};
+          if (g > 0) archive.goals[name] = Math.max(Number(archive.goals[name]) || 0, g);
+          if (b.medal || b.yellow || b.red) {
+            const cur = archive.badges[name] || { medal: false, yellow: 0, red: 0 };
+            archive.badges[name] = {
+              medal: Boolean(cur.medal || b.medal),
+              yellow: Math.max(Number(cur.yellow) || 0, Number(b.yellow) || 0),
+              red: Math.max(Number(cur.red) || 0, Number(b.red) || 0)
+            };
+          }
+          if (!archive.order.includes(name)) archive.order.push(name);
+        });
+        saveArchive();
+      } catch (e) {}
+    }
+
+    function recordPlayerInArchive(name) {
+      if (!name) return;
+      if (!archive.order.includes(name)) archive.order.push(name);
+      if (!archive.badges[name]) archive.badges[name] = { medal: false, yellow: 0, red: 0 };
+      if (typeof archive.goals[name] !== "number") archive.goals[name] = 0;
+      saveArchive();
+    }
 
     function hasOrangeSub() {
       return state.orangeTeam.length === 7;
@@ -1276,46 +1343,10 @@
       return `${mm}:${ss}`;
     }
 
-    function createWavDataUri(freq = 920, durationSec = 0.28, sampleRate = 8000) {
-      const numSamples = Math.floor(sampleRate * durationSec);
-      const buffer = new ArrayBuffer(44 + numSamples * 2);
-      const view = new DataView(buffer);
-      const writeStr = (offset, str) => {
-        for (let i = 0; i < str.length; i++) view.setUint8(offset + i, str.charCodeAt(i));
-      };
-      writeStr(0, "RIFF");
-      view.setUint32(4, 36 + numSamples * 2, true);
-      writeStr(8, "WAVE");
-      writeStr(12, "fmt ");
-      view.setUint32(16, 16, true);
-      view.setUint16(20, 1, true);
-      view.setUint16(22, 1, true);
-      view.setUint32(24, sampleRate, true);
-      view.setUint32(28, sampleRate * 2, true);
-      view.setUint16(32, 2, true);
-      view.setUint16(34, 16, true);
-      writeStr(36, "data");
-      view.setUint32(40, numSamples * 2, true);
-      for (let i = 0; i < numSamples; i++) {
-        const t = i / sampleRate;
-        const env = Math.min(1, t * 40) * Math.max(0, 1 - t / durationSec);
-        const sample = Math.sign(Math.sin(2 * Math.PI * freq * t)) * 0.65 * env;
-        view.setInt16(44 + i * 2, sample * 32767, true);
-      }
-      let binary = "";
-      const bytes = new Uint8Array(buffer);
-      for (let i = 0; i < bytes.length; i++) binary += String.fromCharCode(bytes[i]);
-      return "data:audio/wav;base64," + btoa(binary);
-    }
-
     function unlockAudio() {
       try {
         if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
         if (audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
-        if (!fallbackAudio) {
-          fallbackAudio = new Audio(createWavDataUri(920, 0.28));
-          fallbackAudio.volume = 1.0;
-        }
       } catch (e) {}
     }
 
@@ -1324,23 +1355,38 @@
       if (el) el.textContent = msg;
     }
 
-    function playBuzzer() {
+    function playSharpSirenBurst(startOffset = 0) {
+      if (!audioCtx) return;
+      const base = audioCtx.currentTime + startOffset;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = "sawtooth";
+      osc.frequency.setValueAtTime(2400, base);
+      osc.frequency.linearRampToValueAtTime(3400, base + 0.14);
+      osc.frequency.linearRampToValueAtTime(2200, base + 0.28);
+      osc.frequency.linearRampToValueAtTime(3500, base + 0.42);
+
+      gain.gain.setValueAtTime(0.001, base);
+      gain.gain.linearRampToValueAtTime(0.75, base + 0.03);
+      gain.gain.setValueAtTime(0.75, base + 0.36);
+      gain.gain.exponentialRampToValueAtTime(0.001, base + 0.46);
+
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(base);
+      osc.stop(base + 0.48);
+    }
+
+    function playAlertAlarm() {
       if (!state.soundEnabled) {
         setSoundStatus("الصوت مكتوم حاليًا");
         return;
       }
       unlockAudio();
       try {
-        if (!fallbackAudio) fallbackAudio = new Audio(createWavDataUri(920, 0.28));
-        let count = 0;
-        const ringOnce = () => {
-          count += 1;
-          fallbackAudio.currentTime = 0;
-          fallbackAudio.play().catch(() => {});
-          if (count < 2) setTimeout(ringOnce, 360);
-        };
-        ringOnce();
-        setSoundStatus("تم إرسال إشارة الصوت");
+        playSharpSirenBurst(0);
+        playSharpSirenBurst(0.58);
+        setSoundStatus("تم إطلاق صوت التحذير");
       } catch (e) {}
     }
 
@@ -1450,11 +1496,14 @@
 
     function togglePlayerBadge(type) {
       if (!activeBadgePlayer) return;
+      recordPlayerInArchive(activeBadgePlayer);
       const cur = getPlayerBadges(activeBadgePlayer);
       if (type === "medal") cur.medal = !cur.medal;
       if (type === "yellow") cur.yellow = (cur.yellow + 1) % 3;
       if (type === "red") cur.red = cur.red ? 0 : 1;
       state.badges[activeBadgePlayer] = cur;
+      archive.badges[activeBadgePlayer] = { ...cur };
+      saveArchive();
       saveState();
       renderBadgeModal();
       renderModalPlayers();
@@ -1526,13 +1575,17 @@
     function applyScorerGoal(delta) {
       const scorer = getSelectedPlayer(activeModalTeam);
       if (!scorer) return;
+      recordPlayerInArchive(scorer);
       const currentGoals = state.goals[scorer] || 0;
+      const archGoals = archive.goals[scorer] || 0;
       if (delta > 0) {
         state.goals[scorer] = currentGoals + 1;
+        archive.goals[scorer] = archGoals + 1;
         if (activeModalTeam === "orange") state.scoreOrange += 1;
         else state.scoreGreen += 1;
         playGoalSound();
         setSelectedPlayer(activeModalTeam, "");
+        saveArchive();
         saveState();
         renderAll();
         closeModal("playerModal");
@@ -1540,9 +1593,11 @@
       }
       if (delta < 0 && currentGoals > 0) {
         state.goals[scorer] = currentGoals - 1;
+        archive.goals[scorer] = Math.max(0, archGoals - 1);
         if (activeModalTeam === "orange") state.scoreOrange = Math.max(0, state.scoreOrange - 1);
         else state.scoreGreen = Math.max(0, state.scoreGreen - 1);
         setSelectedPlayer(activeModalTeam, "");
+        saveArchive();
         saveState();
         renderAll();
       }
@@ -1555,6 +1610,7 @@
       const teamList = getTeamList(activeModalTeam);
       if (!teamList.includes(name)) teamList.push(name);
       if (!state.roster.includes(name)) state.roster.push(name);
+      recordPlayerInArchive(name);
       setSelectedPlayer(activeModalTeam, name);
       input.value = "";
       saveState();
@@ -1620,10 +1676,12 @@
       if (!raw) return;
       raw.split(/[,،\n]+/).map(s => s.trim()).filter(Boolean).forEach(n => {
         if (!state.roster.includes(n)) state.roster.push(n);
+        recordPlayerInArchive(n);
       });
       input.value = "";
       saveState();
       renderRosterList();
+      renderStats();
     }
 
     function removeRosterName(name) {
@@ -1634,7 +1692,6 @@
       if (state.selectedGreen === name) state.selectedGreen = "";
       saveState();
       renderRosterList();
-      renderStats();
       renderSubRotation();
     }
 
@@ -1778,9 +1835,29 @@
         delete state.badges[oldName];
       }
 
+      if (Object.prototype.hasOwnProperty.call(archive.goals, oldName)) {
+        archive.goals[clean] = (archive.goals[clean] || 0) + archive.goals[oldName];
+        delete archive.goals[oldName];
+      }
+      if (Object.prototype.hasOwnProperty.call(archive.badges, oldName)) {
+        archive.badges[clean] = archive.badges[oldName];
+        delete archive.badges[oldName];
+      }
+      archive.order = archive.order.map(p => (p === oldName ? clean : p));
       statsOrder = statsOrder.map(p => (p === oldName ? clean : p));
+
+      saveArchive();
       saveState();
       renderAll();
+    }
+
+    function deletePlayerFromArchive(name) {
+      delete archive.goals[name];
+      delete archive.badges[name];
+      archive.order = archive.order.filter(p => p !== name);
+      statsOrder = statsOrder.filter(p => p !== name);
+      saveArchive();
+      renderStats();
     }
 
     function movePlayerInStatsOrder(name, direction) {
@@ -1789,26 +1866,26 @@
       const target = idx + direction;
       if (target < 0 || target >= statsOrder.length) return;
       [statsOrder[idx], statsOrder[target]] = [statsOrder[target], statsOrder[idx]];
+      archive.order = [...statsOrder];
+      saveArchive();
       renderStats();
     }
 
     function adjustPlayerGoalFromStats(name, delta, setZero = false) {
-      const cur = Math.max(0, Number(state.goals?.[name]) || 0);
+      recordPlayerInArchive(name);
+      const cur = Math.max(0, Number(archive.goals?.[name]) || 0);
       const next = setZero ? 0 : Math.max(0, cur + delta);
-      const diff = next - cur;
+      archive.goals[name] = next;
       state.goals[name] = next;
-
-      if (state.orangeTeam.includes(name)) {
-        state.scoreOrange = Math.max(0, state.scoreOrange + diff);
-      } else if (state.greenTeam.includes(name)) {
-        state.scoreGreen = Math.max(0, state.scoreGreen + diff);
-      }
+      saveArchive();
       saveState();
-      renderAll();
+      renderStats();
     }
 
     function adjustPlayerBadgeFromStats(name, field, delta, setZero = false) {
-      const cur = getPlayerBadges(name);
+      recordPlayerInArchive(name);
+      const b = archive.badges?.[name] || { medal: false, yellow: 0, red: 0 };
+      const cur = { medal: Boolean(b.medal), yellow: Number(b.yellow) || 0, red: Number(b.red) || 0 };
       if (field === "medal") {
         cur.medal = setZero ? false : !cur.medal;
       } else if (field === "yellow") {
@@ -1816,7 +1893,9 @@
       } else if (field === "red") {
         cur.red = setZero ? 0 : (cur.red ? 0 : 1);
       }
-      state.badges[name] = cur;
+      archive.badges[name] = cur;
+      state.badges[name] = { ...cur };
+      saveArchive();
       saveState();
       renderStats();
       renderModalPlayers();
@@ -1828,30 +1907,30 @@
       if (!statsBody) return;
 
       const namesSet = new Set([
-        ...Object.keys(state.goals || {}),
-        ...Object.keys(state.badges || {})
+        ...(archive.order || []),
+        ...Object.keys(archive.goals || {}),
+        ...Object.keys(archive.badges || {})
       ]);
 
-      const activeNames = [...namesSet].filter(name => {
-        const goals = Math.max(0, Number(state.goals?.[name]) || 0);
-        const b = getPlayerBadges(name);
-        const redCount = b.red > 0 || b.yellow >= 2 ? 1 : 0;
-        return goals > 0 || b.medal || b.yellow > 0 || redCount > 0;
+      const allNames = [...namesSet];
+      statsOrder = statsOrder.filter(n => allNames.includes(n));
+      (archive.order || []).forEach(n => {
+        if (allNames.includes(n) && !statsOrder.includes(n)) statsOrder.push(n);
       });
-
-      statsOrder = statsOrder.filter(n => activeNames.includes(n));
-      activeNames.forEach(n => {
+      allNames.forEach(n => {
         if (!statsOrder.includes(n)) statsOrder.push(n);
       });
 
       const rows = statsOrder.map(name => {
-        const goals = Math.max(0, Number(state.goals?.[name]) || 0);
-        const b = getPlayerBadges(name);
+        const goals = Math.max(0, Number(archive.goals?.[name]) || 0);
+        const b = archive.badges?.[name] || {};
+        const yellow = Number(b.yellow) || 0;
+        const red = (b.red || yellow >= 2) ? 1 : 0;
         return {
           name,
           medal: b.medal ? 1 : 0,
-          yellow: b.yellow,
-          red: b.red > 0 || b.yellow >= 2 ? 1 : 0,
+          yellow,
+          red,
           goals
         };
       });
@@ -1889,7 +1968,13 @@
           downBtn.disabled = idx === rows.length - 1;
           downBtn.onclick = () => movePlayerInStatsOrder(r.name, 1);
 
-          box.append(input, okBtn, upBtn, downBtn);
+          const delBtn = document.createElement("button");
+          delBtn.type = "button";
+          delBtn.className = "btn-mini btn-mini-minus";
+          delBtn.textContent = "حذف";
+          delBtn.onclick = () => deletePlayerFromArchive(r.name);
+
+          box.append(input, okBtn, upBtn, downBtn, delBtn);
           tdName.appendChild(box);
         } else {
           tdName.textContent = r.name;
@@ -1958,7 +2043,7 @@
               subChanged = true;
             }
           }
-          if (subChanged) playBuzzer();
+          if (subChanged) playAlertAlarm();
           renderSubRotation();
 
           saveState();
@@ -1968,7 +2053,7 @@
           clearInterval(timerInterval);
           saveState();
           renderAll();
-          playBuzzer();
+          playAlertAlarm();
         }
       }, 1000);
     }
@@ -1991,7 +2076,6 @@
       state.selectedGreen = "";
       state.goals = {};
       state.badges = {};
-      statsOrder = [];
       resetSubRotation();
       saveState();
       renderAll();
@@ -2205,6 +2289,7 @@
         return;
       }
       state.roster = pool;
+      pool.forEach(recordPlayerInArchive);
       const shuffled = [...pool];
       for (let i = shuffled.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
@@ -2303,6 +2388,7 @@
     }
 
     loadState();
+    loadArchive();
     setupClockLongPress();
     setupSubTimeLongPress(document.getElementById("subOrangeTime"), "orange");
     setupSubTimeLongPress(document.getElementById("subGreenTime"), "green");
