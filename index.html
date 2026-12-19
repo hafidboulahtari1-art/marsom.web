@@ -554,7 +554,7 @@
 
     .stats-modal-card { max-width: 1040px; background: #1b1e24; border: 2px solid #475569; }
     .stats-modal-title { font-size: clamp(24px, 3vw, 36px); font-weight: 900; text-align: center; color: #ffffff; }
-    .stats-modal-wrap { max-height: 62dvh; overflow-y: auto; border: 1px solid #334155; border-radius: 10px; }
+    .stats-modal-wrap { max-height: 56dvh; overflow-y: auto; border: 1px solid #334155; border-radius: 10px; }
     .stats-table { width: 100%; border-collapse: collapse; background: #22262e; }
 
     .stats-table th {
@@ -579,6 +579,47 @@
     .stats-table td.cell-medal { background: #d97706; color: #ffffff; font-weight: 900; }
     .stats-table td.cell-yellow { background: #facc15; color: #090a0d; font-weight: 900; }
     .stats-table td.cell-red { background: #b91c1c; color: #ffffff; font-weight: 900; }
+
+    .stats-add-bar {
+      display: grid;
+      grid-template-columns: minmax(140px, 2fr) repeat(4, minmax(64px, 1fr)) auto;
+      gap: 6px;
+      align-items: center;
+      background: #14171f;
+      border: 1.5px solid #334155;
+      border-radius: 10px;
+      padding: 8px;
+    }
+
+    .stats-add-input,
+    .stats-add-num {
+      height: 38px;
+      background: #0a0c10;
+      color: #ffffff;
+      border: 1.5px solid #475569;
+      border-radius: 7px;
+      padding: 0 8px;
+      font-size: 14px;
+      font-weight: 800;
+      outline: none;
+      width: 100%;
+      text-align: center;
+    }
+
+    .stats-add-input { text-align: right; }
+
+    .btn-stats-add {
+      height: 38px;
+      padding: 0 14px;
+      border-radius: 7px;
+      border: none;
+      background: #16a34a;
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 900;
+      cursor: pointer;
+      white-space: nowrap;
+    }
 
     .edit-cell-box { display: inline-flex; align-items: center; justify-content: center; gap: 4px; flex-wrap: wrap; }
     .edit-name-input { width: 150px; height: 34px; background: #0d1016; color: #fff; border: 1.5px solid #60a5fa; border-radius: 6px; padding: 0 8px; font-size: 14px; font-weight: 800; }
@@ -607,6 +648,8 @@
       .score-box { font-size: clamp(180px, 56dvh, 480px); }
       .players-list, .split-columns { grid-template-columns: 1fr; }
       .badge-options { grid-template-columns: 1fr; }
+      .stats-add-bar { grid-template-columns: repeat(2, 1fr); }
+      .btn-stats-add { grid-column: 1 / -1; }
       .stats-footer-bar { grid-template-columns: 1fr; }
       .sub-pill { padding: 4px 7px; font-size: 12px; gap: 4px; }
       .btn-sub-start { padding: 4px 6px; font-size: 11px; }
@@ -812,6 +855,14 @@
           <tbody id="statsBody"></tbody>
         </table>
       </div>
+      <div id="statsAddBar" class="stats-add-bar">
+        <input id="newStatName" class="stats-add-input" type="text" placeholder="اسم لاعب جديد..." />
+        <input id="newStatMedal" class="stats-add-num" type="number" min="0" value="0" title="Medaille" />
+        <input id="newStatYellow" class="stats-add-num" type="number" min="0" max="2" value="0" title="Gelb Karte" />
+        <input id="newStatRed" class="stats-add-num" type="number" min="0" max="1" value="0" title="Rot Karte" />
+        <input id="newStatGoals" class="stats-add-num" type="number" min="0" value="0" title="Tore" />
+        <button id="btnStatsAdd" class="btn-stats-add" type="button" onclick="addPlayerFromStatsRow()">+ إضافة</button>
+      </div>
       <div class="stats-footer-bar">
         <button id="btnStatsEdit" class="btn-stats-edit" type="button" onclick="toggleStatsEditMode()">Bearbeiten</button>
         <button id="btnStatsLock" class="btn-stats-lock locked" type="button" onclick="toggleStatsLock()">Locked</button>
@@ -821,7 +872,7 @@
   </div>
 
   <script>
-    const STORAGE_KEY = "fc_marsom_v53_state";
+    const STORAGE_KEY = "fc_marsom_v54_state";
     const ARCHIVE_KEY = "fc_marsom_stats_archive_v1";
     const PRESET_KEY = "fc_marsom_weekly_preset_v1";
     const STATS_PIN = "0001";
@@ -1221,10 +1272,69 @@
 
     function syncStatsLockButton() { const btn = document.getElementById("btnStatsLock"); if (!btn) return; btn.textContent = statsLocked ? "Locked" : "Unlocked"; btn.classList.toggle("locked", statsLocked); btn.classList.toggle("unlocked", !statsLocked); }
     function syncStatsEditButton() { const btn = document.getElementById("btnStatsEdit"); if (!btn) return; btn.textContent = statsEditMode ? "Fertig" : "Bearbeiten"; btn.classList.toggle("active", statsEditMode); }
-    function showStatsModalNow() { statsEditMode = false; syncStatsLockButton(); syncStatsEditButton(); renderStats(); document.getElementById("statsModal")?.classList.add("open"); }
+    function syncStatsAddBarVisibility() {
+      const bar = document.getElementById("statsAddBar");
+      if (!bar) return;
+      bar.style.display = !statsLocked ? "grid" : "none";
+    }
+    function showStatsModalNow() { statsEditMode = false; syncStatsLockButton(); syncStatsEditButton(); syncStatsAddBarVisibility(); renderStats(); document.getElementById("statsModal")?.classList.add("open"); }
     function openStatsModal() { if (statsLocked) { requestPinUnlock(() => { statsLocked = false; showStatsModalNow(); }); return; } showStatsModalNow(); }
-    function toggleStatsLock() { if (!statsLocked) { statsLocked = true; statsEditMode = false; syncStatsLockButton(); syncStatsEditButton(); renderStats(); return; } requestPinUnlock(() => { statsLocked = false; syncStatsLockButton(); renderStats(); }); }
-    function toggleStatsEditMode() { if (statsLocked) { requestPinUnlock(() => { statsLocked = false; statsEditMode = true; syncStatsLockButton(); syncStatsEditButton(); renderStats(); }); return; } statsEditMode = !statsEditMode; syncStatsEditButton(); renderStats(); }
+    function toggleStatsLock() { if (!statsLocked) { statsLocked = true; statsEditMode = false; syncStatsLockButton(); syncStatsEditButton(); syncStatsAddBarVisibility(); renderStats(); return; } requestPinUnlock(() => { statsLocked = false; syncStatsLockButton(); syncStatsAddBarVisibility(); renderStats(); }); }
+    function toggleStatsEditMode() { if (statsLocked) { requestPinUnlock(() => { statsLocked = false; statsEditMode = true; syncStatsLockButton(); syncStatsEditButton(); syncStatsAddBarVisibility(); renderStats(); }); return; } statsEditMode = !statsEditMode; syncStatsEditButton(); renderStats(); }
+
+    function addPlayerFromStatsRow() {
+      if (statsLocked) {
+        requestPinUnlock(() => {
+          statsLocked = false;
+          syncStatsLockButton();
+          syncStatsAddBarVisibility();
+          addPlayerFromStatsRow();
+        });
+        return;
+      }
+
+      const nameEl = document.getElementById("newStatName");
+      const medalEl = document.getElementById("newStatMedal");
+      const yellowEl = document.getElementById("newStatYellow");
+      const redEl = document.getElementById("newStatRed");
+      const goalsEl = document.getElementById("newStatGoals");
+
+      const name = (nameEl?.value || "").trim();
+      if (!name) {
+        nameEl?.focus();
+        return;
+      }
+
+      const medal = Math.max(0, Math.floor(Number(medalEl?.value) || 0));
+      const yellow = Math.max(0, Math.min(2, Math.floor(Number(yellowEl?.value) || 0)));
+      const red = Math.max(0, Math.min(1, Math.floor(Number(redEl?.value) || 0)));
+      const goals = Math.max(0, Math.floor(Number(goalsEl?.value) || 0));
+
+      recordPlayerInArchive(name);
+
+      const curBadge = normalizeBadgeRecord(archive.badges[name]);
+      archive.badges[name] = {
+        medal: curBadge.medal + medal,
+        yellow: Math.min(2, curBadge.yellow + yellow),
+        red: (curBadge.red || red) ? 1 : 0
+      };
+      archive.goals[name] = Math.max(0, Number(archive.goals[name]) || 0) + goals;
+
+      state.badges[name] = { ...archive.badges[name] };
+      state.goals[name] = archive.goals[name];
+
+      saveArchive();
+      saveState();
+
+      nameEl.value = "";
+      medalEl.value = "0";
+      yellowEl.value = "0";
+      redEl.value = "0";
+      goalsEl.value = "0";
+      nameEl.focus();
+
+      renderStats();
+    }
 
     function renamePlayerEverywhere(oldName, newName) {
       const clean = newName.trim(); if (!clean || clean === oldName) return;
@@ -1251,6 +1361,7 @@
     }
 
     function renderStats() {
+      syncStatsAddBarVisibility();
       const statsBody = document.getElementById("statsBody"); if (!statsBody) return;
       const namesSet = new Set([...(archive.order || []), ...Object.keys(archive.goals || {}), ...Object.keys(archive.badges || {})]);
       const allNames = [...namesSet];
@@ -1326,7 +1437,7 @@
       document.getElementById("scoreOrange").textContent = state.scoreOrange; document.getElementById("scoreGreen").textContent = state.scoreGreen;
       document.getElementById("liveTimer").textContent = formatTime(state.remainingSeconds);
       const timerBtn = document.getElementById("toggleTimerBtn"); timerBtn.textContent = state.running ? "Pause" : "Start / Pause"; timerBtn.classList.toggle("running", state.running);
-      syncStatsLockButton(); syncStatsEditButton(); renderStats(); renderSubRotation(); requestAnimationFrame(fitScoreBoxes);
+      syncStatsLockButton(); syncStatsEditButton(); syncStatsAddBarVisibility(); renderStats(); renderSubRotation(); requestAnimationFrame(fitScoreBoxes);
     }
 
     function openTimeModal() { unlockAudio(); document.getElementById("timeModal").classList.add("open"); renderTimeModal(); }
@@ -1369,6 +1480,10 @@
       state.orangeTeam.forEach((name, idx) => { const cell = document.createElement("button"); cell.type = "button"; cell.className = `split-cell orange-cell ${swapPick && swapPick.team === "orange" && swapPick.index === idx ? "swap-picked" : ""}`; cell.textContent = name; cell.onclick = () => handleSwapClick("orange", idx); orangeBox.appendChild(cell); });
       state.greenTeam.forEach((name, idx) => { const cell = document.createElement("button"); cell.type = "button"; cell.className = `split-cell green-cell ${swapPick && swapPick.team === "green" && swapPick.index === idx ? "swap-picked" : ""}`; cell.textContent = name; cell.onclick = () => handleSwapClick("green", idx); greenBox.appendChild(cell); });
     }
+
+    ["newStatName", "newStatMedal", "newStatYellow", "newStatRed", "newStatGoals"].forEach(id => {
+      document.getElementById(id)?.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); addPlayerFromStatsRow(); } });
+    });
 
     document.getElementById("pinInput")?.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); submitPinModal(); } });
     document.getElementById("rosterInput")?.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); addRosterNames(); } });
