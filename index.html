@@ -1023,7 +1023,7 @@
   </div>
 
   <script>
-    const STORAGE_KEY = "fc_marsom_v50_state";
+    const STORAGE_KEY = "fc_marsom_v51_state";
     const ARCHIVE_KEY = "fc_marsom_stats_archive_v1";
     const PRESET_KEY = "fc_marsom_weekly_preset_v1";
     const STATS_PIN = "0001";
@@ -1048,6 +1048,8 @@
     let swapPick = null;
     let audioCtx = null;
     let timerInterval = null;
+    let periodWhistleTimers = [];
+    let activeWhistleAudio = null;
     let statsLocked = true;
     let statsEditMode = false;
     let statsOrder = [];
@@ -1356,69 +1358,134 @@
       } catch (e) {}
     }
 
-    // بناء صافرة حكم واقعية (تردد أساسي + ارتعاش خفيف كأنها صافرة حقيقية)
-    function triggerRefWhistle(startOffset, duration) {
-      if (!audioCtx) return;
-      const t = audioCtx.currentTime + startOffset;
-      const master = audioCtx.createGain();
+    function clearPeriodWhistleTimers() {
+      periodWhistleTimers.forEach(id => clearTimeout(id));
+      periodWhistleTimers = [];
+    }
 
-      master.gain.setValueAtTime(0.001, t);
-      master.gain.linearRampToValueAtTime(0.55, t + 0.03);
-      master.gain.setValueAtTime(0.52, t + Math.max(0.05, duration - 0.08));
-      master.gain.exponentialRampToValueAtTime(0.001, t + duration);
+    function playFallbackWhistle(duration = 0.7) {
+      unlockAudio();
+      if (!audioCtx) return;
+      const now = audioCtx.currentTime;
+      const master = audioCtx.createGain();
+      master.gain.setValueAtTime(0.001, now);
+      master.gain.linearRampToValueAtTime(0.55, now + 0.03);
+      master.gain.setValueAtTime(0.52, now + Math.max(0.05, duration - 0.08));
+      master.gain.exponentialRampToValueAtTime(0.001, now + duration);
 
       const osc = audioCtx.createOscillator();
       osc.type = "triangle";
-      osc.frequency.setValueAtTime(2680, t);
-      osc.frequency.linearRampToValueAtTime(2920, t + duration * 0.55);
-      osc.frequency.linearRampToValueAtTime(2760, t + duration);
+      osc.frequency.setValueAtTime(2680, now);
+      osc.frequency.linearRampToValueAtTime(2920, now + duration * 0.55);
+      osc.frequency.linearRampToValueAtTime(2760, now + duration);
 
-      // اهتزاز الكرة داخل الصافرة
       const lfo = audioCtx.createOscillator();
       const lfoGain = audioCtx.createGain();
       lfo.type = "sine";
-      lfo.frequency.setValueAtTime(34, t);
-      lfoGain.gain.setValueAtTime(125, t);
+      lfo.frequency.setValueAtTime(34, now);
+      lfoGain.gain.setValueAtTime(125, now);
       lfo.connect(lfoGain);
       lfoGain.connect(osc.frequency);
 
       osc.connect(master);
       master.connect(audioCtx.destination);
-
-      lfo.start(t);
-      osc.start(t);
-      lfo.stop(t + duration + 0.03);
-      osc.stop(t + duration + 0.03);
+      lfo.start(now); osc.start(now);
+      lfo.stop(now + duration + 0.03); osc.stop(now + duration + 0.03);
     }
 
-    // 2) صوت تسجيل الهدف: صافرة واحدة فقط وتستجيب فورًا مع الضغط على +
+    function tryPlayAudioCandidates(candidates, loop = false, volume = 1.0, onSuccess, onFail) {
+      const audio = new Audio();
+      audio.loop = loop;
+      audio.volume = volume;
+      audio.preload = "auto";
+      let index = 0;
+      const attempt = () => {
+        if (index >= candidates.length) { onFail?.(); return; }
+        audio.src = candidates[index++];
+        audio.load();
+        audio.play().then(() => onSuccess?.(audio)).catch(() => attempt());
+      };
+      attempt();
+    }
+
+    function playExternalWhistleOnce(maxDurationMs = null, onDone = null) {
+      if (activeWhistleAudio) {
+        try { activeWhistleAudio.pause(); activeWhistleAudio.currentTime = 0; } catch (e) {}
+        activeWhistleAudio = null;
+      }
+      let stopTimer = null;
+      const finish = () => {
+        if (stopTimer) clearTimeout(stopTimer);
+        if (activeWhistleAudio) {
+          try { activeWhistleAudio.pause(); activeWhistleAudio.currentTime = 0; } catch (e) {}
+          activeWhistleAudio = null;
+        }
+        onDone?.();
+      };
+      tryPlayAudioCandidates(
+        ["./whistle.mp4", "./whistle.mp3"],
+        false,
+        1.0,
+        (audio) => {
+          activeWhistleAudio = audio;
+          audio.onended = () => { activeWhistleAudio = null; if (stopTimer) clearTimeout(stopTimer); onDone?.(); };
+          if (typeof maxDurationMs === "number" && maxDurationMs > 0) {
+            stopTimer = setTimeout(finish, maxDurationMs);
+          }
+        },
+        () => {
+          const sec = typeof maxDurationMs === "number" ? Math.max(0.35, maxDurationMs / 1000) : 0.7;
+          playFallbackWhistle(sec);
+          if (typeof maxDurationMs === "number" && maxDurationMs > 0) {
+            stopTimer = setTimeout(() => onDone?.(), maxDurationMs);
+          } else {
+            onDone?.();
+          }
+        }
+      );
+    }
+
+    // 2) صوت تسجيل الهدف: الصفارة الخارجية (أو الاحتياطية) مرة واحدة فورًا مع الضغط على +
     function playGoalWhistle() {
       if (!state.soundEnabled) return;
       unlockAudio();
-      try {
-        triggerRefWhistle(0, 0.55);
-        setSoundStatus("صافرة الهدف (مرة واحدة)");
-      } catch (e) {}
+      clearPeriodWhistleTimers();
+      playExternalWhistleOnce(null);
+      setSoundStatus("صافرة الهدف (مرة واحدة)");
     }
 
-    // 3) صوت نهاية الشوط: صافرة بثلاث مراحل متدرجة (عادي -> أطول -> الأطول)
+    // 3) صوت نهاية الشوط: الصفارة على 3 مراحل متدرجة (عادي -> أطول -> الأطول)
     function playPeriodEndWhistle() {
       if (!state.soundEnabled) {
         setSoundStatus("الصوت مكتوم حاليًا");
         return;
       }
       unlockAudio();
-      try {
-        const d1 = 0.45;
-        const d2 = 0.90;
-        const d3 = 1.65;
-        const gap = 0.25;
+      clearPeriodWhistleTimers();
 
-        triggerRefWhistle(0, d1);
-        triggerRefWhistle(d1 + gap, d2);
-        triggerRefWhistle(d1 + gap + d2 + gap, d3);
-        setSoundStatus("صافرة نهاية الشوط (3 مراحل متدرجة)");
-      } catch (e) {}
+      const stages = [
+        { dur: 550, gapAfter: 260 },
+        { dur: 1150, gapAfter: 300 },
+        { dur: 2100, gapAfter: 0 }
+      ];
+
+      const runStage = (idx) => {
+        if (idx >= stages.length) {
+          setSoundStatus("صافرة نهاية الشوط (3 مراحل متدرجة)");
+          return;
+        }
+        const st = stages[idx];
+        playExternalWhistleOnce(st.dur, () => {
+          if (idx + 1 < stages.length) {
+            const t = setTimeout(() => runStage(idx + 1), st.gapAfter);
+            periodWhistleTimers.push(t);
+          } else {
+            setSoundStatus("صافرة نهاية الشوط (3 مراحل متدرجة)");
+          }
+        });
+      };
+
+      runStage(0);
     }
 
     function getPlayerBadges(name) {
@@ -1505,7 +1572,6 @@
       recordPlayerInArchive(scorer);
       const currentGoals = state.goals[scorer] || 0, archGoals = archive.goals[scorer] || 0;
       if (delta > 0) {
-        // استجابة فورية لصوت الصفارة مع الضغط على علامة +
         playGoalWhistle();
         state.goals[scorer] = currentGoals + 1; archive.goals[scorer] = archGoals + 1;
         if (activeModalTeam === "orange") state.scoreOrange += 1; else state.scoreGreen += 1;
@@ -1739,6 +1805,7 @@
     function toggleTimer() { unlockAudio(); state.running = !state.running; syncTimerInterval(); saveState(); renderAll(); }
 
     function resetMatch() {
+      clearPeriodWhistleTimers();
       state.running = false; clearInterval(timerInterval);
       state.remainingSeconds = state.matchMinutes * 60; state.scoreOrange = 0; state.scoreGreen = 0;
       state.selectedOrange = ""; state.selectedGreen = ""; state.goals = {}; state.badges = {};
