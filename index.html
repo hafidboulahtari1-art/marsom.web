@@ -808,7 +808,7 @@
       <div class="header-slot">
         <div id="subOrangeBox" class="sub-pill orange">
           <span id="subOrangeName" class="sub-name"></span>
-          <span id="subOrangeTime" class="sub-time" title="اضغط مطولاً لاختيار مدة الاحتياط">10:00</span>
+          <span id="subOrangeTime" class="sub-time" title="اضغط مطولاً لاختيار مدة احتياط البرتقالي">10:00</span>
         </div>
         <button id="btnSubOrangeStart" class="btn-sub-start" type="button" onclick="confirmSubRotation('orange')">Start</button>
       </div>
@@ -816,7 +816,7 @@
       <div class="header-slot">
         <div id="subGreenBox" class="sub-pill green">
           <span id="subGreenName" class="sub-name"></span>
-          <span id="subGreenTime" class="sub-time" title="اضغط مطولاً لاختيار مدة الاحتياط">10:00</span>
+          <span id="subGreenTime" class="sub-time" title="اضغط مطولاً لاختيار مدة احتياط الأخضر">10:00</span>
         </div>
         <button id="btnSubGreenStart" class="btn-sub-start" type="button" onclick="confirmSubRotation('green')">Start</button>
       </div>
@@ -866,7 +866,7 @@
   <div id="subTimeModal" class="modal-backdrop" onclick="closeModalOnBackdrop(event, 'subTimeModal')">
     <div class="modal-card time-card">
       <div class="modal-top">
-        <span>اختر مدة الاحتياط</span>
+        <span id="subTimeModalTitle">اختر مدة الاحتياط</span>
         <button class="modal-close" type="button" onclick="closeModal('subTimeModal')">إغلاق</button>
       </div>
       <div id="subTimeOptions" class="time-options"></div>
@@ -1004,7 +1004,7 @@
   </div>
 
   <script>
-    const STORAGE_KEY = "fc_marsom_v43_state";
+    const STORAGE_KEY = "fc_marsom_v44_state";
     const PRESET_KEY = "fc_marsom_weekly_preset_v1";
     const STATS_PIN = "0001";
     const DURATIONS = [15, 25, 35, 45];
@@ -1022,6 +1022,7 @@
 
     let activeModalTeam = "orange";
     let activeBadgePlayer = "";
+    let activeSubTimeTeam = "orange";
     let longPressTimer = null;
     let longPressTriggered = false;
     let swapPick = null;
@@ -1047,7 +1048,8 @@
       remainingSeconds: 15 * 60,
       running: false,
       soundEnabled: true,
-      subMinutes: 10,
+      subOrangeMinutes: 10,
+      subGreenMinutes: 10,
       subOrangeIdx: 0,
       subGreenIdx: 0,
       subOrangeRemaining: 10 * 60,
@@ -1056,56 +1058,68 @@
       subGreenPending: false
     };
 
-    function isSubRotationActive() {
-      return state.orangeTeam.length === 7 && state.greenTeam.length === 7;
+    function hasOrangeSub() {
+      return state.orangeTeam.length === 7;
     }
 
-    function getSubDurationSeconds() {
-      const mins = SUB_DURATIONS.includes(state.subMinutes) ? state.subMinutes : 10;
-      return mins * 60;
+    function hasGreenSub() {
+      return state.greenTeam.length === 7;
     }
 
     function resetSubRotation() {
-      const sec = getSubDurationSeconds();
       state.subOrangeIdx = 0;
       state.subGreenIdx = 0;
-      state.subOrangeRemaining = sec;
-      state.subGreenRemaining = sec;
+      state.subOrangeRemaining = (SUB_DURATIONS.includes(state.subOrangeMinutes) ? state.subOrangeMinutes : 10) * 60;
+      state.subGreenRemaining = (SUB_DURATIONS.includes(state.subGreenMinutes) ? state.subGreenMinutes : 10) * 60;
       state.subOrangePending = false;
       state.subGreenPending = false;
     }
 
     function confirmSubRotation(team) {
-      if (!isSubRotationActive()) return;
-      const sec = getSubDurationSeconds();
       if (team === "orange") {
+        if (!hasOrangeSub()) return;
         state.subOrangeIdx = (state.subOrangeIdx + 1) % state.orangeTeam.length;
-        state.subOrangeRemaining = sec;
+        state.subOrangeRemaining = (SUB_DURATIONS.includes(state.subOrangeMinutes) ? state.subOrangeMinutes : 10) * 60;
         state.subOrangePending = false;
       } else {
+        if (!hasGreenSub()) return;
         state.subGreenIdx = (state.subGreenIdx + 1) % state.greenTeam.length;
-        state.subGreenRemaining = sec;
+        state.subGreenRemaining = (SUB_DURATIONS.includes(state.subGreenMinutes) ? state.subGreenMinutes : 10) * 60;
         state.subGreenPending = false;
       }
       saveState();
       renderSubRotation();
     }
 
-    function openSubTimeModal() {
+    function openSubTimeModal(team) {
       unlockAudio();
+      activeSubTimeTeam = team === "green" ? "green" : "orange";
+      const isOrange = activeSubTimeTeam === "orange";
+      const currentMins = isOrange ? state.subOrangeMinutes : state.subGreenMinutes;
+      const titleEl = document.getElementById("subTimeModalTitle");
+      if (titleEl) {
+        titleEl.textContent = isOrange
+          ? "اختر مدة احتياط — ORANGE TEAM"
+          : "اختر مدة احتياط — GREEN TEAM";
+      }
+
       const box = document.getElementById("subTimeOptions");
       if (!box) return;
       box.innerHTML = "";
       SUB_DURATIONS.forEach(mins => {
         const btn = document.createElement("button");
         btn.type = "button";
-        btn.className = `btn-time-opt ${state.subMinutes === mins ? "active" : ""}`;
+        btn.className = `btn-time-opt ${currentMins === mins ? "active" : ""}`;
         btn.textContent = mins === 1 ? "1 دقيقة" : `${mins} دقائق`;
         btn.onclick = () => {
-          state.subMinutes = mins;
           const sec = mins * 60;
-          if (!state.subOrangePending) state.subOrangeRemaining = sec;
-          if (!state.subGreenPending) state.subGreenRemaining = sec;
+          if (isOrange) {
+            state.subOrangeMinutes = mins;
+            if (!state.subOrangePending) state.subOrangeRemaining = sec;
+          } else {
+            state.subGreenMinutes = mins;
+            if (!state.subGreenPending) state.subGreenRemaining = sec;
+          }
           saveState();
           renderSubRotation();
           closeModal("subTimeModal");
@@ -1115,7 +1129,7 @@
       document.getElementById("subTimeModal")?.classList.add("open");
     }
 
-    function setupSubTimeLongPress(el) {
+    function setupSubTimeLongPress(el, team) {
       if (!el) return;
       let timer = null;
       let triggered = false;
@@ -1126,7 +1140,7 @@
         timer = setTimeout(() => {
           triggered = true;
           el.classList.remove("holding");
-          openSubTimeModal();
+          openSubTimeModal(team);
         }, 550);
       };
       const cancel = () => {
@@ -1139,7 +1153,7 @@
       el.addEventListener("pointercancel", cancel);
       el.addEventListener("contextmenu", (e) => {
         e.preventDefault();
-        openSubTimeModal();
+        openSubTimeModal(team);
       });
       el.addEventListener("click", (e) => {
         if (triggered) {
@@ -1160,35 +1174,34 @@
       const gStartBtn = document.getElementById("btnSubGreenStart");
       if (!oBox || !gBox || !oNameEl || !gNameEl || !oTimeEl || !gTimeEl || !oStartBtn || !gStartBtn) return;
 
-      const active = isSubRotationActive();
-      oBox.classList.toggle("visible", active);
-      gBox.classList.toggle("visible", active);
+      const orangeActive = hasOrangeSub();
+      const greenActive = hasGreenSub();
 
-      if (!active) {
+      oBox.classList.toggle("visible", orangeActive);
+      if (!orangeActive) {
         oBox.classList.remove("blink-red");
-        gBox.classList.remove("blink-red");
         oStartBtn.classList.remove("visible");
-        gStartBtn.classList.remove("visible");
-        return;
+      } else {
+        const oIdx = ((Number(state.subOrangeIdx) || 0) % state.orangeTeam.length + state.orangeTeam.length) % state.orangeTeam.length;
+        const oNextIdx = (oIdx + 1) % state.orangeTeam.length;
+        oNameEl.textContent = state.subOrangePending ? state.orangeTeam[oNextIdx] : state.orangeTeam[oIdx];
+        oTimeEl.textContent = state.subOrangePending ? "تبديل" : formatTime(state.subOrangeRemaining);
+        oBox.classList.toggle("blink-red", Boolean(state.subOrangePending));
+        oStartBtn.classList.toggle("visible", Boolean(state.subOrangePending));
       }
 
-      const oIdx = ((Number(state.subOrangeIdx) || 0) % state.orangeTeam.length + state.orangeTeam.length) % state.orangeTeam.length;
-      const gIdx = ((Number(state.subGreenIdx) || 0) % state.greenTeam.length + state.greenTeam.length) % state.greenTeam.length;
-
-      const oNextIdx = (oIdx + 1) % state.orangeTeam.length;
-      const gNextIdx = (gIdx + 1) % state.greenTeam.length;
-
-      oNameEl.textContent = state.subOrangePending ? state.orangeTeam[oNextIdx] : state.orangeTeam[oIdx];
-      gNameEl.textContent = state.subGreenPending ? state.greenTeam[gNextIdx] : state.greenTeam[gIdx];
-
-      oTimeEl.textContent = state.subOrangePending ? "تبديل" : formatTime(state.subOrangeRemaining);
-      gTimeEl.textContent = state.subGreenPending ? "تبديل" : formatTime(state.subGreenRemaining);
-
-      oBox.classList.toggle("blink-red", Boolean(state.subOrangePending));
-      gBox.classList.toggle("blink-red", Boolean(state.subGreenPending));
-
-      oStartBtn.classList.toggle("visible", Boolean(state.subOrangePending));
-      gStartBtn.classList.toggle("visible", Boolean(state.subGreenPending));
+      gBox.classList.toggle("visible", greenActive);
+      if (!greenActive) {
+        gBox.classList.remove("blink-red");
+        gStartBtn.classList.remove("visible");
+      } else {
+        const gIdx = ((Number(state.subGreenIdx) || 0) % state.greenTeam.length + state.greenTeam.length) % state.greenTeam.length;
+        const gNextIdx = (gIdx + 1) % state.greenTeam.length;
+        gNameEl.textContent = state.subGreenPending ? state.greenTeam[gNextIdx] : state.greenTeam[gIdx];
+        gTimeEl.textContent = state.subGreenPending ? "تبديل" : formatTime(state.subGreenRemaining);
+        gBox.classList.toggle("blink-red", Boolean(state.subGreenPending));
+        gStartBtn.classList.toggle("visible", Boolean(state.subGreenPending));
+      }
     }
 
     function saveState() {
@@ -1210,10 +1223,10 @@
         if (!Array.isArray(state.greenTeam)) state.greenTeam = [];
         if (!state.goals || typeof state.goals !== "object") state.goals = {};
         if (!state.badges || typeof state.badges !== "object") state.badges = {};
-        if (!SUB_DURATIONS.includes(state.subMinutes)) state.subMinutes = 10;
-        const defSubSec = state.subMinutes * 60;
-        if (typeof state.subOrangeRemaining !== "number") state.subOrangeRemaining = defSubSec;
-        if (typeof state.subGreenRemaining !== "number") state.subGreenRemaining = defSubSec;
+        if (!SUB_DURATIONS.includes(state.subOrangeMinutes)) state.subOrangeMinutes = 10;
+        if (!SUB_DURATIONS.includes(state.subGreenMinutes)) state.subGreenMinutes = 10;
+        if (typeof state.subOrangeRemaining !== "number") state.subOrangeRemaining = state.subOrangeMinutes * 60;
+        if (typeof state.subGreenRemaining !== "number") state.subGreenRemaining = state.subGreenMinutes * 60;
         if (typeof state.subOrangeIdx !== "number") state.subOrangeIdx = 0;
         if (typeof state.subGreenIdx !== "number") state.subGreenIdx = 0;
         if (typeof state.subOrangePending !== "boolean") state.subOrangePending = false;
@@ -1324,7 +1337,7 @@
           count += 1;
           fallbackAudio.currentTime = 0;
           fallbackAudio.play().catch(() => {});
-          if (count < 3) setTimeout(ringOnce, 320);
+          if (count < 2) setTimeout(ringOnce, 360);
         };
         ringOnce();
         setSoundStatus("تم إرسال إشارة الصوت");
@@ -1926,29 +1939,27 @@
         if (state.remainingSeconds > 0) {
           state.remainingSeconds -= 1;
 
-          if (isSubRotationActive()) {
-            let subChanged = false;
-            if (!state.subOrangePending) {
-              if (state.subOrangeRemaining > 1) {
-                state.subOrangeRemaining -= 1;
-              } else {
-                state.subOrangeRemaining = 0;
-                state.subOrangePending = true;
-                subChanged = true;
-              }
+          let subChanged = false;
+          if (hasOrangeSub() && !state.subOrangePending) {
+            if (state.subOrangeRemaining > 1) {
+              state.subOrangeRemaining -= 1;
+            } else {
+              state.subOrangeRemaining = 0;
+              state.subOrangePending = true;
+              subChanged = true;
             }
-            if (!state.subGreenPending) {
-              if (state.subGreenRemaining > 1) {
-                state.subGreenRemaining -= 1;
-              } else {
-                state.subGreenRemaining = 0;
-                state.subGreenPending = true;
-                subChanged = true;
-              }
-            }
-            if (subChanged) playBuzzer();
-            renderSubRotation();
           }
+          if (hasGreenSub() && !state.subGreenPending) {
+            if (state.subGreenRemaining > 1) {
+              state.subGreenRemaining -= 1;
+            } else {
+              state.subGreenRemaining = 0;
+              state.subGreenPending = true;
+              subChanged = true;
+            }
+          }
+          if (subChanged) playBuzzer();
+          renderSubRotation();
 
           saveState();
           document.getElementById("liveTimer").textContent = formatTime(state.remainingSeconds);
@@ -2293,8 +2304,8 @@
 
     loadState();
     setupClockLongPress();
-    setupSubTimeLongPress(document.getElementById("subOrangeTime"));
-    setupSubTimeLongPress(document.getElementById("subGreenTime"));
+    setupSubTimeLongPress(document.getElementById("subOrangeTime"), "orange");
+    setupSubTimeLongPress(document.getElementById("subGreenTime"), "green");
     renderAll();
     syncTimerInterval();
   </script>
