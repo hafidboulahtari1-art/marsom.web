@@ -872,9 +872,16 @@
   </div>
 
   <script>
-    const STORAGE_KEY = "fc_marsom_v54_state";
+    const STORAGE_KEY = "fc_marsom_v55_state";
     const ARCHIVE_KEY = "fc_marsom_stats_archive_v1";
     const PRESET_KEY = "fc_marsom_weekly_preset_v1";
+    const SYNC_DB_URL = "https://fc-marsom-default-rtdb.firebaseio.com";
+    const SYNC_ROOM = "fc_marsom_club_v1";
+    const DEVICE_ID = localStorage.getItem("fc_marsom_dev_id") || (() => {
+      const id = "dev_" + Math.random().toString(36).slice(2, 9);
+      localStorage.setItem("fc_marsom_dev_id", id);
+      return id;
+    })();
     const STATS_PIN = "0001";
     const DURATIONS = [15, 25, 35, 45];
     const SUB_DURATIONS = [1, 5, 10, 15];
@@ -895,6 +902,7 @@
     let audioCtx = null, timerInterval = null, periodWhistleTimers = [];
     let resolvedWhistleSrc = null, whistlePlayer = null;
     let statsLocked = true, statsEditMode = false, statsOrder = [], pendingPinCallback = null;
+    let lastSyncStamp = 0, pushTimer = null, applyingRemote = false;
 
     let archive = { goals: {}, badges: {}, order: [] };
     let state = {
@@ -906,13 +914,92 @@
       subOrangePending: false, subGreenPending: false
     };
 
+    function syncEndpoint(path) {
+      if (!SYNC_DB_URL) return null;
+      return `${SYNC_DB_URL.replace(/\/+$/, "")}/marsom/${SYNC_ROOM}/${path}.json`;
+    }
+
+    function scheduleCloudPush() {
+      if (!SYNC_DB_URL || applyingRemote) return;
+      clearTimeout(pushTimer);
+      pushTimer = setTimeout(async () => {
+        const stamp = Date.now();
+        lastSyncStamp = stamp;
+        const payload = {
+          updatedAt: stamp,
+          deviceId: DEVICE_ID,
+          archive,
+          state: {
+            scoreOrange: state.scoreOrange,
+            scoreGreen: state.scoreGreen,
+            roster: state.roster,
+            orangeTeam: state.orangeTeam,
+            greenTeam: state.greenTeam,
+            goals: state.goals,
+            badges: state.badges,
+            matchMinutes: state.matchMinutes,
+            subOrangeMinutes: state.subOrangeMinutes,
+            subGreenMinutes: state.subGreenMinutes
+          }
+        };
+        try {
+          await fetch(syncEndpoint("bundle"), {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+          });
+        } catch (e) {}
+      }, 350);
+    }
+
+    async function pullCloudSync() {
+      const url = syncEndpoint("bundle");
+      if (!url) return;
+      const activeTag = document.activeElement?.tagName;
+      if (activeTag === "INPUT" || activeTag === "TEXTAREA") return;
+
+      try {
+        const res = await fetch(url, { cache: "no-store" });
+        if (!res.ok) return;
+        const data = await res.json();
+        if (!data || !data.updatedAt) return;
+        if (data.deviceId === DEVICE_ID || data.updatedAt <= lastSyncStamp) return;
+
+        lastSyncStamp = data.updatedAt;
+        applyingRemote = true;
+
+        if (data.archive && typeof data.archive === "object") {
+          archive = {
+            goals: data.archive.goals || {},
+            badges: data.archive.badges || {},
+            order: Array.isArray(data.archive.order) ? data.archive.order : []
+          };
+          try { localStorage.setItem(ARCHIVE_KEY, JSON.stringify(archive)); } catch (e) {}
+        }
+
+        if (data.state && typeof data.state === "object") {
+          state = {
+            ...state,
+            ...data.state,
+            remainingSeconds: state.running ? state.remainingSeconds : (data.state.matchMinutes || state.matchMinutes) * 60
+          };
+          try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+        }
+
+        renderAll();
+      } catch (e) {
+      } finally {
+        applyingRemote = false;
+      }
+    }
+
     function normalizeBadgeRecord(b) {
       const rec = b && typeof b === "object" ? b : {};
       const medalCount = typeof rec.medal === "number" ? Math.max(0, Math.floor(rec.medal)) : (rec.medal ? 1 : 0);
       return { medal: medalCount, yellow: Math.max(0, Number(rec.yellow) || 0), red: Math.max(0, Number(rec.red) || 0) };
     }
 
-    function saveArchive() { try { localStorage.setItem(ARCHIVE_KEY, JSON.stringify(archive)); } catch (e) {} }
+    function saveArchive() { try { localStorage.setItem(ARCHIVE_KEY, JSON.stringify(archive)); } catch (e) {} scheduleCloudPush(); }
     function loadArchive() {
       try {
         const raw = localStorage.getItem(ARCHIVE_KEY);
@@ -925,7 +1012,7 @@
           };
         }
         Object.keys(archive.badges || {}).forEach(name => { archive.badges[name] = normalizeBadgeRecord(archive.badges[name]); });
-        saveArchive();
+        try { localStorage.setItem(ARCHIVE_KEY, JSON.stringify(archive)); } catch (e) {}
       } catch (e) {}
     }
 
@@ -1019,7 +1106,7 @@
       }
     }
 
-    function saveState() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {} }
+    function saveState() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {} scheduleCloudPush(); }
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
@@ -1402,7 +1489,8 @@
           if (hasOrangeSub() && !state.subOrangePending) { if (state.subOrangeRemaining > 1) state.subOrangeRemaining -= 1; else { state.subOrangeRemaining = 0; state.subOrangePending = true; subChanged = true; } }
           if (hasGreenSub() && !state.subGreenPending) { if (state.subGreenRemaining > 1) state.subGreenRemaining -= 1; else { state.subGreenRemaining = 0; state.subGreenPending = true; subChanged = true; } }
           if (subChanged) playSubRotationAlarm();
-          renderSubRotation(); saveState(); document.getElementById("liveTimer").textContent = formatTime(state.remainingSeconds);
+          renderSubRotation(); try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+          document.getElementById("liveTimer").textContent = formatTime(state.remainingSeconds);
         } else { state.running = false; clearInterval(timerInterval); saveState(); renderAll(); playPeriodEndWhistle(); }
       }, 1000);
     }
@@ -1495,6 +1583,8 @@
     setupSubTimeLongPress(document.getElementById("subOrangeTime"), "orange");
     setupSubTimeLongPress(document.getElementById("subGreenTime"), "green");
     renderAll(); syncTimerInterval();
+    pullCloudSync();
+    setInterval(pullCloudSync, 3000);
   </script>
 </body>
 </html>
