@@ -1020,7 +1020,7 @@
   </div>
 
   <script>
-    const STORAGE_KEY = "fc_marsom_v48_state";
+    const STORAGE_KEY = "fc_marsom_v49_state";
     const ARCHIVE_KEY = "fc_marsom_stats_archive_v1";
     const PRESET_KEY = "fc_marsom_weekly_preset_v1";
     const STATS_PIN = "0001";
@@ -1296,68 +1296,60 @@
       if (el) el.textContent = msg;
     }
 
-    function playIndustrialAlertBlast(startOffset = 0, duration = 3.6) {
+    function playStadiumAirhornBlast(startOffset = 0, duration = 1.45) {
       if (!audioCtx) return;
       const base = audioCtx.currentTime + startOffset;
       const master = audioCtx.createGain();
+      const compressor = audioCtx.createDynamicsCompressor();
       const shaper = audioCtx.createWaveShaper();
 
       const curve = new Float32Array(256);
       for (let i = 0; i < 256; i++) {
         const x = (i * 2) / 256 - 1;
-        curve[i] = Math.tanh(x * 3.2);
+        curve[i] = Math.tanh(x * 2.4);
       }
       shaper.curve = curve;
 
       master.gain.setValueAtTime(0.001, base);
-      master.gain.linearRampToValueAtTime(0.92, base + 0.08);
-      master.gain.setValueAtTime(0.92, base + duration - 0.35);
+      master.gain.linearRampToValueAtTime(0.95, base + 0.05);
+      master.gain.setValueAtTime(0.92, base + duration - 0.16);
       master.gain.exponentialRampToValueAtTime(0.001, base + duration);
 
-      const deepOsc = audioCtx.createOscillator();
-      const deepGain = audioCtx.createGain();
-      deepOsc.type = "sawtooth";
-      deepOsc.frequency.setValueAtTime(118, base);
-      deepOsc.frequency.linearRampToValueAtTime(98, base + duration);
-      deepGain.gain.setValueAtTime(0.55, base);
-      deepOsc.connect(deepGain);
-      deepGain.connect(shaper);
+      const chord = [
+        { freq: 440.0, type: "sawtooth", gain: 0.34 },
+        { freq: 554.37, type: "sawtooth", gain: 0.30 },
+        { freq: 659.25, type: "square", gain: 0.22 },
+        { freq: 220.0, type: "triangle", gain: 0.28 }
+      ];
 
-      const sharpOsc1 = audioCtx.createOscillator();
-      const sharpGain1 = audioCtx.createGain();
-      sharpOsc1.type = "square";
-      sharpOsc1.frequency.setValueAtTime(1480, base);
-      sharpOsc1.frequency.linearRampToValueAtTime(1820, base + duration * 0.45);
-      sharpOsc1.frequency.linearRampToValueAtTime(1500, base + duration);
-      sharpGain1.gain.setValueAtTime(0.26, base);
-      sharpOsc1.connect(sharpGain1);
-      sharpGain1.connect(shaper);
-
-      const sharpOsc2 = audioCtx.createOscillator();
-      const sharpGain2 = audioCtx.createGain();
-      sharpOsc2.type = "sawtooth";
-      sharpOsc2.frequency.setValueAtTime(2220, base);
-      sharpOsc2.frequency.linearRampToValueAtTime(2680, base + duration * 0.45);
-      sharpOsc2.frequency.linearRampToValueAtTime(2240, base + duration);
-      sharpGain2.gain.setValueAtTime(0.18, base);
-      sharpOsc2.connect(sharpGain2);
-      sharpGain2.connect(shaper);
-
-      shaper.connect(master);
-      master.connect(audioCtx.destination);
-
-      [deepOsc, sharpOsc1, sharpOsc2].forEach(o => {
-        o.start(base);
-        o.stop(base + duration + 0.05);
+      chord.forEach(({ freq, type, gain }) => {
+        const osc = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, base);
+        osc.frequency.linearRampToValueAtTime(freq * 0.988, base + duration);
+        g.gain.setValueAtTime(gain, base);
+        osc.connect(g);
+        g.connect(shaper);
+        osc.start(base);
+        osc.stop(base + duration + 0.04);
       });
+
+      shaper.connect(compressor);
+      compressor.connect(master);
+      master.connect(audioCtx.destination);
     }
 
     function playShipHornAlarm() {
-      if (!state.soundEnabled) { setSoundStatus("الصوت مكتوم حاليًا"); return; }
+      if (!state.soundEnabled) {
+        setSoundStatus("الصوت مكتوم حاليًا");
+        return;
+      }
       unlockAudio();
       try {
-        playIndustrialAlertBlast(0, 3.6);
-        setSoundStatus("تم إطلاق التنبيه الغليظ الحاد (طويل - مرة واحدة)");
+        playStadiumAirhornBlast(0, 1.35);
+        playStadiumAirhornBlast(1.62, 1.55);
+        setSoundStatus("تم إطلاق بوق الملعب (إنذار رياضي مزدوج)");
       } catch (e) {}
     }
 
