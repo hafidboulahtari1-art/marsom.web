@@ -875,7 +875,7 @@
     const STORAGE_KEY = "fc_marsom_v55_state";
     const ARCHIVE_KEY = "fc_marsom_stats_archive_v1";
     const PRESET_KEY = "fc_marsom_weekly_preset_v1";
-    const SYNC_DB_URL = "https://fc-marsom-default-rtdb.firebaseio.com";
+    const SYNC_DB_URL = "https://fc-marsom-default-rtdb.europe-west1.firebasedatabase.app";
     const SYNC_ROOM = "fc_marsom_club_v1";
     const DEVICE_ID = localStorage.getItem("fc_marsom_dev_id") || (() => {
       const id = "dev_" + Math.random().toString(36).slice(2, 9);
@@ -1464,7 +1464,7 @@
           const input = document.createElement("input"); input.className = "edit-name-input"; input.value = r.name;
           const okBtn = document.createElement("button"); okBtn.type = "button"; okBtn.className = "btn-mini btn-mini-ok"; okBtn.textContent = "حفظ"; okBtn.onclick = () => renamePlayerEverywhere(r.name, input.value);
           const upBtn = document.createElement("button"); upBtn.type = "button"; upBtn.className = "btn-mini btn-mini-move"; upBtn.textContent = "↑"; upBtn.disabled = idx === 0; upBtn.onclick = () => movePlayerInStatsOrder(r.name, -1);
-          const downBtn = document.createElement("button"); downBtn.type = "button"; downBtn.className = "btn-mini btn-mini-move"; downBtn.textContent = "↓"; downBtn.disabled = idx === rows.length - 1; downBtn.onclick = () => movePlayerInStatsOrder(r.name, 1);
+          const downBtn = document.createElement("button"); downBtn.type = "button"; upBtn.className = "btn-mini btn-mini-move"; downBtn.textContent = "↓"; downBtn.disabled = idx === rows.length - 1; downBtn.onclick = () => movePlayerInStatsOrder(r.name, 1);
           const delBtn = document.createElement("button"); delBtn.type = "button"; delBtn.className = "btn-mini btn-mini-minus"; delBtn.textContent = "حذف"; delBtn.onclick = () => deletePlayerFromArchive(r.name);
           box.append(input, okBtn, upBtn, downBtn, delBtn); tdName.appendChild(box);
         } else tdName.textContent = r.name;
