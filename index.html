@@ -502,6 +502,7 @@
       padding: 10px 12px;
       font-size: 14px;
       font-weight: 700;
+      flex-wrap: wrap;
     }
 
     .sound-status { font-size: 12px; color: #94a3b8; text-align: center; min-height: 16px; }
@@ -909,9 +910,11 @@
       </div>
       <div id="timeOptions" class="time-options"></div>
       <div class="sound-row">
-        <span>الصوت</span>
+        <span>الأصوات</span>
         <div class="modal-actions">
-          <button class="modal-close" type="button" onclick="playShipHornAlarm()">اختبار الصوت</button>
+          <button class="modal-close" type="button" onclick="playGoalWhistle()">هدف</button>
+          <button class="modal-close" type="button" onclick="playPeriodEndWhistle()">نهاية شوط</button>
+          <button class="modal-close" type="button" onclick="playSubRotationAlarm()">احتياط</button>
           <button id="btnSoundToggle" class="modal-close" type="button" onclick="toggleSound()">مفعّل</button>
         </div>
       </div>
@@ -1020,7 +1023,7 @@
   </div>
 
   <script>
-    const STORAGE_KEY = "fc_marsom_v49_state";
+    const STORAGE_KEY = "fc_marsom_v50_state";
     const ARCHIVE_KEY = "fc_marsom_stats_archive_v1";
     const PRESET_KEY = "fc_marsom_weekly_preset_v1";
     const STATS_PIN = "0001";
@@ -1296,7 +1299,8 @@
       if (el) el.textContent = msg;
     }
 
-    function playStadiumAirhornBlast(startOffset = 0, duration = 1.45) {
+    // 1) صوت مدة الاحتياط: بوق الملعب الرياضي المزدوج (ضربة طويلة واحدة)
+    function playStadiumAirhornBlast(startOffset = 0, duration = 2.65) {
       if (!audioCtx) return;
       const base = audioCtx.currentTime + startOffset;
       const master = audioCtx.createGain();
@@ -1311,8 +1315,8 @@
       shaper.curve = curve;
 
       master.gain.setValueAtTime(0.001, base);
-      master.gain.linearRampToValueAtTime(0.95, base + 0.05);
-      master.gain.setValueAtTime(0.92, base + duration - 0.16);
+      master.gain.linearRampToValueAtTime(0.95, base + 0.06);
+      master.gain.setValueAtTime(0.92, base + duration - 0.25);
       master.gain.exponentialRampToValueAtTime(0.001, base + duration);
 
       const chord = [
@@ -1332,7 +1336,7 @@
         osc.connect(g);
         g.connect(shaper);
         osc.start(base);
-        osc.stop(base + duration + 0.04);
+        osc.stop(base + duration + 0.05);
       });
 
       shaper.connect(compressor);
@@ -1340,45 +1344,81 @@
       master.connect(audioCtx.destination);
     }
 
-    function playShipHornAlarm() {
+    function playSubRotationAlarm() {
       if (!state.soundEnabled) {
         setSoundStatus("الصوت مكتوم حاليًا");
         return;
       }
       unlockAudio();
       try {
-        playStadiumAirhornBlast(0, 1.35);
-        playStadiumAirhornBlast(1.62, 1.55);
-        setSoundStatus("تم إطلاق بوق الملعب (إنذار رياضي مزدوج)");
+        playStadiumAirhornBlast(0, 2.75);
+        setSoundStatus("تنبيه الاحتياط: بوق الملعب (طويل - مرة واحدة)");
       } catch (e) {}
     }
 
-    function tryPlayAudioCandidates(candidates, loop = false, volume = 1.0, onSuccess, onFail) {
-      const audio = new Audio();
-      audio.loop = loop; audio.volume = volume; audio.preload = "auto";
-      let index = 0;
-      const attempt = () => {
-        if (index >= candidates.length) { onFail?.(); return; }
-        audio.src = candidates[index++]; audio.load();
-        audio.play().then(() => onSuccess?.(audio)).catch(() => attempt());
-      };
-      attempt();
-    }
-
-    function playFallbackWhistle() {
-      unlockAudio();
+    // بناء صافرة حكم واقعية (تردد أساسي + ارتعاش خفيف كأنها صافرة حقيقية)
+    function triggerRefWhistle(startOffset, duration) {
       if (!audioCtx) return;
-      const now = audioCtx.currentTime;
-      const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
-      osc.type = "sine"; osc.frequency.setValueAtTime(2780, now);
-      gain.gain.setValueAtTime(0.001, now); gain.gain.linearRampToValueAtTime(0.35, now + 0.05);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 1.1);
-      osc.connect(gain); gain.connect(audioCtx.destination); osc.start(now); osc.stop(now + 1.15);
+      const t = audioCtx.currentTime + startOffset;
+      const master = audioCtx.createGain();
+
+      master.gain.setValueAtTime(0.001, t);
+      master.gain.linearRampToValueAtTime(0.55, t + 0.03);
+      master.gain.setValueAtTime(0.52, t + Math.max(0.05, duration - 0.08));
+      master.gain.exponentialRampToValueAtTime(0.001, t + duration);
+
+      const osc = audioCtx.createOscillator();
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(2680, t);
+      osc.frequency.linearRampToValueAtTime(2920, t + duration * 0.55);
+      osc.frequency.linearRampToValueAtTime(2760, t + duration);
+
+      // اهتزاز الكرة داخل الصافرة
+      const lfo = audioCtx.createOscillator();
+      const lfoGain = audioCtx.createGain();
+      lfo.type = "sine";
+      lfo.frequency.setValueAtTime(34, t);
+      lfoGain.gain.setValueAtTime(125, t);
+      lfo.connect(lfoGain);
+      lfoGain.connect(osc.frequency);
+
+      osc.connect(master);
+      master.connect(audioCtx.destination);
+
+      lfo.start(t);
+      osc.start(t);
+      lfo.stop(t + duration + 0.03);
+      osc.stop(t + duration + 0.03);
     }
 
-    function playGoalSound() {
+    // 2) صوت تسجيل الهدف: صافرة واحدة فقط وتستجيب فورًا مع الضغط على +
+    function playGoalWhistle() {
       if (!state.soundEnabled) return;
-      tryPlayAudioCandidates(["./whistle.mp4", "./whistle.mp3"], false, 1.0, null, () => playFallbackWhistle());
+      unlockAudio();
+      try {
+        triggerRefWhistle(0, 0.55);
+        setSoundStatus("صافرة الهدف (مرة واحدة)");
+      } catch (e) {}
+    }
+
+    // 3) صوت نهاية الشوط: صافرة بثلاث مراحل متدرجة (عادي -> أطول -> الأطول)
+    function playPeriodEndWhistle() {
+      if (!state.soundEnabled) {
+        setSoundStatus("الصوت مكتوم حاليًا");
+        return;
+      }
+      unlockAudio();
+      try {
+        const d1 = 0.45;
+        const d2 = 0.90;
+        const d3 = 1.65;
+        const gap = 0.25;
+
+        triggerRefWhistle(0, d1);
+        triggerRefWhistle(d1 + gap, d2);
+        triggerRefWhistle(d1 + gap + d2 + gap, d3);
+        setSoundStatus("صافرة نهاية الشوط (3 مراحل متدرجة)");
+      } catch (e) {}
     }
 
     function getPlayerBadges(name) {
@@ -1450,13 +1490,14 @@
     function getTeamList(team) { return team === "orange" ? state.orangeTeam : state.greenTeam; }
 
     function openPlayerModal(team) {
+      unlockAudio();
       activeModalTeam = team; setSelectedPlayer(team, "");
       document.getElementById("modalTitle").textContent = team === "orange" ? `${EMOJI.orange} ORANGE TEAM — Spieler` : `${EMOJI.green} GREEN TEAM — Spieler`;
       document.getElementById("playerModal").classList.add("open");
       renderModalPlayers();
     }
 
-    function selectScorer(name) { setSelectedPlayer(activeModalTeam, name); saveState(); renderModalPlayers(); }
+    function selectScorer(name) { unlockAudio(); setSelectedPlayer(activeModalTeam, name); saveState(); renderModalPlayers(); }
 
     function applyScorerGoal(delta) {
       const scorer = getSelectedPlayer(activeModalTeam);
@@ -1464,9 +1505,11 @@
       recordPlayerInArchive(scorer);
       const currentGoals = state.goals[scorer] || 0, archGoals = archive.goals[scorer] || 0;
       if (delta > 0) {
+        // استجابة فورية لصوت الصفارة مع الضغط على علامة +
+        playGoalWhistle();
         state.goals[scorer] = currentGoals + 1; archive.goals[scorer] = archGoals + 1;
         if (activeModalTeam === "orange") state.scoreOrange += 1; else state.scoreGreen += 1;
-        playGoalSound(); setSelectedPlayer(activeModalTeam, "");
+        setSelectedPlayer(activeModalTeam, "");
         saveArchive(); saveState(); renderAll(); closeModal("playerModal"); return;
       }
       if (delta < 0 && currentGoals > 0) {
@@ -1684,11 +1727,11 @@
             if (state.subGreenRemaining > 1) state.subGreenRemaining -= 1;
             else { state.subGreenRemaining = 0; state.subGreenPending = true; subChanged = true; }
           }
-          if (subChanged) playShipHornAlarm();
+          if (subChanged) playSubRotationAlarm();
           renderSubRotation(); saveState();
           document.getElementById("liveTimer").textContent = formatTime(state.remainingSeconds);
         } else {
-          state.running = false; clearInterval(timerInterval); saveState(); renderAll(); playShipHornAlarm();
+          state.running = false; clearInterval(timerInterval); saveState(); renderAll(); playPeriodEndWhistle();
         }
       }, 1000);
     }
