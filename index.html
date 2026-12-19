@@ -1020,7 +1020,7 @@
   </div>
 
   <script>
-    const STORAGE_KEY = "fc_marsom_v47_state";
+    const STORAGE_KEY = "fc_marsom_v48_state";
     const ARCHIVE_KEY = "fc_marsom_stats_archive_v1";
     const PRESET_KEY = "fc_marsom_weekly_preset_v1";
     const STATS_PIN = "0001";
@@ -1296,7 +1296,7 @@
       if (el) el.textContent = msg;
     }
 
-    function playIndustrialAlertBlast(startOffset = 0, duration = 0.95) {
+    function playIndustrialAlertBlast(startOffset = 0, duration = 3.6) {
       if (!audioCtx) return;
       const base = audioCtx.currentTime + startOffset;
       const master = audioCtx.createGain();
@@ -1310,16 +1310,15 @@
       shaper.curve = curve;
 
       master.gain.setValueAtTime(0.001, base);
-      master.gain.linearRampToValueAtTime(0.92, base + 0.04);
-      master.gain.setValueAtTime(0.92, base + duration - 0.12);
+      master.gain.linearRampToValueAtTime(0.92, base + 0.08);
+      master.gain.setValueAtTime(0.92, base + duration - 0.35);
       master.gain.exponentialRampToValueAtTime(0.001, base + duration);
 
-      // طبقة غليظة ثقيلة + طبقة حادة معدنية مزدوجة
       const deepOsc = audioCtx.createOscillator();
       const deepGain = audioCtx.createGain();
       deepOsc.type = "sawtooth";
       deepOsc.frequency.setValueAtTime(118, base);
-      deepOsc.frequency.linearRampToValueAtTime(104, base + duration);
+      deepOsc.frequency.linearRampToValueAtTime(98, base + duration);
       deepGain.gain.setValueAtTime(0.55, base);
       deepOsc.connect(deepGain);
       deepGain.connect(shaper);
@@ -1328,8 +1327,8 @@
       const sharpGain1 = audioCtx.createGain();
       sharpOsc1.type = "square";
       sharpOsc1.frequency.setValueAtTime(1480, base);
-      sharpOsc1.frequency.linearRampToValueAtTime(1820, base + duration * 0.5);
-      sharpOsc1.frequency.linearRampToValueAtTime(1520, base + duration);
+      sharpOsc1.frequency.linearRampToValueAtTime(1820, base + duration * 0.45);
+      sharpOsc1.frequency.linearRampToValueAtTime(1500, base + duration);
       sharpGain1.gain.setValueAtTime(0.26, base);
       sharpOsc1.connect(sharpGain1);
       sharpGain1.connect(shaper);
@@ -1338,8 +1337,8 @@
       const sharpGain2 = audioCtx.createGain();
       sharpOsc2.type = "sawtooth";
       sharpOsc2.frequency.setValueAtTime(2220, base);
-      sharpOsc2.frequency.linearRampToValueAtTime(2680, base + duration * 0.5);
-      sharpOsc2.frequency.linearRampToValueAtTime(2280, base + duration);
+      sharpOsc2.frequency.linearRampToValueAtTime(2680, base + duration * 0.45);
+      sharpOsc2.frequency.linearRampToValueAtTime(2240, base + duration);
       sharpGain2.gain.setValueAtTime(0.18, base);
       sharpOsc2.connect(sharpGain2);
       sharpGain2.connect(shaper);
@@ -1349,7 +1348,7 @@
 
       [deepOsc, sharpOsc1, sharpOsc2].forEach(o => {
         o.start(base);
-        o.stop(base + duration + 0.04);
+        o.stop(base + duration + 0.05);
       });
     }
 
@@ -1357,10 +1356,8 @@
       if (!state.soundEnabled) { setSoundStatus("الصوت مكتوم حاليًا"); return; }
       unlockAudio();
       try {
-        playIndustrialAlertBlast(0, 0.92);
-        playIndustrialAlertBlast(1.22, 0.92);
-        playIndustrialAlertBlast(2.44, 1.08);
-        setSoundStatus("تم إطلاق التنبيه الغليظ الحاد (3 مرات)");
+        playIndustrialAlertBlast(0, 3.6);
+        setSoundStatus("تم إطلاق التنبيه الغليظ الحاد (طويل - مرة واحدة)");
       } catch (e) {}
     }
 
