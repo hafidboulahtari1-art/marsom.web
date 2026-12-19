@@ -911,7 +911,7 @@
       <div class="sound-row">
         <span>الصوت</span>
         <div class="modal-actions">
-          <button class="modal-close" type="button" onclick="playAlertAlarm()">اختبار الصوت</button>
+          <button class="modal-close" type="button" onclick="playShipHornAlarm()">اختبار الصوت</button>
           <button id="btnSoundToggle" class="modal-close" type="button" onclick="toggleSound()">مفعّل</button>
         </div>
       </div>
@@ -1020,7 +1020,7 @@
   </div>
 
   <script>
-    const STORAGE_KEY = "fc_marsom_v45_state";
+    const STORAGE_KEY = "fc_marsom_v46_state";
     const ARCHIVE_KEY = "fc_marsom_stats_archive_v1";
     const PRESET_KEY = "fc_marsom_weekly_preset_v1";
     const STATS_PIN = "0001";
@@ -1080,6 +1080,16 @@
       subGreenPending: false
     };
 
+    function normalizeBadgeRecord(b) {
+      const rec = b && typeof b === "object" ? b : {};
+      const medalCount = typeof rec.medal === "number" ? Math.max(0, Math.floor(rec.medal)) : (rec.medal ? 1 : 0);
+      return {
+        medal: medalCount,
+        yellow: Math.max(0, Number(rec.yellow) || 0),
+        red: Math.max(0, Number(rec.red) || 0)
+      };
+    }
+
     function saveArchive() {
       try {
         localStorage.setItem(ARCHIVE_KEY, JSON.stringify(archive));
@@ -1097,18 +1107,20 @@
             order: Array.isArray(parsed.order) ? parsed.order : []
           };
         }
-        // دمج أي بيانات قديمة من state إن وُجدت
+        Object.keys(archive.badges || {}).forEach(name => {
+          archive.badges[name] = normalizeBadgeRecord(archive.badges[name]);
+        });
         const names = new Set([...Object.keys(state.goals || {}), ...Object.keys(state.badges || {})]);
         names.forEach(name => {
           const g = Math.max(0, Number(state.goals?.[name]) || 0);
-          const b = state.badges?.[name] || {};
+          const b = normalizeBadgeRecord(state.badges?.[name]);
           if (g > 0) archive.goals[name] = Math.max(Number(archive.goals[name]) || 0, g);
           if (b.medal || b.yellow || b.red) {
-            const cur = archive.badges[name] || { medal: false, yellow: 0, red: 0 };
+            const cur = normalizeBadgeRecord(archive.badges[name]);
             archive.badges[name] = {
-              medal: Boolean(cur.medal || b.medal),
-              yellow: Math.max(Number(cur.yellow) || 0, Number(b.yellow) || 0),
-              red: Math.max(Number(cur.red) || 0, Number(b.red) || 0)
+              medal: Math.max(cur.medal, b.medal),
+              yellow: Math.max(cur.yellow, b.yellow),
+              red: Math.max(cur.red, b.red)
             };
           }
           if (!archive.order.includes(name)) archive.order.push(name);
@@ -1120,7 +1132,8 @@
     function recordPlayerInArchive(name) {
       if (!name) return;
       if (!archive.order.includes(name)) archive.order.push(name);
-      if (!archive.badges[name]) archive.badges[name] = { medal: false, yellow: 0, red: 0 };
+      if (!archive.badges[name]) archive.badges[name] = { medal: 0, yellow: 0, red: 0 };
+      else archive.badges[name] = normalizeBadgeRecord(archive.badges[name]);
       if (typeof archive.goals[name] !== "number") archive.goals[name] = 0;
       saveArchive();
     }
@@ -1355,38 +1368,49 @@
       if (el) el.textContent = msg;
     }
 
-    function playSharpSirenBurst(startOffset = 0) {
+    function playShipHornBlast(startOffset = 0, duration = 1.25) {
       if (!audioCtx) return;
       const base = audioCtx.currentTime + startOffset;
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
-      osc.type = "sawtooth";
-      osc.frequency.setValueAtTime(2400, base);
-      osc.frequency.linearRampToValueAtTime(3400, base + 0.14);
-      osc.frequency.linearRampToValueAtTime(2200, base + 0.28);
-      osc.frequency.linearRampToValueAtTime(3500, base + 0.42);
+      const master = audioCtx.createGain();
+      const filter = audioCtx.createBiquadFilter();
+      filter.type = "lowpass";
+      filter.frequency.setValueAtTime(520, base);
 
-      gain.gain.setValueAtTime(0.001, base);
-      gain.gain.linearRampToValueAtTime(0.75, base + 0.03);
-      gain.gain.setValueAtTime(0.75, base + 0.36);
-      gain.gain.exponentialRampToValueAtTime(0.001, base + 0.46);
+      master.gain.setValueAtTime(0.001, base);
+      master.gain.linearRampToValueAtTime(0.85, base + 0.14);
+      master.gain.setValueAtTime(0.85, base + duration - 0.22);
+      master.gain.exponentialRampToValueAtTime(0.001, base + duration);
 
-      osc.connect(gain);
-      gain.connect(audioCtx.destination);
-      osc.start(base);
-      osc.stop(base + 0.48);
+      // توافقات بوق باخرة كبيرة غليظة وطويلة
+      const freqs = [65.41, 98.0, 130.81, 196.0];
+      freqs.forEach((f, idx) => {
+        const osc = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        osc.type = idx === 0 ? "sawtooth" : "triangle";
+        osc.frequency.setValueAtTime(f, base);
+        osc.frequency.linearRampToValueAtTime(f * 0.96, base + duration);
+        g.gain.setValueAtTime(idx === 0 ? 0.55 : 0.22, base);
+        osc.connect(g);
+        g.connect(filter);
+        osc.start(base);
+        osc.stop(base + duration + 0.05);
+      });
+
+      filter.connect(master);
+      master.connect(audioCtx.destination);
     }
 
-    function playAlertAlarm() {
+    function playShipHornAlarm() {
       if (!state.soundEnabled) {
         setSoundStatus("الصوت مكتوم حاليًا");
         return;
       }
       unlockAudio();
       try {
-        playSharpSirenBurst(0);
-        playSharpSirenBurst(0.58);
-        setSoundStatus("تم إطلاق صوت التحذير");
+        playShipHornBlast(0, 1.25);
+        playShipHornBlast(1.65, 1.25);
+        playShipHornBlast(3.3, 1.45);
+        setSoundStatus("تم إطلاق بوق الباخرة (3 مرات)");
       } catch (e) {}
     }
 
@@ -1440,18 +1464,19 @@
     }
 
     function getPlayerBadges(name) {
-      const b = state.badges?.[name] || {};
+      const b = normalizeBadgeRecord(state.badges?.[name]);
       return {
-        medal: Boolean(b.medal),
-        yellow: Number(b.yellow) || 0,
-        red: Number(b.red) || 0
+        medal: b.medal > 0,
+        medalCount: b.medal,
+        yellow: b.yellow,
+        red: b.red
       };
     }
 
     function formatBadgeSuffix(name) {
       const b = getPlayerBadges(name);
       const icons = [];
-      if (b.medal) icons.push(EMOJI.medal);
+      if (b.medalCount > 0) icons.push(EMOJI.medal.repeat(Math.min(b.medalCount, 5)));
       if (b.yellow > 0) icons.push(EMOJI.yellow.repeat(b.yellow));
       if (b.red > 0) icons.push(EMOJI.red.repeat(b.red));
       return icons.length ? " " + icons.join(" ") : "";
@@ -1497,8 +1522,8 @@
     function togglePlayerBadge(type) {
       if (!activeBadgePlayer) return;
       recordPlayerInArchive(activeBadgePlayer);
-      const cur = getPlayerBadges(activeBadgePlayer);
-      if (type === "medal") cur.medal = !cur.medal;
+      const cur = normalizeBadgeRecord(state.badges?.[activeBadgePlayer]);
+      if (type === "medal") cur.medal = cur.medal > 0 ? 0 : 1;
       if (type === "yellow") cur.yellow = (cur.yellow + 1) % 3;
       if (type === "red") cur.red = cur.red ? 0 : 1;
       state.badges[activeBadgePlayer] = cur;
@@ -1518,7 +1543,7 @@
       box.innerHTML = "";
 
       const items = [
-        { key: "medal", label: `${EMOJI.medal} ميدالية${b.medal ? " ✓" : ""}` },
+        { key: "medal", label: `${EMOJI.medal} ميدالية (${b.medalCount})` },
         { key: "yellow", label: `${EMOJI.yellow} صفراء (${b.yellow})` },
         { key: "red", label: `${EMOJI.red} حمراء${b.red ? " ✓" : ""}` }
       ];
@@ -1884,10 +1909,9 @@
 
     function adjustPlayerBadgeFromStats(name, field, delta, setZero = false) {
       recordPlayerInArchive(name);
-      const b = archive.badges?.[name] || { medal: false, yellow: 0, red: 0 };
-      const cur = { medal: Boolean(b.medal), yellow: Number(b.yellow) || 0, red: Number(b.red) || 0 };
+      const cur = normalizeBadgeRecord(archive.badges?.[name]);
       if (field === "medal") {
-        cur.medal = setZero ? false : !cur.medal;
+        cur.medal = setZero ? 0 : Math.max(0, cur.medal + delta);
       } else if (field === "yellow") {
         cur.yellow = setZero ? 0 : Math.max(0, Math.min(2, cur.yellow + delta));
       } else if (field === "red") {
@@ -1923,12 +1947,12 @@
 
       const rows = statsOrder.map(name => {
         const goals = Math.max(0, Number(archive.goals?.[name]) || 0);
-        const b = archive.badges?.[name] || {};
-        const yellow = Number(b.yellow) || 0;
-        const red = (b.red || yellow >= 2) ? 1 : 0;
+        const b = normalizeBadgeRecord(archive.badges?.[name]);
+        const yellow = b.yellow;
+        const red = (b.red > 0 || yellow >= 2) ? 1 : 0;
         return {
           name,
-          medal: b.medal ? 1 : 0,
+          medal: b.medal,
           yellow,
           red,
           goals
@@ -1983,7 +2007,7 @@
         const tdMedal = document.createElement("td");
         if (r.medal > 0) tdMedal.classList.add("cell-medal");
         if (statsEditMode && !statsLocked) {
-          tdMedal.innerHTML = `<div class="edit-cell-box"><span>${r.medal}</span><button type="button" class="btn-mini btn-mini-plus" onclick="adjustPlayerBadgeFromStats('${r.name.replace(/'/g, "\\'")}','medal',1)">تبديل</button><button type="button" class="btn-mini btn-mini-zero" onclick="adjustPlayerBadgeFromStats('${r.name.replace(/'/g, "\\'")}','medal',0,true)">0</button></div>`;
+          tdMedal.innerHTML = `<div class="edit-cell-box"><button type="button" class="btn-mini btn-mini-minus" onclick="adjustPlayerBadgeFromStats('${r.name.replace(/'/g, "\\'")}','medal',-1)">-</button><span>${r.medal}</span><button type="button" class="btn-mini btn-mini-plus" onclick="adjustPlayerBadgeFromStats('${r.name.replace(/'/g, "\\'")}','medal',1)">+</button><button type="button" class="btn-mini btn-mini-zero" onclick="adjustPlayerBadgeFromStats('${r.name.replace(/'/g, "\\'")}','medal',0,true)">0</button></div>`;
         } else {
           tdMedal.textContent = r.medal;
         }
@@ -2043,7 +2067,7 @@
               subChanged = true;
             }
           }
-          if (subChanged) playAlertAlarm();
+          if (subChanged) playShipHornAlarm();
           renderSubRotation();
 
           saveState();
@@ -2053,7 +2077,7 @@
           clearInterval(timerInterval);
           saveState();
           renderAll();
-          playAlertAlarm();
+          playShipHornAlarm();
         }
       }, 1000);
     }
@@ -2091,7 +2115,7 @@
       const b = getPlayerBadges(name);
       const goals = Math.max(0, Number(state.goals?.[name]) || 0);
       const parts = [`- ${name}`];
-      if (b.medal) parts.push(EMOJI.medal);
+      if (b.medalCount > 0) parts.push(EMOJI.medal.repeat(Math.min(b.medalCount, 5)));
       if (b.yellow > 0) parts.push(EMOJI.yellow.repeat(b.yellow));
       if (b.red > 0) parts.push(EMOJI.red.repeat(b.red));
       if (goals > 0) parts.push(EMOJI.ball.repeat(goals));
