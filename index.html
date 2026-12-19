@@ -1023,12 +1023,19 @@
   </div>
 
   <script>
-    const STORAGE_KEY = "fc_marsom_v51_state";
+    const STORAGE_KEY = "fc_marsom_v52_state";
     const ARCHIVE_KEY = "fc_marsom_stats_archive_v1";
     const PRESET_KEY = "fc_marsom_weekly_preset_v1";
     const STATS_PIN = "0001";
     const DURATIONS = [15, 25, 35, 45];
     const SUB_DURATIONS = [1, 5, 10, 15];
+    const WHISTLE_CANDIDATES = [
+      "./whistle.mp4",
+      "./whistle.mp3",
+      "./whistle.wav",
+      "./whistle.ogg",
+      "./whistle.m4a"
+    ];
 
     const EMOJI = {
       orange: String.fromCodePoint(0x1F7E0),
@@ -1049,7 +1056,8 @@
     let audioCtx = null;
     let timerInterval = null;
     let periodWhistleTimers = [];
-    let activeWhistleAudio = null;
+    let resolvedWhistleSrc = null;
+    let whistlePlayer = null;
     let statsLocked = true;
     let statsEditMode = false;
     let statsOrder = [];
@@ -1393,68 +1401,90 @@
       lfo.stop(now + duration + 0.03); osc.stop(now + duration + 0.03);
     }
 
-    function tryPlayAudioCandidates(candidates, loop = false, volume = 1.0, onSuccess, onFail) {
-      const audio = new Audio();
-      audio.loop = loop;
-      audio.volume = volume;
-      audio.preload = "auto";
-      let index = 0;
-      const attempt = () => {
-        if (index >= candidates.length) { onFail?.(); return; }
-        audio.src = candidates[index++];
-        audio.load();
-        audio.play().then(() => onSuccess?.(audio)).catch(() => attempt());
-      };
-      attempt();
+    async function probeExternalWhistle() {
+      if (resolvedWhistleSrc) return resolvedWhistleSrc;
+      for (const src of WHISTLE_CANDIDATES) {
+        try {
+          const res = await fetch(src, { cache: "no-store" });
+          if (res.ok) {
+            resolvedWhistleSrc = src;
+            return src;
+          }
+        } catch (e) {}
+      }
+      return null;
     }
 
-    function playExternalWhistleOnce(maxDurationMs = null, onDone = null) {
-      if (activeWhistleAudio) {
-        try { activeWhistleAudio.pause(); activeWhistleAudio.currentTime = 0; } catch (e) {}
-        activeWhistleAudio = null;
+    function playExternalWhistleStage(maxDurationMs = null, onDone = null, statusLabel = "") {
+      if (whistlePlayer) {
+        try { whistlePlayer.pause(); whistlePlayer.currentTime = 0; } catch (e) {}
       }
+
+      let finished = false;
       let stopTimer = null;
-      const finish = () => {
+      const done = (sourceInfo) => {
+        if (finished) return;
+        finished = true;
         if (stopTimer) clearTimeout(stopTimer);
-        if (activeWhistleAudio) {
-          try { activeWhistleAudio.pause(); activeWhistleAudio.currentTime = 0; } catch (e) {}
-          activeWhistleAudio = null;
+        if (whistlePlayer) {
+          try { whistlePlayer.pause(); whistlePlayer.currentTime = 0; } catch (e) {}
         }
+        if (sourceInfo) setSoundStatus(`${statusLabel} (${sourceInfo})`);
         onDone?.();
       };
-      tryPlayAudioCandidates(
-        ["./whistle.mp4", "./whistle.mp3"],
-        false,
-        1.0,
-        (audio) => {
-          activeWhistleAudio = audio;
-          audio.onended = () => { activeWhistleAudio = null; if (stopTimer) clearTimeout(stopTimer); onDone?.(); };
-          if (typeof maxDurationMs === "number" && maxDurationMs > 0) {
-            stopTimer = setTimeout(finish, maxDurationMs);
-          }
-        },
-        () => {
+
+      const startWithSrc = (src) => {
+        if (!src) {
           const sec = typeof maxDurationMs === "number" ? Math.max(0.35, maxDurationMs / 1000) : 0.7;
           playFallbackWhistle(sec);
           if (typeof maxDurationMs === "number" && maxDurationMs > 0) {
-            stopTimer = setTimeout(() => onDone?.(), maxDurationMs);
+            stopTimer = setTimeout(() => done("احتياطي داخلي - لم يُعثر على ملف خارجي"), maxDurationMs);
           } else {
-            onDone?.();
+            done("احتياطي داخلي - لم يُعثر على ملف خارجي");
           }
+          return;
         }
-      );
+
+        if (!whistlePlayer) {
+          whistlePlayer = new Audio();
+          whistlePlayer.preload = "auto";
+        }
+        whistlePlayer.volume = 1.0;
+        whistlePlayer.loop = false;
+        whistlePlayer.src = src;
+        whistlePlayer.currentTime = 0;
+        whistlePlayer.onended = () => done(`خارجي: ${src}`);
+        whistlePlayer.onerror = () => {
+          resolvedWhistleSrc = null;
+          startWithSrc(null);
+        };
+
+        whistlePlayer.play().then(() => {
+          if (typeof maxDurationMs === "number" && maxDurationMs > 0) {
+            stopTimer = setTimeout(() => done(`خارجي: ${src}`), maxDurationMs);
+          }
+        }).catch(() => {
+          resolvedWhistleSrc = null;
+          startWithSrc(null);
+        });
+      };
+
+      if (resolvedWhistleSrc) {
+        startWithSrc(resolvedWhistleSrc);
+      } else {
+        probeExternalWhistle().then(startWithSrc);
+      }
     }
 
-    // 2) صوت تسجيل الهدف: الصفارة الخارجية (أو الاحتياطية) مرة واحدة فورًا مع الضغط على +
+    // 2) صوت تسجيل الهدف: الصفارة الخارجية لمرة واحدة فورًا مع الضغط على +
     function playGoalWhistle() {
       if (!state.soundEnabled) return;
       unlockAudio();
       clearPeriodWhistleTimers();
-      playExternalWhistleOnce(null);
-      setSoundStatus("صافرة الهدف (مرة واحدة)");
+      playExternalWhistleStage(null, null, "صافرة الهدف (مرة واحدة)");
     }
 
-    // 3) صوت نهاية الشوط: الصفارة على 3 مراحل متدرجة (عادي -> أطول -> الأطول)
+    // 3) صوت نهاية الشوط: الصفارة الخارجية على 3 مراحل متدرجة (عادي -> أطول -> الأطول)
     function playPeriodEndWhistle() {
       if (!state.soundEnabled) {
         setSoundStatus("الصوت مكتوم حاليًا");
@@ -1470,19 +1500,18 @@
       ];
 
       const runStage = (idx) => {
-        if (idx >= stages.length) {
-          setSoundStatus("صافرة نهاية الشوط (3 مراحل متدرجة)");
-          return;
-        }
+        if (idx >= stages.length) return;
         const st = stages[idx];
-        playExternalWhistleOnce(st.dur, () => {
-          if (idx + 1 < stages.length) {
-            const t = setTimeout(() => runStage(idx + 1), st.gapAfter);
-            periodWhistleTimers.push(t);
-          } else {
-            setSoundStatus("صافرة نهاية الشوط (3 مراحل متدرجة)");
-          }
-        });
+        playExternalWhistleStage(
+          st.dur,
+          () => {
+            if (idx + 1 < stages.length) {
+              const t = setTimeout(() => runStage(idx + 1), st.gapAfter);
+              periodWhistleTimers.push(t);
+            }
+          },
+          `نهاية الشوط (مرحلة ${idx + 1}/3)`
+        );
       };
 
       runStage(0);
@@ -1959,7 +1988,7 @@
     window.addEventListener("resize", () => requestAnimationFrame(fitScoreBoxes));
     if ("serviceWorker" in navigator) window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
 
-    loadState(); loadArchive(); setupClockLongPress();
+    loadState(); loadArchive(); probeExternalWhistle(); setupClockLongPress();
     setupSubTimeLongPress(document.getElementById("subOrangeTime"), "orange");
     setupSubTimeLongPress(document.getElementById("subGreenTime"), "green");
     renderAll(); syncTimerInterval();
