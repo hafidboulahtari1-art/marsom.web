@@ -395,6 +395,7 @@
     }
 
     .btn-time-opt.active { background: #2563eb; border-color: #ffffff; }
+    .btn-time-opt.selected-badge { background: #0f766e; border-color: #facc15; box-shadow: 0 0 0 2px rgba(250, 204, 21, 0.45); }
 
     .sound-row {
       display: flex;
@@ -602,7 +603,7 @@
   <div id="badgeModal" class="modal-backdrop" onclick="closeModalOnBackdrop(event, 'badgeModal')">
     <div class="modal-card time-card">
       <div class="modal-top">
-        <span id="badgeModalTitle">بطاقات اللاعب (هذه المباراة)</span>
+        <span id="badgeModalTitle">بطاقات</span>
         <button class="modal-close" type="button" onclick="closeModal('badgeModal')">إغلاق</button>
       </div>
       <div id="badgeOptions" class="badge-options"></div>
@@ -708,7 +709,7 @@
   </div>
 
   <script>
-    const STORAGE_KEY = "fc_marsom_v57_match_isolated";
+    const STORAGE_KEY = "fc_marsom_v58_clean_match";
     const ARCHIVE_KEY = "fc_marsom_stats_archive_v1";
     const PRESET_KEY = "fc_marsom_weekly_preset_v1";
     const SYNC_DB_URL = "https://fc-marsom-default-rtdb.europe-west1.firebasedatabase.app";
@@ -750,7 +751,6 @@
       roster: [], orangeTeam: [], greenTeam: [],
       goals: {},          // أهداف المباراة الحالية فقط
       matchBadges: {},    // ميداليات وبطاقات المباراة الحالية فقط
-      matchTeamGoals: { orange: 0, green: 0 },
       matchMinutes: 15, remainingSeconds: 15 * 60, running: false, soundEnabled: true,
       subOrangeMinutes: 10, subGreenMinutes: 10, subOrangeIdx: 0, subGreenIdx: 0,
       subOrangeRemaining: 10 * 60, subGreenRemaining: 10 * 60,
@@ -826,25 +826,27 @@
 
         if (data.state && typeof data.state === "object") {
           const remoteMatchId = Number(data.state.matchId) || state.matchId;
-          const isNewMatch = remoteMatchId !== state.matchId;
           const remoteGoals = data.state.goals && typeof data.state.goals === "object" ? data.state.goals : {};
           const remoteMatchBadges = data.state.matchBadges && typeof data.state.matchBadges === "object" ? data.state.matchBadges : {};
           const nextMinutes = DURATIONS.includes(data.state.matchMinutes) ? data.state.matchMinutes : state.matchMinutes;
 
-          state = {
-            ...state,
-            matchId: remoteMatchId,
-            scoreOrange: Number(data.state.scoreOrange) || 0,
-            scoreGreen: Number(data.state.scoreGreen) || 0,
-            roster: Array.isArray(data.state.roster) ? data.state.roster : state.roster,
-            orangeTeam: Array.isArray(data.state.orangeTeam) ? data.state.orangeTeam : state.orangeTeam,
-            greenTeam: Array.isArray(data.state.greenTeam) ? data.state.greenTeam : state.greenTeam,
-            goals: isNewMatch ? remoteGoals : { ...state.goals, ...remoteGoals },
-            matchBadges: isNewMatch ? remoteMatchBadges : { ...state.matchBadges, ...remoteMatchBadges },
-            matchMinutes: nextMinutes,
-            remainingSeconds: state.running ? state.remainingSeconds : nextMinutes * 60
-          };
-          try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+          // لا ندمج بطاقات أو أهداف من matchId مختلف
+          if (remoteMatchId !== state.matchId) {
+            state = {
+              ...state,
+              matchId: remoteMatchId,
+              scoreOrange: Number(data.state.scoreOrange) || 0,
+              scoreGreen: Number(data.state.scoreGreen) || 0,
+              roster: Array.isArray(data.state.roster) ? data.state.roster : state.roster,
+              orangeTeam: Array.isArray(data.state.orangeTeam) ? data.state.orangeTeam : state.orangeTeam,
+              greenTeam: Array.isArray(data.state.greenTeam) ? data.state.greenTeam : state.greenTeam,
+              goals: { ...remoteGoals },
+              matchBadges: { ...remoteMatchBadges },
+              matchMinutes: nextMinutes,
+              remainingSeconds: state.running ? state.remainingSeconds : nextMinutes * 60
+            };
+            try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+          }
         }
 
         renderScores();
@@ -1159,7 +1161,7 @@
 
     function openBadgeModal(name) {
       activeBadgePlayer = name;
-      document.getElementById("badgeModalTitle").textContent = `بطاقات المباراة — ${name}`;
+      document.getElementById("badgeModalTitle").textContent = `${name} — بطاقات`;
       renderBadgeModal();
       document.getElementById("badgeModal")?.classList.add("open");
     }
@@ -1185,13 +1187,14 @@
     function renderBadgeModal() {
       const b = getMatchBadges(activeBadgePlayer), box = document.getElementById("badgeOptions");
       if (!box) return; box.innerHTML = "";
-      const medalLabel = b.medal >= 5 ? `${EMOJI.crown} (${b.medal})` : `${EMOJI.medal} ميدالية (${b.medal})`;
       [
-        { key: "medal", label: medalLabel },
-        { key: "yellow", label: `${EMOJI.yellow} صفراء (${b.yellow})` },
-        { key: "red", label: `${EMOJI.red} حمراء${b.red ? " ✓" : ""}` }
+        { key: "medal", label: `${EMOJI.medal} ميدالية`, active: b.medal > 0 },
+        { key: "yellow", label: `${EMOJI.yellow} صفراء`, active: b.yellow > 0 },
+        { key: "red", label: `${EMOJI.red} حمراء`, active: b.red > 0 }
       ].forEach((item) => {
-        const btn = document.createElement("button"); btn.type = "button"; btn.className = "btn-time-opt"; btn.textContent = item.label;
+        const btn = document.createElement("button"); btn.type = "button";
+        btn.className = `btn-time-opt ${item.active ? "selected-badge" : ""}`;
+        btn.textContent = item.label;
         btn.onclick = () => togglePlayerBadge(item.key); box.appendChild(btn);
       });
     }
