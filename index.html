@@ -684,7 +684,7 @@
   </div>
 
   <script>
-    const STORAGE_KEY = "fc_marsom_v55_state";
+    const STORAGE_KEY = "fc_marsom_v56_match_only";
     const ARCHIVE_KEY = "fc_marsom_stats_archive_v1";
     const PRESET_KEY = "fc_marsom_weekly_preset_v1";
     const SYNC_DB_URL = "https://fc-marsom-default-rtdb.europe-west1.firebasedatabase.app";
@@ -786,25 +786,32 @@
 
         if (data.archive && typeof data.archive === "object") {
           archive = {
-            goals: data.archive.goals || {},
-            badges: data.archive.badges || {},
+            goals: data.archive.goals && typeof data.archive.goals === "object" ? data.archive.goals : {},
+            badges: data.archive.badges && typeof data.archive.badges === "object" ? data.archive.badges : {},
             order: Array.isArray(data.archive.order) ? data.archive.order : []
           };
-          Object.keys(archive.badges || {}).forEach(name => {
+          Object.keys(archive.badges || {}).forEach((name) => {
             archive.badges[name] = normalizeBadgeRecord(archive.badges[name]);
           });
           try { localStorage.setItem(ARCHIVE_KEY, JSON.stringify(archive)); } catch (e) {}
         }
 
         if (data.state && typeof data.state === "object") {
-          const prevGoals = state.goals || {};
-          const prevMatchBadges = state.matchBadges || {};
+          const remoteGoals = data.state.goals && typeof data.state.goals === "object" ? data.state.goals : state.goals;
+          const remoteMatchBadges = data.state.matchBadges && typeof data.state.matchBadges === "object" ? data.state.matchBadges : state.matchBadges;
+          const nextMinutes = DURATIONS.includes(data.state.matchMinutes) ? data.state.matchMinutes : state.matchMinutes;
+
           state = {
             ...state,
-            ...data.state,
-            goals: data.state.goals && typeof data.state.goals === "object" ? data.state.goals : prevGoals,
-            matchBadges: data.state.matchBadges && typeof data.state.matchBadges === "object" ? data.state.matchBadges : prevMatchBadges,
-            remainingSeconds: state.running ? state.remainingSeconds : (data.state.matchMinutes || state.matchMinutes) * 60
+            scoreOrange: Number(data.state.scoreOrange) || 0,
+            scoreGreen: Number(data.state.scoreGreen) || 0,
+            roster: Array.isArray(data.state.roster) ? data.state.roster : state.roster,
+            orangeTeam: Array.isArray(data.state.orangeTeam) ? data.state.orangeTeam : state.orangeTeam,
+            greenTeam: Array.isArray(data.state.greenTeam) ? data.state.greenTeam : state.greenTeam,
+            goals: { ...remoteGoals },
+            matchBadges: { ...remoteMatchBadges },
+            matchMinutes: nextMinutes,
+            remainingSeconds: state.running ? state.remainingSeconds : nextMinutes * 60
           };
           try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
         }
@@ -859,7 +866,7 @@
             order: Array.isArray(parsed.order) ? parsed.order : []
           };
         }
-        Object.keys(archive.badges || {}).forEach(name => { archive.badges[name] = normalizeBadgeRecord(archive.badges[name]); });
+        Object.keys(archive.badges || {}).forEach((name) => { archive.badges[name] = normalizeBadgeRecord(archive.badges[name]); });
       } catch (e) {}
     }
 
@@ -902,7 +909,7 @@
       const isOrange = activeSubTimeTeam === "orange", currentMins = isOrange ? state.subOrangeMinutes : state.subGreenMinutes;
       document.getElementById("subTimeModalTitle").textContent = isOrange ? "اختر مدة احتياط — ORANGE TEAM" : "اختر مدة احتياط — GREEN TEAM";
       const box = document.getElementById("subTimeOptions"); box.innerHTML = "";
-      SUB_DURATIONS.forEach(mins => {
+      SUB_DURATIONS.forEach((mins) => {
         const btn = document.createElement("button"); btn.type = "button";
         btn.className = `btn-time-opt ${currentMins === mins ? "active" : ""}`;
         btn.textContent = mins === 1 ? "1 دقيقة" : `${mins} دقائق`;
@@ -1012,7 +1019,7 @@
       try { playStadiumAirhornBlast(0, 2.75); setSoundStatus("تنبيه الاحتياط: بوق الملعب (طويل - مرة واحدة)"); } catch (e) {}
     }
 
-    function clearPeriodWhistleTimers() { periodWhistleTimers.forEach(id => clearTimeout(id)); periodWhistleTimers = []; }
+    function clearPeriodWhistleTimers() { periodWhistleTimers.forEach((id) => clearTimeout(id)); periodWhistleTimers = []; }
 
     function playFallbackWhistle(duration = 0.7) {
       unlockAudio();
@@ -1142,7 +1149,7 @@
         { key: "medal", label: medalLabel },
         { key: "yellow", label: `${EMOJI.yellow} صفراء (${b.yellow})` },
         { key: "red", label: `${EMOJI.red} حمراء${b.red ? " ✓" : ""}` }
-      ].forEach(item => {
+      ].forEach((item) => {
         const btn = document.createElement("button"); btn.type = "button"; btn.className = "btn-time-opt"; btn.textContent = item.label;
         btn.onclick = () => togglePlayerBadge(item.key); box.appendChild(btn);
       });
@@ -1192,7 +1199,7 @@
     }
 
     function deletePlayerFromTeam(name) {
-      state.orangeTeam = state.orangeTeam.filter(p => p !== name); state.greenTeam = state.greenTeam.filter(p => p !== name);
+      state.orangeTeam = state.orangeTeam.filter((p) => p !== name); state.greenTeam = state.greenTeam.filter((p) => p !== name);
       if (state.selectedOrange === name) state.selectedOrange = ""; if (state.selectedGreen === name) state.selectedGreen = "";
       saveState(); renderModalPlayers(); renderSubRotation();
     }
@@ -1205,7 +1212,7 @@
       const listEl = document.getElementById("modalPlayersList");
       if (!listEl) return;
       listEl.classList.remove("team-orange", "team-green"); listEl.classList.add(activeModalTeam === "orange" ? "team-orange" : "team-green"); listEl.innerHTML = "";
-      teamList.forEach(name => {
+      teamList.forEach((name) => {
         const chip = document.createElement("div"); chip.className = "player-chip";
         const selBtn = document.createElement("button"); selBtn.type = "button"; selBtn.className = `chip-select ${selected === name ? "active" : ""}`; selBtn.textContent = name;
         attachLongPress(selBtn, () => openBadgeModal(name), () => selectScorer(name));
@@ -1217,12 +1224,12 @@
     function openRosterModal() { document.getElementById("rosterModal").classList.add("open"); renderRosterList(); }
     function addRosterNames() {
       const input = document.getElementById("rosterInput"), raw = input?.value.trim(); if (!raw) return;
-      raw.split(/[,،\n]+/).map(s => s.trim()).filter(Boolean).forEach(n => { if (!state.roster.includes(n)) state.roster.push(n); recordPlayerInArchive(n); });
+      raw.split(/[,،\n]+/).map((s) => s.trim()).filter(Boolean).forEach((n) => { if (!state.roster.includes(n)) state.roster.push(n); recordPlayerInArchive(n); });
       input.value = ""; saveState(); renderRosterList();
     }
 
     function removeRosterName(name) {
-      state.roster = state.roster.filter(p => p !== name); state.orangeTeam = state.orangeTeam.filter(p => p !== name); state.greenTeam = state.greenTeam.filter(p => p !== name);
+      state.roster = state.roster.filter((p) => p !== name); state.orangeTeam = state.orangeTeam.filter((p) => p !== name); state.greenTeam = state.greenTeam.filter((p) => p !== name);
       if (state.selectedOrange === name) state.selectedOrange = ""; if (state.selectedGreen === name) state.selectedGreen = "";
       saveState(); renderRosterList(); renderSubRotation();
     }
@@ -1230,7 +1237,7 @@
     function renderRosterList() {
       const el = document.getElementById("rosterList"); if (!el) return;
       el.classList.remove("team-orange", "team-green"); el.innerHTML = "";
-      state.roster.forEach(name => {
+      state.roster.forEach((name) => {
         const chip = document.createElement("div"); chip.className = "player-chip";
         const label = document.createElement("button"); label.type = "button"; label.className = "chip-select"; label.textContent = name;
         attachLongPress(label, () => openBadgeModal(name));
@@ -1274,8 +1281,8 @@
         };
         return btn;
       };
-      state.orangeTeam.forEach(p => oBox.appendChild(makeCell("orange", p)));
-      state.greenTeam.forEach(p => gBox.appendChild(makeCell("green", p)));
+      state.orangeTeam.forEach((p) => oBox.appendChild(makeCell("orange", p)));
+      state.greenTeam.forEach((p) => gBox.appendChild(makeCell("green", p)));
     }
 
     function syncStatsLockButton() { const btn = document.getElementById("btnStatsLock"); if (!btn) return; btn.textContent = statsLocked ? "Locked" : "Unlocked"; btn.classList.toggle("locked", statsLocked); btn.classList.toggle("unlocked", !statsLocked); }
@@ -1304,7 +1311,7 @@
 
     function renamePlayerEverywhere(oldName, newName) {
       const clean = newName.trim(); if (!clean || clean === oldName) return;
-      const rep = (arr) => arr.map(p => (p === oldName ? clean : p));
+      const rep = (arr) => arr.map((p) => (p === oldName ? clean : p));
       state.roster = rep(state.roster); state.orangeTeam = rep(state.orangeTeam); state.greenTeam = rep(state.greenTeam);
       if (state.selectedOrange === oldName) state.selectedOrange = clean; if (state.selectedGreen === oldName) state.selectedGreen = clean;
       if (Object.prototype.hasOwnProperty.call(state.goals, oldName)) { state.goals[clean] = (state.goals[clean] || 0) + state.goals[oldName]; delete state.goals[oldName]; }
@@ -1312,11 +1319,11 @@
       if (Object.prototype.hasOwnProperty.call(state.matchBadges, oldName)) { state.matchBadges[clean] = state.matchBadges[oldName]; delete state.matchBadges[oldName]; }
       if (Object.prototype.hasOwnProperty.call(archive.goals, oldName)) { archive.goals[clean] = (archive.goals[clean] || 0) + archive.goals[oldName]; delete archive.goals[oldName]; }
       if (Object.prototype.hasOwnProperty.call(archive.badges, oldName)) { archive.badges[clean] = archive.badges[oldName]; delete archive.badges[oldName]; }
-      archive.order = archive.order.map(p => (p === oldName ? clean : p)); statsOrder = statsOrder.map(p => (p === oldName ? clean : p));
+      archive.order = archive.order.map((p) => (p === oldName ? clean : p)); statsOrder = statsOrder.map((p) => (p === oldName ? clean : p));
       saveArchive(); saveState(); renderScores(); renderSubRotation(); renderStats();
     }
 
-    function deletePlayerFromArchive(name) { delete archive.goals[name]; delete archive.badges[name]; archive.order = archive.order.filter(p => p !== name); statsOrder = statsOrder.filter(p => p !== name); saveArchive(); renderStats(); }
+    function deletePlayerFromArchive(name) { delete archive.goals[name]; delete archive.badges[name]; archive.order = archive.order.filter((p) => p !== name); statsOrder = statsOrder.filter((p) => p !== name); saveArchive(); renderStats(); }
     function movePlayerInStatsOrder(name, direction) { const idx = statsOrder.indexOf(name), target = idx + direction; if (idx === -1 || target < 0 || target >= statsOrder.length) return; [statsOrder[idx], statsOrder[target]] = [statsOrder[target], statsOrder[idx]]; archive.order = [...statsOrder]; saveArchive(); renderStats(); }
     function adjustPlayerGoalFromStats(name, delta, setZero = false) { recordPlayerInArchive(name); const cur = Math.max(0, Number(archive.goals[name]) || 0); archive.goals[name] = setZero ? 0 : Math.max(0, cur + delta); saveArchive(); renderStats(); }
     function adjustPlayerBadgeFromStats(name, type, delta) {
@@ -1330,7 +1337,7 @@
       const tbody = document.getElementById("statsBody"); if (!tbody) return;
       const allNames = Array.from(new Set([...archive.order, ...Object.keys(archive.goals || {}), ...Object.keys(archive.badges || {})]));
       statsOrder = allNames; tbody.innerHTML = "";
-      const maxGoals = Math.max(0, ...allNames.map(n => Number(archive.goals?.[n]) || 0));
+      const maxGoals = Math.max(0, ...allNames.map((n) => Number(archive.goals?.[n]) || 0));
       const canEdit = !statsLocked && statsEditMode;
 
       allNames.forEach((name, idx) => {
@@ -1481,7 +1488,7 @@
       attachLongPress(document.getElementById("clockBox"), () => {
         unlockAudio();
         const box = document.getElementById("timeOptions"); if (!box) return; box.innerHTML = "";
-        DURATIONS.forEach(mins => {
+        DURATIONS.forEach((mins) => {
           const btn = document.createElement("button"); btn.type = "button"; btn.className = `btn-time-opt ${state.matchMinutes === mins ? "active" : ""}`; btn.textContent = `${mins} دقيقة`;
           btn.onclick = () => { state.running = false; stopTimerInterval(); state.matchMinutes = mins; state.remainingSeconds = mins * 60; saveState(); renderTimer(); closeModal("timeModal"); };
           box.appendChild(btn);
