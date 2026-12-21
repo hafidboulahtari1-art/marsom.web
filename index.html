@@ -37,10 +37,7 @@
       overflow: hidden;
     }
 
-    body {
-      padding: 4px;
-      display: flex;
-    }
+    body { padding: 4px; display: flex; }
 
     .app {
       width: 100%;
@@ -65,21 +62,8 @@
       min-height: 46px;
     }
 
-    .header-slot {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      min-width: 0;
-      width: 100%;
-    }
-
-    .header-center-fs {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      width: 100%;
-    }
+    .header-slot { display: flex; align-items: center; justify-content: center; gap: 6px; min-width: 0; width: 100%; }
+    .header-center-fs { display: flex; align-items: center; justify-content: center; width: 100%; }
 
     .sub-pill {
       display: none;
@@ -132,18 +116,8 @@
     .btn-sub-start.visible { display: inline-flex; align-items: center; justify-content: center; }
 
     @keyframes blinkBrightRed {
-      0%, 100% {
-        background: #ff0000;
-        color: #ffffff;
-        box-shadow: 0 0 22px rgba(255, 0, 0, 1);
-        transform: scale(1.03);
-      }
-      50% {
-        background: #6b0000;
-        color: #ffcccc;
-        box-shadow: none;
-        transform: scale(0.98);
-      }
+      0%, 100% { background: #ff0000; color: #ffffff; box-shadow: 0 0 22px rgba(255, 0, 0, 1); transform: scale(1.03); }
+      50% { background: #6b0000; color: #ffcccc; box-shadow: none; transform: scale(0.98); }
     }
 
     .sub-pill.blink-red { animation: blinkBrightRed 0.42s infinite; }
@@ -309,15 +283,7 @@
       padding: 4px;
     }
 
-    .brand-url {
-      font-size: 10.5px;
-      font-weight: 300;
-      letter-spacing: 0.4px;
-      color: #9ca3af;
-      text-align: center;
-      line-height: 1.1;
-      user-select: none;
-    }
+    .brand-url { font-size: 10.5px; font-weight: 300; letter-spacing: 0.4px; color: #9ca3af; text-align: center; line-height: 1.1; user-select: none; }
 
     .modal-backdrop {
       display: none;
@@ -348,44 +314,12 @@
       overflow-y: auto;
     }
 
-    .modal-card.split-fullscreen-card {
-      width: 97vw;
-      height: 94dvh;
-      max-width: none;
-      max-height: 94dvh;
-      padding: 20px 24px;
-      justify-content: space-between;
-    }
-
+    .modal-card.split-fullscreen-card { width: 97vw; height: 94dvh; max-width: none; max-height: 94dvh; padding: 20px 24px; justify-content: space-between; }
     .modal-card.time-card { max-width: 540px; }
 
-    .roster-title-big {
-      font-size: clamp(28px, 3.6vw, 42px);
-      font-weight: 900;
-      text-align: center;
-      color: #ffffff;
-      line-height: 1.15;
-    }
-
-    .split-title-center {
-      font-size: clamp(34px, 4.6vw, 56px);
-      font-weight: 900;
-      text-align: center;
-      color: #ffffff;
-      line-height: 1.1;
-      margin: 2px 0 6px;
-    }
-
-    .modal-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-size: 22px;
-      font-weight: 900;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-
+    .roster-title-big { font-size: clamp(28px, 3.6vw, 42px); font-weight: 900; text-align: center; color: #ffffff; line-height: 1.15; }
+    .split-title-center { font-size: clamp(34px, 4.6vw, 56px); font-weight: 900; text-align: center; color: #ffffff; line-height: 1.1; margin: 2px 0 6px; }
+    .modal-top { display: flex; align-items: center; justify-content: space-between; font-size: 22px; font-weight: 900; gap: 10px; flex-wrap: wrap; }
     .modal-actions { display: flex; gap: 8px; flex-wrap: wrap; }
 
     .modal-close, .modal-resplit, .modal-view-split, .modal-preset, .modal-warn {
@@ -454,126 +388,39 @@
 
     .sound-status { font-size: 12px; color: #94a3b8; text-align: center; min-height: 16px; }
     .split-columns { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; flex: 1; min-height: 0; }
-
-    .split-col {
-      background: #0d1016;
-      border-radius: 14px;
-      padding: 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-      min-height: 0;
-    }
-
+    .split-col { background: #0d1016; border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 12px; min-height: 0; }
     .split-col.orange-col { border: 2.5px solid var(--orange); }
     .split-col.green-col { border: 2.5px solid var(--green); }
-
-    .split-col-title {
-      text-align: center;
-      font-size: clamp(22px, 2.5vw, 34px);
-      font-weight: 900;
-      padding-bottom: 10px;
-      border-bottom: 1.5px solid #2b313d;
-    }
-
+    .split-col-title { text-align: center; font-size: clamp(22px, 2.5vw, 34px); font-weight: 900; padding-bottom: 10px; border-bottom: 1.5px solid #2b313d; }
     .split-col.orange-col .split-col-title { color: var(--orange); }
     .split-col.green-col .split-col-title { color: var(--green); }
-
-    .split-cells {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-      gap: 12px;
-      align-content: start;
-      overflow-y: auto;
-      flex: 1;
-    }
-
-    .split-cell {
-      padding: 20px 12px;
-      border-radius: 12px;
-      font-weight: 900;
-      font-size: clamp(18px, 2.2vw, 28px);
-      text-align: center;
-      cursor: pointer;
-      border: 2.5px solid transparent;
-    }
-
+    .split-cells { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; align-content: start; overflow-y: auto; flex: 1; }
+    .split-cell { padding: 20px 12px; border-radius: 12px; font-weight: 900; font-size: clamp(18px, 2.2vw, 28px); text-align: center; cursor: pointer; border: 2.5px solid transparent; }
     .split-cell.orange-cell { background: var(--orange); color: #090a0d; }
     .split-cell.green-cell { background: var(--green); color: #050608; }
     .split-cell.swap-picked { border-color: #ffffff; box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.65); }
-
     .add-row { display: flex; gap: 8px; }
-
-    .small-input {
-      flex: 1;
-      height: 46px;
-      background: #0a0c10;
-      color: #fff;
-      border: 1.5px solid #475569;
-      border-radius: 8px;
-      padding: 0 12px;
-      font-size: 17px;
-      outline: none;
-    }
-
-    .btn-add {
-      height: 46px;
-      padding: 0 18px;
-      background: #2563eb;
-      color: #fff;
-      border: none;
-      border-radius: 8px;
-      font-weight: 800;
-      cursor: pointer;
-    }
-
+    .small-input { flex: 1; height: 46px; background: #0a0c10; color: #fff; border: 1.5px solid #475569; border-radius: 8px; padding: 0 12px; font-size: 17px; outline: none; }
+    .btn-add { height: 46px; padding: 0 18px; background: #2563eb; color: #fff; border: none; border-radius: 8px; font-weight: 800; cursor: pointer; }
     .players-list { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; max-height: 440px; overflow-y: auto; }
     .player-chip { display: flex; gap: 6px; }
-
-    .chip-select {
-      flex: 1;
-      padding: 18px 14px;
-      background: #202530;
-      color: #fff;
-      border: 2px solid #3f4a5f;
-      border-radius: 12px;
-      font-size: clamp(22px, 2.4vw, 30px);
-      font-weight: 900;
-      cursor: pointer;
-      text-align: center;
-      user-select: none;
-    }
-
+    .chip-select { flex: 1; padding: 18px 14px; background: #202530; color: #fff; border: 2px solid #3f4a5f; border-radius: 12px; font-size: clamp(22px, 2.4vw, 30px); font-weight: 900; cursor: pointer; text-align: center; user-select: none; }
     .chip-select.active { background: #0066cc; border-color: #ffffff; }
     .players-list.team-orange .chip-select { background: var(--orange); color: #090a0d; border-color: #ff9d76; }
     .players-list.team-orange .chip-select.active { background: #ff7b47; color: #050608; border-color: #ffffff; box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.55); }
     .players-list.team-green .chip-select { background: var(--green); color: #050608; border-color: #86efac; }
     .players-list.team-green .chip-select.active { background: #4ade80; color: #050608; border-color: #ffffff; box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.55); }
-
     .chip-del { width: 48px; background: #2a1215; color: #fca5a5; border: 1px solid #7f1d1d; border-radius: 12px; font-size: 22px; font-weight: 900; cursor: pointer; }
 
     .stats-modal-card { max-width: 1040px; background: #1b1e24; border: 2px solid #475569; }
     .stats-modal-title { font-size: clamp(24px, 3vw, 36px); font-weight: 900; text-align: center; color: #ffffff; }
     .stats-modal-wrap { max-height: 56dvh; overflow-y: auto; border: 1px solid #334155; border-radius: 10px; }
     .stats-table { width: 100%; border-collapse: collapse; background: #22262e; }
-
-    .stats-table th {
-      padding: 12px 10px;
-      font-size: 16px;
-      font-weight: 900;
-      color: #ffffff;
-      background: #14171f;
-      border: 1px solid #334155;
-      position: sticky;
-      top: 0;
-      z-index: 2;
-    }
-
+    .stats-table th { padding: 12px 10px; font-size: 16px; font-weight: 900; color: #ffffff; background: #14171f; border: 1px solid #334155; position: sticky; top: 0; z-index: 2; }
     .stats-table th.th-medal { color: #f59e0b; }
     .stats-table th.th-yellow { color: #facc15; }
     .stats-table th.th-red { color: #ef4444; }
     .stats-table th.th-goals { color: #00FF00; }
-
     .stats-table td { border: 1px solid #334155; padding: 9px 8px; text-align: center; font-size: 16px; font-weight: 800; color: #e2e8f0; }
     .stats-table td.top-goals { color: #00FF00; font-weight: 900; }
     .stats-table td.cell-medal { background: #d97706; color: #ffffff; font-weight: 900; }
@@ -581,46 +428,10 @@
     .stats-table td.cell-yellow { background: #facc15; color: #090a0d; font-weight: 900; }
     .stats-table td.cell-red { background: #b91c1c; color: #ffffff; font-weight: 900; }
 
-    .stats-add-bar {
-      display: grid;
-      grid-template-columns: minmax(140px, 2fr) repeat(4, minmax(64px, 1fr)) auto;
-      gap: 6px;
-      align-items: center;
-      background: #14171f;
-      border: 1.5px solid #334155;
-      border-radius: 10px;
-      padding: 8px;
-    }
-
-    .stats-add-input,
-    .stats-add-num {
-      height: 38px;
-      background: #0a0c10;
-      color: #ffffff;
-      border: 1.5px solid #475569;
-      border-radius: 7px;
-      padding: 0 8px;
-      font-size: 14px;
-      font-weight: 800;
-      outline: none;
-      width: 100%;
-      text-align: center;
-    }
-
+    .stats-add-bar { display: grid; grid-template-columns: minmax(140px, 2fr) repeat(4, minmax(64px, 1fr)) auto; gap: 6px; align-items: center; background: #14171f; border: 1.5px solid #334155; border-radius: 10px; padding: 8px; }
+    .stats-add-input, .stats-add-num { height: 38px; background: #0a0c10; color: #ffffff; border: 1.5px solid #475569; border-radius: 7px; padding: 0 8px; font-size: 14px; font-weight: 800; outline: none; width: 100%; text-align: center; }
     .stats-add-input { text-align: right; }
-
-    .btn-stats-add {
-      height: 38px;
-      padding: 0 14px;
-      border-radius: 7px;
-      border: none;
-      background: #16a34a;
-      color: #ffffff;
-      font-size: 14px;
-      font-weight: 900;
-      cursor: pointer;
-      white-space: nowrap;
-    }
+    .btn-stats-add { height: 38px; padding: 0 14px; border-radius: 7px; border: none; background: #16a34a; color: #ffffff; font-size: 14px; font-weight: 900; cursor: pointer; white-space: nowrap; }
 
     .edit-cell-box { display: inline-flex; align-items: center; justify-content: center; gap: 4px; flex-wrap: wrap; }
     .edit-name-input { width: 150px; height: 34px; background: #0d1016; color: #fff; border: 1.5px solid #60a5fa; border-radius: 6px; padding: 0 8px; font-size: 14px; font-weight: 800; }
@@ -896,6 +707,8 @@
       yellow: String.fromCodePoint(0x1F7E8),
       red: String.fromCodePoint(0x1F7E5),
       crown: String.fromCodePoint(0x1F451),
+      gift: String.fromCodePoint(0x1F381),
+      ban: String.fromCodePoint(0x1F6AB),
       pc: String.fromCodePoint(0x1F5A5)
     };
 
@@ -1274,9 +1087,7 @@
       saveState();
     }
 
-    function getArchiveBadges(name) {
-      return normalizeBadgeRecord(archive.badges?.[name]);
-    }
+    function getArchiveBadges(name) { return normalizeBadgeRecord(archive.badges?.[name]); }
 
     function formatMatchBadgeSuffix(name) {
       const b = normalizeBadgeRecord(state.matchBadges?.[name]);
@@ -1316,8 +1127,7 @@
       state.matchBadges[activeBadgePlayer] = matchUpdated;
       state.badges[activeBadgePlayer] = { ...archUpdated };
 
-      saveArchive();
-      saveState();
+      saveArchive(); saveState();
       renderBadgeModal();
       if (document.getElementById("playerModal")?.classList.contains("open")) renderModalPlayers();
       if (document.getElementById("rosterModal")?.classList.contains("open")) renderRosterList();
@@ -1418,25 +1228,14 @@
     }
 
     function renderRosterList() {
-      const el = document.getElementById("rosterList");
-      if (!el) return;
-      el.classList.remove("team-orange", "team-green");
-      el.innerHTML = "";
+      const el = document.getElementById("rosterList"); if (!el) return;
+      el.classList.remove("team-orange", "team-green"); el.innerHTML = "";
       state.roster.forEach(name => {
-        const chip = document.createElement("div");
-        chip.className = "player-chip";
-        const label = document.createElement("button");
-        label.type = "button";
-        label.className = "chip-select";
-        label.textContent = name;
+        const chip = document.createElement("div"); chip.className = "player-chip";
+        const label = document.createElement("button"); label.type = "button"; label.className = "chip-select"; label.textContent = name;
         attachLongPress(label, () => openBadgeModal(name));
-        const del = document.createElement("button");
-        del.type = "button";
-        del.className = "chip-del";
-        del.textContent = "×";
-        del.onclick = () => removeRosterName(name);
-        chip.append(label, del);
-        el.appendChild(chip);
+        const del = document.createElement("button"); del.type = "button"; del.className = "chip-del"; del.textContent = "×"; del.onclick = () => removeRosterName(name);
+        chip.append(label, del); el.appendChild(chip);
       });
     }
 
@@ -1451,11 +1250,8 @@
         [list[i], list[j]] = [list[j], list[i]];
       }
       const mid = Math.ceil(list.length / 2);
-      state.orangeTeam = list.slice(0, mid);
-      state.greenTeam = list.slice(mid);
-      swapPick = null;
-      resetSubRotation();
-      saveState(); renderSubRotation(); openExistingSplitModal();
+      state.orangeTeam = list.slice(0, mid); state.greenTeam = list.slice(mid);
+      swapPick = null; resetSubRotation(); saveState(); renderSubRotation(); openExistingSplitModal();
     }
 
     function openExistingSplitModal() { renderSplitModal(); document.getElementById("splitModal")?.classList.add("open"); }
@@ -1497,11 +1293,7 @@
       const medal = Math.max(0, Math.floor(Number(medalEl?.value) || 0)), yellow = Math.max(0, Math.floor(Number(yellowEl?.value) || 0)), red = Math.max(0, Math.min(1, Math.floor(Number(redEl?.value) || 0))), goals = Math.max(0, Math.floor(Number(goalsEl?.value) || 0));
       recordPlayerInArchive(name);
       const curBadge = normalizeBadgeRecord(archive.badges[name]);
-      const nextBadge = normalizeBadgeRecord({
-        medal: curBadge.medal + medal,
-        yellow: curBadge.yellow + yellow,
-        red: Math.max(curBadge.red, red)
-      });
+      const nextBadge = normalizeBadgeRecord({ medal: curBadge.medal + medal, yellow: curBadge.yellow + yellow, red: Math.max(curBadge.red, red) });
       archive.badges[name] = nextBadge;
       archive.goals[name] = Math.max(0, Number(archive.goals[name]) || 0) + goals;
       state.badges[name] = { ...nextBadge };
@@ -1530,8 +1322,7 @@
     function adjustPlayerBadgeFromStats(name, type, delta) {
       recordPlayerInArchive(name);
       const cur = applyDisciplineRules(archive.badges[name], type, delta);
-      archive.badges[name] = cur;
-      state.badges[name] = { ...cur };
+      archive.badges[name] = cur; state.badges[name] = { ...cur };
       saveArchive(); saveState(); renderStats();
     }
 
@@ -1579,26 +1370,60 @@
     function buildWhatsAppReportText() {
       const now = new Date();
       const dateStr = `${String(now.getDate()).padStart(2, "0")}-${String(now.getMonth() + 1).padStart(2, "0")}-${now.getFullYear()} ${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
-      const oScore = Math.max(0, Number(state.scoreOrange) || 0), gScore = Math.max(0, Number(state.scoreGreen) || 0);
-      const status = oScore > gScore ? `${EMOJI.orange} Orange hat gewonnen!` : (gScore > oScore ? `${EMOJI.green} Green hat gewonnen!` : "Unentschieden!");
-      const formatTeamLines = (team) => !team.length ? "- Keine Spieler" : team.map(p => {
-        const matchGoals = Math.max(0, Number(state.goals?.[p]) || 0);
-        return `- ${p}${formatMatchBadgeSuffix(p)}${matchGoals > 0 ? " " + EMOJI.ball.repeat(matchGoals) : ""}`;
-      }).join("\n");
+      const oScore = Math.max(0, Number(state.scoreOrange) || 0);
+      const gScore = Math.max(0, Number(state.scoreGreen) || 0);
+      const status =
+        oScore > gScore
+          ? `${EMOJI.orange} Orange hat gewonnen!`
+          : gScore > oScore
+            ? `${EMOJI.green} Green hat gewonnen!`
+            : "Unentschieden!";
+
+      const formatTeamLines = (team) => {
+        if (!team.length) return "- Keine Spieler";
+        return team.map((p) => {
+          const matchGoals = Math.max(0, Number(state.goals?.[p]) || 0);
+          const balls = matchGoals > 0 ? " " + EMOJI.ball.repeat(matchGoals) : "";
+          return `- ${p}${formatMatchBadgeSuffix(p)}${balls}`;
+        }).join("\n");
+      };
 
       return [
-        "*FC - MarSom Match Report*", "", `*Datum:* ${dateStr}`,
-        `*Ergebnis:* ${EMOJI.orange} Orange ${oScore} : ${gScore} Green ${EMOJI.green}`, `*Status:* ${status}`, "",
-        `${EMOJI.orange} *DAS ORANGE TEAM:*`, formatTeamLines(state.orangeTeam), "",
-        `${EMOJI.green} *DAS GREEN TEAM:*`, formatTeamLines(state.greenTeam), "",
-        "Hallo zusammen, vielen Dank für dieses tolle Spiel. Bitte beachtet unsere Regeln:",
-        "*1. Fairplay:* Keine Gewalt, Sicherheit für alle.",
-        "*2. Pünktlichkeit:* Bitte pünktlich zur vereinbarten Zeit erscheinen.",
-        "*3. Umfrage:* Startet Samstag ab 13:00 Uhr (max. 14 Spieler).",
-        "*4. Trikots:* Bitte nach dem Spiel abgeben.",
-        "*5. Sauberkeit:* Platz sauber hinterlassen.",
-        `*6. Hallenregeln:* ${EMOJI.pc} Schiedsrichter, ${EMOJI.yellow} Gelb, ${EMOJI.red} Rot (2 Gelb = Sperre), ${EMOJI.medal} Medaille (5 = ${EMOJI.crown} Geschenk).`,
-        "", "Mit freundlichen Grüßen,", "*FC-MarSom*"
+        "*FC - MarSom Match Report*",
+        "",
+        `Datum: ${dateStr}`,
+        `Ergebnis: ${EMOJI.orange} Orange ${oScore} : ${gScore} Green ${EMOJI.green}`,
+        `Status: ${status}`,
+        "",
+        `${EMOJI.orange} *DAS ORANGE TEAM:*`,
+        formatTeamLines(state.orangeTeam),
+        "",
+        `${EMOJI.green} *DAS GREEN TEAM:*`,
+        formatTeamLines(state.greenTeam),
+        "",
+        "Hallo zusammen, vielen Dank für dieses tolle und großartige Spiel. Hier sind einige wichtige Punkte für unsere nächsten Matches:",
+        "",
+        "1. Fairplay: Bitte vermeidet jegliche Gewalt beim Spielen, um die Sicherheit aller zu gewährleisten.",
+        "",
+        "2. Pünktlichkeit: Achtet bitte alle darauf, pünktlich zur vereinbarten Zeit zu erscheinen.",
+        "",
+        "3. Organisation & Umfrage: Tragt euch bitte immer frühzeitig in die Abstimmung ein, damit wir besser planen können.",
+        "Die Umfrage: startet immer am Samstag ab 13:00 Uhr. Sobald 14 Spieler in der Umfrage angemeldet sind, tragen wir die Namen ins System ein und fügen nach 14 Spielern niemanden mehr hinzu. Falls jemand später in die Gruppe schaut und sieht, dass bereits 14 Spieler in der Umfrage eingetragen sind, meldet euch bitte nicht mehr an. Wir achten auf die Uhrzeit und darauf, wer sich zuerst in der Umfrage angemeldet hat.",
+        "",
+        "4. Trikots Rückgabe: Bitte gebt die Trikots bei der verantwortlichen Person ab.",
+        "",
+        "5. Sauberkeit: Lasst uns bitte gemeinsam auf die Sauberkeit des Platzes achten.",
+        "",
+        "6. Hallenregeln & Fairness:",
+        `- ${EMOJI.pc} Schiedsrichter: Das System überwacht das Verhalten und verteilt Karten und Medaillen.`,
+        `- ${EMOJI.yellow} Gelbe Karte: Bei schlechtem Verhalten, harten Fouls, Missachtung der Berichtsregeln, unentschuldigtem Fehlen nach Anmeldung oder Spielen ohne Anmeldung in der Umfrage.`,
+        `- ${EMOJI.red} Rote Karte: Nach 2 Gelben Karten folgt eine Sperre für das nächste Spiel.`,
+        `- ${EMOJI.medal} Medaille: Für den fairsten Spieler des Matches. Wer 5 Medaillen sammelt, bekommt ein Geschenk vom Verein FC-MarSom ${EMOJI.gift} (${EMOJI.crown}).`,
+        `- ${EMOJI.ban} Ausschluss: Wer die Regeln missachtet oder die Entscheidungen des Schiedsrichters nicht respektiert, wird endgültig aus der Gruppe ausgeschlossen.`,
+        "",
+        "Willkommen beim nächsten Spiel, wir sehen uns am nächsten Wochenende.",
+        "Mit freundlichen Grüßen,",
+        "*FC-MarSom*"
       ].join("\n");
     }
 
@@ -1613,9 +1438,7 @@
 
     function sendWhatsAppReport() {
       const text = buildWhatsAppReportText();
-      if (navigator.clipboard?.writeText) {
-        navigator.clipboard.writeText(text).catch(() => {});
-      }
+      if (navigator.clipboard?.writeText) navigator.clipboard.writeText(text).catch(() => {});
       const url = `https://wa.me/?text=${encodeURIComponent(text)}`;
       window.open(url, "_blank", "noopener,noreferrer");
     }
@@ -1654,11 +1477,7 @@
     }
 
     function init() {
-      loadArchive();
-      loadState();
-      renderScores();
-      renderTimer();
-      renderSubRotation();
+      loadArchive(); loadState(); renderScores(); renderTimer(); renderSubRotation();
       attachLongPress(document.getElementById("clockBox"), () => {
         unlockAudio();
         const box = document.getElementById("timeOptions"); if (!box) return; box.innerHTML = "";
