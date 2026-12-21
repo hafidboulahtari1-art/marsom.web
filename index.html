@@ -11,7 +11,6 @@
       --bg: #000000;
       --orange: #ff5f1f;
       --green: #00ff00;
-      --border: #262b34;
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     html, body {
@@ -73,10 +72,11 @@
       color: #fff; font-size: 12px; font-weight: 900; letter-spacing: 0.5px;
       cursor: pointer; text-transform: uppercase;
     }
-    .btn-unlocked { background: #b91c1c; }
+    .btn-lock-toggle { background: #15803d; }
+    .btn-lock-toggle.is-locked { background: #b91c1c; }
     .btn-start { background: #15803d; font-size: 20px; padding: 10px 4px; }
     .btn-start.running { background: #d97706; }
-    .btn-locked { background: #3b1414; color: #fca5a5; }
+    .btn-split { background: #7c3aed; }
     .btn-names { background: #0f766e; }
     .btn-report { background: #164e63; }
     .btn-stats { background: #1e293b; }
@@ -85,7 +85,7 @@
       flex: 1; width: 100%; min-height: 80px;
       display: flex; align-items: center; justify-content: center;
     }
-    .logo-box img { max-width: 100%; max-height: 100%; object-fit: contain; }
+    .logo-box img { max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 6px; }
 
     .bottom-bar {
       display: grid; grid-template-columns: 1fr 1fr auto 1fr 1fr;
@@ -111,8 +111,8 @@
     }
     .modal-head { display: flex; justify-content: space-between; align-items: center; font-size: 20px; font-weight: 900; }
     .btn-close { background: #334155; color: #fff; border: none; border-radius: 6px; padding: 8px 14px; font-weight: 800; cursor: pointer; }
-    .row { display: flex; gap: 8px; }
-    .inp { flex: 1; height: 44px; background: #07090d; color: #fff; border: 1px solid #475569; border-radius: 6px; padding: 0 12px; font-size: 16px; }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .inp { flex: 1; min-width: 180px; height: 44px; background: #07090d; color: #fff; border: 1px solid #475569; border-radius: 6px; padding: 0 12px; font-size: 16px; }
     .btn-ok { height: 44px; padding: 0 18px; background: #16a34a; color: #fff; border: none; border-radius: 6px; font-weight: 900; cursor: pointer; }
     .btn-warn { height: 44px; padding: 0 14px; background: #b91c1c; color: #fff; border: none; border-radius: 6px; font-weight: 900; cursor: pointer; }
     .list-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
@@ -143,14 +143,19 @@
       <div id="listOrange" class="players-col"></div>
 
       <div class="center-col">
-        <button id="btnUnlock" class="c-btn btn-unlocked" type="button">UNLOCKED</button>
+        <button id="btnLockToggle" class="c-btn btn-lock-toggle" type="button">UNLOCKED</button>
         <button id="btnStart" class="c-btn btn-start" type="button">START</button>
-        <button id="btnLock" class="c-btn btn-locked" type="button">LOCKED</button>
+        <button id="btnSplitMain" class="c-btn btn-split" type="button">AUTO-SPLIT</button>
         <button id="btnNames" class="c-btn btn-names" type="button">NAMEN EINGEBEN</button>
         <button id="btnReport" class="c-btn btn-report" type="button">BERICHT SENDEN</button>
         <button id="btnStats" class="c-btn btn-stats" type="button">STATISTIKEN</button>
         <div class="logo-box">
-          <img src="./marsom_logo.png" alt="FC-MarSom" onerror="this.style.display='none'" />
+          <img
+            id="bannerLogo"
+            src="./marsom_banner.png"
+            alt="FC-MarSom"
+            onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src='./marsom_logo.png';}else{this.style.display='none';}"
+          />
         </div>
       </div>
 
@@ -216,7 +221,7 @@
   </div>
 
   <script>
-    const KEY = "fc_marsom_clean_v1";
+    const KEY = "fc_marsom_clean_v2";
     const DEFAULT_ORANGE = ["Sharmake", "Hicham", "Sabir", "Hidar", "Adil", "Mohamed"];
     const DEFAULT_GREEN  = ["Hassan", "Hafid", "Mahmoud", "Otman", "Hamza", "Rachid"];
 
@@ -229,14 +234,23 @@
     };
 
     let ticker = null;
-    let whistleAudio = null;
 
     function load() {
       try {
         const raw = localStorage.getItem(KEY);
-        if (raw) state = { ...state, ...JSON.parse(raw) };
+        if (!raw) return;
+        const p = JSON.parse(raw);
+        state = {
+          ...state,
+          ...p,
+          orange: Array.isArray(p.orange) ? p.orange : [...DEFAULT_ORANGE],
+          green: Array.isArray(p.green) ? p.green : [...DEFAULT_GREEN],
+          matchGoals: p.matchGoals && typeof p.matchGoals === "object" ? p.matchGoals : {},
+          archiveGoals: p.archiveGoals && typeof p.archiveGoals === "object" ? p.archiveGoals : {}
+        };
       } catch (e) {}
     }
+
     function save() {
       try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
     }
@@ -246,18 +260,14 @@
       return `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
     }
 
-    function playWhistle() {
-      try {
-        if (!whistleAudio) whistleAudio = new Audio("./whistle.mp3");
-        whistleAudio.currentTime = 0;
-        whistleAudio.play().catch(() => {});
-      } catch (e) {}
-    }
-
     function render() {
       document.getElementById("scoreOrange").textContent = state.scoreO;
       document.getElementById("scoreGreen").textContent = state.scoreG;
       document.getElementById("timerDisplay").textContent = fmt(state.seconds);
+
+      const lockBtn = document.getElementById("btnLockToggle");
+      lockBtn.textContent = state.locked ? "LOCKED" : "UNLOCKED";
+      lockBtn.classList.toggle("is-locked", state.locked);
 
       const startBtn = document.getElementById("btnStart");
       startBtn.textContent = state.running ? "PAUSE" : "START";
@@ -283,7 +293,6 @@
             }
             state.matchGoals[name] = (state.matchGoals[name] || 0) + 1;
             state.archiveGoals[name] = (state.archiveGoals[name] || 0) + 1;
-            playWhistle();
             save();
             render();
           });
@@ -300,7 +309,6 @@
       if (team === "orange") {
         if (delta < 0 && state.scoreO <= 0) return;
         state.scoreO = Math.max(0, state.scoreO + delta);
-        if (delta > 0) playWhistle();
         if (state.selectedO) {
           state.matchGoals[state.selectedO] = Math.max(0, (state.matchGoals[state.selectedO] || 0) + delta);
           state.archiveGoals[state.selectedO] = Math.max(0, (state.archiveGoals[state.selectedO] || 0) + delta);
@@ -308,7 +316,6 @@
       } else {
         if (delta < 0 && state.scoreG <= 0) return;
         state.scoreG = Math.max(0, state.scoreG + delta);
-        if (delta > 0) playWhistle();
         if (state.selectedG) {
           state.matchGoals[state.selectedG] = Math.max(0, (state.matchGoals[state.selectedG] || 0) + delta);
           state.archiveGoals[state.selectedG] = Math.max(0, (state.archiveGoals[state.selectedG] || 0) + delta);
@@ -332,30 +339,51 @@
       render();
     }
 
-    function openNamesModal() {
+    function splitTeams() {
       if (state.locked) return;
-      const renderManage = (id, arr, team) => {
+      const all = [...state.orange, ...state.green];
+      for (let i = all.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [all[i], all[j]] = [all[j], all[i]];
+      }
+      const mid = Math.ceil(all.length / 2);
+      state.orange = all.slice(0, mid);
+      state.green = all.slice(mid);
+      state.selectedO = "";
+      state.selectedG = "";
+      save();
+      render();
+      if (document.getElementById("namesModal").classList.contains("open")) renderManageLists();
+    }
+
+    function renderManageLists() {
+      const renderManage = (id, arr) => {
         const box = document.getElementById(id);
         box.innerHTML = "";
         arr.forEach((n, i) => {
           const d = document.createElement("div");
           d.className = "chip";
-          d.innerHTML = `<span>${n}</span>`;
+          const span = document.createElement("span");
+          span.textContent = n;
           const del = document.createElement("button");
           del.type = "button";
           del.textContent = "×";
           del.addEventListener("click", () => {
             arr.splice(i, 1);
             save();
-            openNamesModal();
+            renderManageLists();
             render();
           });
-          d.appendChild(del);
+          d.append(span, del);
           box.appendChild(d);
         });
       };
-      renderManage("manageOrange", state.orange, "orange");
-      renderManage("manageGreen", state.green, "green");
+      renderManage("manageOrange", state.orange);
+      renderManage("manageGreen", state.green);
+    }
+
+    function openNamesModal() {
+      renderManageLists();
       document.getElementById("namesModal").classList.add("open");
     }
 
@@ -374,28 +402,56 @@
       document.getElementById("statsModal").classList.add("open");
     }
 
-    async function sendReport() {
-      const lines = (arr) => arr.map(n => {
-        const g = state.matchGoals[n] || 0;
-        return `- ${n}${g ? " " + "⚽".repeat(g) : ""}`;
-      }).join("\n");
+    function buildFullReport() {
+      const now = new Date();
+      const dateStr = `${String(now.getDate()).padStart(2, "0")}-${String(now.getMonth() + 1).padStart(2, "0")}-${now.getFullYear()} ${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
+      const status = state.scoreO > state.scoreG
+        ? "🟠 Orange hat gewonnen!"
+        : (state.scoreG > state.scoreO ? "🟢 Green hat gewonnen!" : "Unentschieden!");
 
-      const text = [
-        "*FC-MarSom Match Report*",
-        `Ergebnis: 🟠 Orange ${state.scoreO} : ${state.scoreG} Green 🟢`,
-        `Zeit: ${fmt(state.seconds)}`,
+      const lines = (arr) => arr.length
+        ? arr.map(n => {
+            const g = state.matchGoals[n] || 0;
+            return `- ${n}${g ? " " + "⚽".repeat(g) : ""}`;
+          }).join("\n")
+        : "- Keine Spieler";
+
+      return [
+        "*FC - MarSom Match Report*",
         "",
-        "🟠 *ORANGE TEAM:*",
+        `*Datum:* ${dateStr}`,
+        `*Zeit:* ${fmt(state.seconds)}`,
+        `*Ergebnis:* 🟠 Orange ${state.scoreO} : ${state.scoreG} Green 🟢`,
+        `*Status:* ${status}`,
+        "",
+        "🟠 *DAS ORANGE TEAM:*",
         lines(state.orange),
         "",
-        "🟢 *GREEN TEAM:*",
-        lines(state.green)
+        "🟢 *DAS GREEN TEAM:*",
+        lines(state.green),
+        "",
+        "Hallo zusammen, vielen Dank für dieses tolle Spiel. Bitte beachtet unsere Regeln:",
+        "*1. Fairplay:* Keine Gewalt, Sicherheit für alle.",
+        "*2. Pünktlichkeit:* Bitte pünktlich zur vereinbarten Zeit erscheinen.",
+        "*3. Umfrage:* Startet Samstag ab 13:00 Uhr (max. 14 Spieler).",
+        "*4. Trikots:* Bitte nach dem Spiel abgeben.",
+        "*5. Sauberkeit:* Platz sauber hinterlassen.",
+        "*6. Hallenregeln:* 🖥️ Schiedsrichter, 🟨 Gelb, 🟥 Rot (2 Gelb = Sperre), 🏅 Medaille (5 = Geschenk).",
+        "",
+        "Mit freundlichen Grüßen,",
+        "*FC-MarSom*"
       ].join("\n");
+    }
 
+    async function sendReport() {
+      const text = buildFullReport();
       try { await navigator.clipboard.writeText(text); } catch (e) {}
-      const url = text.length < 1500 ? `https://wa.me/?text=${encodeURIComponent(text)}` : "https://wa.me/";
+      const encoded = encodeURIComponent(text);
+      const url = encoded.length <= 1600 ? `https://wa.me/?text=${encoded}` : "https://wa.me/";
       window.open(url, "_blank", "noopener,noreferrer");
-      alert("تم نسخ التقرير كاملاً إلى الحافظة.");
+      alert(encoded.length <= 1600
+        ? "تم نسخ التقرير كاملاً وفتح واتساب."
+        : "التقرير طويل؛ تم نسخه كاملاً إلى الحافظة. افتح محادثة واتساب واضغط لصق (Paste).");
     }
 
     function resetMatch() {
@@ -407,12 +463,17 @@
       state.selectedO = ""; state.selectedG = "";
       save();
       render();
+      renderManageLists();
     }
 
-    document.getElementById("btnUnlock").addEventListener("click", () => { state.locked = false; save(); });
-    document.getElementById("btnLock").addEventListener("click", () => { state.locked = true; save(); });
+    document.getElementById("btnLockToggle").addEventListener("click", () => {
+      state.locked = !state.locked;
+      save();
+      render();
+    });
     document.getElementById("btnStart").addEventListener("click", toggleTimer);
     document.getElementById("timerDisplay").addEventListener("click", toggleTimer);
+    document.getElementById("btnSplitMain").addEventListener("click", splitTeams);
     document.getElementById("btnNames").addEventListener("click", openNamesModal);
     document.getElementById("btnReport").addEventListener("click", sendReport);
     document.getElementById("btnStats").addEventListener("click", openStatsModal);
@@ -431,20 +492,11 @@
       names.forEach(n => { if (!target.includes(n)) target.push(n); });
       inp.value = "";
       save();
-      openNamesModal();
+      renderManageLists();
       render();
     });
 
-    document.getElementById("btnSplit").addEventListener("click", () => {
-      const all = [...state.orange, ...state.green].sort(() => Math.random() - 0.5);
-      const mid = Math.ceil(all.length / 2);
-      state.orange = all.slice(0, mid);
-      state.green = all.slice(mid);
-      save();
-      openNamesModal();
-      render();
-    });
-
+    document.getElementById("btnSplit").addEventListener("click", splitTeams);
     document.getElementById("btnResetMatch").addEventListener("click", resetMatch);
 
     document.querySelectorAll("[data-close]").forEach(b => {
