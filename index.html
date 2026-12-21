@@ -991,6 +991,7 @@
         renderScores();
         renderTimer();
         renderSubRotation();
+        if (document.getElementById("statsModal")?.classList.contains("open")) renderStats();
       } catch (e) {
       } finally {
         applyingRemote = false;
@@ -1242,7 +1243,11 @@
       saveState();
     }
 
-    function getPlayerBadges(name) { const b = normalizeBadgeRecord(state.badges?.[name]); return { medal: b.medal > 0, medalCount: b.medal, yellow: b.yellow, red: b.red }; }
+    function getPlayerBadges(name) {
+      const b = normalizeBadgeRecord(archive.badges?.[name] || state.badges?.[name]);
+      return { medal: b.medal > 0, medalCount: b.medal, yellow: b.yellow, red: b.red };
+    }
+
     function formatBadgeSuffix(name) {
       const b = getPlayerBadges(name), icons = [];
       if (b.medalCount > 0) icons.push(EMOJI.medal.repeat(Math.min(b.medalCount, 5)));
@@ -1261,16 +1266,28 @@
       el.addEventListener("click", () => { if (triggered) { triggered = false; return; } onClick?.(); });
     }
 
-    function openBadgeModal(name) { activeBadgePlayer = name; document.getElementById("badgeModalTitle").textContent = `بطاقات — ${name}`; renderBadgeModal(); document.getElementById("badgeModal")?.classList.add("open"); }
+    function openBadgeModal(name) {
+      activeBadgePlayer = name;
+      document.getElementById("badgeModalTitle").textContent = `بطاقات — ${name}`;
+      renderBadgeModal();
+      document.getElementById("badgeModal")?.classList.add("open");
+    }
+
     function togglePlayerBadge(type) {
       if (!activeBadgePlayer) return;
       recordPlayerInArchive(activeBadgePlayer);
-      const cur = normalizeBadgeRecord(state.badges?.[activeBadgePlayer]);
+      const cur = normalizeBadgeRecord(archive.badges?.[activeBadgePlayer] || state.badges?.[activeBadgePlayer]);
       if (type === "medal") cur.medal = cur.medal > 0 ? 0 : 1;
       if (type === "yellow") cur.yellow = (cur.yellow + 1) % 3;
       if (type === "red") cur.red = cur.red ? 0 : 1;
-      state.badges[activeBadgePlayer] = cur; archive.badges[activeBadgePlayer] = { ...cur };
-      saveArchive(); saveState(); renderBadgeModal(); renderModalPlayers(); renderRosterList(); renderStats();
+      archive.badges[activeBadgePlayer] = { ...cur };
+      state.badges[activeBadgePlayer] = { ...cur };
+      saveArchive();
+      saveState();
+      renderBadgeModal();
+      if (document.getElementById("playerModal")?.classList.contains("open")) renderModalPlayers();
+      if (document.getElementById("rosterModal")?.classList.contains("open")) renderRosterList();
+      if (document.getElementById("statsModal")?.classList.contains("open")) renderStats();
     }
 
     function renderBadgeModal() {
@@ -1362,14 +1379,25 @@
     }
 
     function renderRosterList() {
-      const el = document.getElementById("rosterList"); if (!el) return;
-      el.classList.remove("team-orange", "team-green"); el.innerHTML = "";
+      const el = document.getElementById("rosterList");
+      if (!el) return;
+      el.classList.remove("team-orange", "team-green");
+      el.innerHTML = "";
       state.roster.forEach(name => {
-        const chip = document.createElement("div"); chip.className = "player-chip";
-        const label = document.createElement("button"); label.type = "button"; label.className = "chip-select"; label.textContent = `${name}${formatBadgeSuffix(name)}`;
+        const chip = document.createElement("div");
+        chip.className = "player-chip";
+        const label = document.createElement("button");
+        label.type = "button";
+        label.className = "chip-select";
+        label.textContent = name;
         attachLongPress(label, () => openBadgeModal(name));
-        const del = document.createElement("button"); del.type = "button"; del.className = "chip-del"; del.textContent = "×"; del.onclick = () => removeRosterName(name);
-        chip.append(label, del); el.appendChild(chip);
+        const del = document.createElement("button");
+        del.type = "button";
+        del.className = "chip-del";
+        del.textContent = "×";
+        del.onclick = () => removeRosterName(name);
+        chip.append(label, del);
+        el.appendChild(chip);
       });
     }
 
@@ -1537,13 +1565,13 @@
       }
     }
 
-    async function sendWhatsAppReport() {
+    function sendWhatsAppReport() {
       const text = buildWhatsAppReportText();
-      try { await navigator.clipboard.writeText(text); } catch (e) {}
-      const encoded = encodeURIComponent(text);
-      const url = encoded.length <= 1800 ? `https://wa.me/?text=${encoded}` : "https://wa.me/";
+      if (navigator.clipboard?.writeText) {
+        navigator.clipboard.writeText(text).catch(() => {});
+      }
+      const url = `https://wa.me/?text=${encodeURIComponent(text)}`;
       window.open(url, "_blank", "noopener,noreferrer");
-      if (encoded.length > 1800) alert("التقرير طويل؛ تم نسخه كاملاً إلى الحافظة. افتح محادثة واتساب واضغط لصق (Paste).");
     }
 
     function toggleTimer() { unlockAudio(); state.running = !state.running; if (state.running) startTimerInterval(); else stopTimerInterval(); saveState(); renderTimer(); }
