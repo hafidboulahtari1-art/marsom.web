@@ -665,11 +665,11 @@
           <span id="subOrangeName" class="sub-name"></span>
           <span id="subOrangeTime" class="sub-time" title="اضغط مطولاً لاختيار مدة احتياط البرتقالي">10:00</span>
         </div>
-        <button id="btnSubOrangeStart" class="btn-sub-start" type="button" onclick="confirmSubRotation('orange')">Start</button>
+        <button id="btnSubOrangeStart" class="btn-sub-start" type="button">Start</button>
       </div>
 
       <div class="header-center-fs">
-        <button class="btn-fs" type="button" title="ملء الشاشة" onclick="toggleFullscreen()">⛶</button>
+        <button id="btnFullscreen" class="btn-fs" type="button" title="ملء الشاشة">⛶</button>
       </div>
 
       <div class="header-slot">
@@ -677,13 +677,13 @@
           <span id="subGreenName" class="sub-name"></span>
           <span id="subGreenTime" class="sub-time" title="اضغط مطولاً لاختيار مدة احتياط الأخضر">10:00</span>
         </div>
-        <button id="btnSubGreenStart" class="btn-sub-start" type="button" onclick="confirmSubRotation('green')">Start</button>
+        <button id="btnSubGreenStart" class="btn-sub-start" type="button">Start</button>
       </div>
     </div>
 
     <div class="arena-grid">
       <div class="team-panel">
-        <button id="btnTeamOrange" class="team-header-btn orange-title" type="button" onclick="openPlayerModal('orange')">ORANGE TEAM</button>
+        <button id="btnTeamOrange" class="team-header-btn orange-title" type="button">ORANGE TEAM</button>
         <div id="scoreOrange" class="score-box orange-score">0</div>
       </div>
 
@@ -694,11 +694,11 @@
           </div>
 
           <div class="center-controls">
-            <button id="toggleTimerBtn" class="btn-ctrl btn-start" type="button" onclick="toggleTimer()">Start / Pause</button>
-            <button class="btn-ctrl btn-names" type="button" onclick="openRosterModal()">إدخال الأسماء</button>
-            <button class="btn-ctrl btn-report" type="button" onclick="sendWhatsAppReport()">WhatsApp</button>
-            <button class="btn-ctrl btn-stats-nav" type="button" onclick="openStatsModal()">الإحصائيات</button>
-            <button class="btn-ctrl btn-reset" type="button" onclick="resetMatch()">Reset</button>
+            <button id="toggleTimerBtn" class="btn-ctrl btn-start" type="button">Start / Pause</button>
+            <button id="btnOpenRoster" class="btn-ctrl btn-names" type="button">إدخال الأسماء</button>
+            <button id="btnSendWhatsApp" class="btn-ctrl btn-report" type="button">WhatsApp</button>
+            <button id="btnOpenStats" class="btn-ctrl btn-stats-nav" type="button">الإحصائيات</button>
+            <button id="btnResetMatch" class="btn-ctrl btn-reset" type="button">Reset</button>
           </div>
         </div>
 
@@ -715,71 +715,71 @@
       </div>
 
       <div class="team-panel">
-        <button id="btnTeamGreen" class="team-header-btn green-title" type="button" onclick="openPlayerModal('green')">GREEN TEAM</button>
+        <button id="btnTeamGreen" class="team-header-btn green-title" type="button">GREEN TEAM</button>
         <div id="scoreGreen" class="score-box green-score">0</div>
       </div>
     </div>
   </div>
 
-  <div id="subTimeModal" class="modal-backdrop" onclick="closeModalOnBackdrop(event, 'subTimeModal')">
+  <div id="subTimeModal" class="modal-backdrop">
     <div class="modal-card time-card">
       <div class="modal-top">
         <span id="subTimeModalTitle">اختر مدة الاحتياط</span>
-        <button class="modal-close" type="button" onclick="closeModal('subTimeModal')">إغلاق</button>
+        <button class="modal-close" type="button" data-close="subTimeModal">إغلاق</button>
       </div>
       <div id="subTimeOptions" class="time-options"></div>
     </div>
   </div>
 
-  <div id="pinModal" class="modal-backdrop" onclick="closeModalOnBackdrop(event, 'pinModal')">
+  <div id="pinModal" class="modal-backdrop">
     <div class="modal-card time-card">
       <div class="modal-top">
         <span>أدخل الكود لفتح اللائحة:</span>
-        <button class="modal-close" type="button" onclick="cancelPinModal()">إغلاق</button>
+        <button class="modal-close" type="button" data-cancel-pin="1">إغلاق</button>
       </div>
       <input id="pinInput" class="pin-input" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="••••" />
       <div id="pinError" class="pin-error"></div>
-      <button class="btn-add" type="button" onclick="submitPinModal()">تأكيد</button>
+      <button id="btnPinSubmit" class="btn-add" type="button">تأكيد</button>
     </div>
   </div>
 
-  <div id="timeModal" class="modal-backdrop" onclick="closeModalOnBackdrop(event, 'timeModal')">
+  <div id="timeModal" class="modal-backdrop">
     <div class="modal-card time-card">
       <div class="modal-top">
         <span>اختر مدة الوقت</span>
-        <button class="modal-close" type="button" onclick="closeModal('timeModal')">إغلاق</button>
+        <button class="modal-close" type="button" data-close="timeModal">إغلاق</button>
       </div>
       <div id="timeOptions" class="time-options"></div>
       <div class="sound-row">
         <span>الأصوات</span>
         <div class="modal-actions">
-          <button class="modal-close" type="button" onclick="playGoalWhistle()">هدف</button>
-          <button class="modal-close" type="button" onclick="playPeriodEndWhistle()">نهاية شوط</button>
-          <button class="modal-close" type="button" onclick="playSubRotationAlarm()">احتياط</button>
-          <button id="btnSoundToggle" class="modal-close" type="button" onclick="toggleSound()">مفعّل</button>
+          <button id="btnTestGoalWhistle" class="modal-close" type="button">هدف</button>
+          <button id="btnTestEndWhistle" class="modal-close" type="button">نهاية شوط</button>
+          <button id="btnTestSubAlarm" class="modal-close" type="button">احتياط</button>
+          <button id="btnSoundToggle" class="modal-close" type="button">مفعّل</button>
         </div>
       </div>
       <div id="soundStatus" class="sound-status"></div>
     </div>
   </div>
 
-  <div id="badgeModal" class="modal-backdrop" onclick="closeModalOnBackdrop(event, 'badgeModal')">
+  <div id="badgeModal" class="modal-backdrop">
     <div class="modal-card time-card">
       <div class="modal-top">
         <span id="badgeModalTitle">بطاقات اللاعب</span>
-        <button class="modal-close" type="button" onclick="closeModal('badgeModal')">إغلاق</button>
+        <button class="modal-close" type="button" data-close="badgeModal">إغلاق</button>
       </div>
       <div id="badgeOptions" class="badge-options"></div>
     </div>
   </div>
 
-  <div id="splitModal" class="modal-backdrop" onclick="closeModalOnBackdrop(event, 'splitModal')">
+  <div id="splitModal" class="modal-backdrop">
     <div class="modal-card split-fullscreen-card">
       <div class="modal-top">
         <span></span>
         <div class="modal-actions">
-          <button id="btnResplitTeams" class="modal-resplit" type="button" onclick="splitAndOpenModal()">إعادة التقسيم</button>
-          <button class="modal-close" type="button" onclick="closeModal('splitModal')">إغلاق</button>
+          <button id="btnResplitTeams" class="modal-resplit" type="button">إعادة التقسيم</button>
+          <button class="modal-close" type="button" data-close="splitModal">إغلاق</button>
         </div>
       </div>
       <div class="split-title-center">نتيجة التقسيم</div>
@@ -796,49 +796,49 @@
     </div>
   </div>
 
-  <div id="playerModal" class="modal-backdrop" onclick="closeModalOnBackdrop(event, 'playerModal')">
+  <div id="playerModal" class="modal-backdrop">
     <div class="modal-card">
       <div class="modal-top">
         <span id="modalTitle">Spieler</span>
-        <button class="modal-close" type="button" onclick="closeModal('playerModal')">إغلاق</button>
+        <button class="modal-close" type="button" data-close="playerModal">إغلاق</button>
       </div>
       <div class="scorer-bar">
         <div class="scorer-actions">
-          <button id="btnGoalMinus" class="btn-goal-minus" type="button" disabled onclick="applyScorerGoal(-1)">-</button>
-          <button id="btnGoalPlus" class="btn-goal-plus" type="button" disabled onclick="applyScorerGoal(1)">+</button>
+          <button id="btnGoalMinus" class="btn-goal-minus" type="button" disabled>-</button>
+          <button id="btnGoalPlus" class="btn-goal-plus" type="button" disabled>+</button>
         </div>
       </div>
       <div class="add-row">
         <input id="modalPlayerInput" class="small-input" type="text" placeholder="أضف اسم لاعب..." />
-        <button class="btn-add" type="button" onclick="addPlayerFromModal()">إضافة</button>
+        <button id="btnAddPlayerModal" class="btn-add" type="button">إضافة</button>
       </div>
       <div id="modalPlayersList" class="players-list"></div>
     </div>
   </div>
 
-  <div id="rosterModal" class="modal-backdrop" onclick="closeModalOnBackdrop(event, 'rosterModal')">
+  <div id="rosterModal" class="modal-backdrop">
     <div class="modal-card">
       <div class="roster-title-big">قائمة اللاعبين</div>
       <div class="modal-top">
         <div class="modal-actions">
-          <button class="modal-view-split" type="button" onclick="openExistingSplitModal()">عرض التقسيم</button>
-          <button class="modal-resplit" type="button" onclick="splitAndOpenModal()">تقسيم الفريقين</button>
-          <button class="modal-preset" type="button" onclick="saveWeeklyPreset()">حفظ الأسبوع</button>
-          <button class="modal-preset" type="button" onclick="loadWeeklyPreset()">استدعاء الأسبوع</button>
-          <button class="modal-warn" type="button" onclick="clearGoalsOnly()">تصفير الأهداف</button>
-          <button class="modal-preset" type="button" onclick="copyWhatsAppReport()">نسخ التقرير</button>
-          <button class="modal-close" type="button" onclick="closeModal('rosterModal')">إغلاق</button>
+          <button id="btnViewSplit" class="modal-view-split" type="button">عرض التقسيم</button>
+          <button id="btnSplitTeams" class="modal-resplit" type="button">تقسيم الفريقين</button>
+          <button id="btnSavePreset" class="modal-preset" type="button">حفظ الأسبوع</button>
+          <button id="btnLoadPreset" class="modal-preset" type="button">استدعاء الأسبوع</button>
+          <button id="btnClearGoals" class="modal-warn" type="button">تصفير الأهداف</button>
+          <button id="btnCopyReport" class="modal-preset" type="button">نسخ التقرير</button>
+          <button class="modal-close" type="button" data-close="rosterModal">إغلاق</button>
         </div>
       </div>
       <div class="add-row">
         <input id="rosterInput" class="small-input" type="text" placeholder="أضف اسم لاعب (أو عدة أسماء مفصولة بفاصلة)..." />
-        <button class="btn-add" type="button" onclick="addRosterNames()">إضافة</button>
+        <button id="btnAddRoster" class="btn-add" type="button">إضافة</button>
       </div>
       <div id="rosterList" class="players-list"></div>
     </div>
   </div>
 
-  <div id="statsModal" class="modal-backdrop" onclick="closeModalOnBackdrop(event, 'statsModal')">
+  <div id="statsModal" class="modal-backdrop">
     <div class="modal-card stats-modal-card">
       <div class="stats-modal-title">FC-MarSom Statistik &amp; Disziplin (Archiv)</div>
       <div class="stats-modal-wrap">
@@ -861,12 +861,12 @@
         <input id="newStatYellow" class="stats-add-num" type="number" min="0" max="2" value="0" title="Gelb Karte" />
         <input id="newStatRed" class="stats-add-num" type="number" min="0" max="1" value="0" title="Rot Karte" />
         <input id="newStatGoals" class="stats-add-num" type="number" min="0" value="0" title="Tore" />
-        <button id="btnStatsAdd" class="btn-stats-add" type="button" onclick="addPlayerFromStatsRow()">+ إضافة</button>
+        <button id="btnStatsAdd" class="btn-stats-add" type="button">+ إضافة</button>
       </div>
       <div class="stats-footer-bar">
-        <button id="btnStatsEdit" class="btn-stats-edit" type="button" onclick="toggleStatsEditMode()">Bearbeiten</button>
-        <button id="btnStatsLock" class="btn-stats-lock locked" type="button" onclick="toggleStatsLock()">Locked</button>
-        <button class="btn-stats-close" type="button" onclick="closeModal('statsModal')">Schließen</button>
+        <button id="btnStatsEdit" class="btn-stats-edit" type="button">Bearbeiten</button>
+        <button id="btnStatsLock" class="btn-stats-lock locked" type="button">Locked</button>
+        <button class="btn-stats-close" type="button" data-close="statsModal">Schließen</button>
       </div>
     </div>
   </div>
@@ -898,7 +898,7 @@
     };
 
     let activeModalTeam = "orange", activeBadgePlayer = "", activeSubTimeTeam = "orange";
-    let longPressTimer = null, longPressTriggered = false, swapPick = null;
+    let swapPick = null;
     let audioCtx = null, timerInterval = null, periodWhistleTimers = [];
     let resolvedWhistleSrc = null, whistlePlayer = null;
     let statsLocked = true, statsEditMode = false, statsOrder = [], pendingPinCallback = null;
@@ -908,4 +908,798 @@
     let state = {
       scoreOrange: 0, scoreGreen: 0, selectedOrange: "", selectedGreen: "",
       roster: [], orangeTeam: [], greenTeam: [], goals: {}, badges: {},
-      matchMinutes: 15, remainingSeconds: 1
+      matchMinutes: 15, remainingSeconds: 15 * 60, running: false, soundEnabled: true,
+      subOrangeMinutes: 10, subGreenMinutes: 10, subOrangeIdx: 0, subGreenIdx: 0,
+      subOrangeRemaining: 10 * 60, subGreenRemaining: 10 * 60,
+      subOrangePending: false, subGreenPending: false
+    };
+
+    function syncEndpoint(path) {
+      if (!SYNC_DB_URL) return null;
+      return `${SYNC_DB_URL}/${SYNC_ROOM}/${path}.json`;
+    }
+
+    function scheduleCloudPush() {
+      if (!SYNC_DB_URL || applyingRemote) return;
+      clearTimeout(pushTimer);
+      pushTimer = setTimeout(async () => {
+        const stamp = Date.now();
+        lastSyncStamp = stamp;
+        const payload = {
+          updatedAt: stamp,
+          deviceId: DEVICE_ID,
+          archive,
+          state: {
+            scoreOrange: state.scoreOrange,
+            scoreGreen: state.scoreGreen,
+            roster: state.roster,
+            orangeTeam: state.orangeTeam,
+            greenTeam: state.greenTeam,
+            goals: state.goals,
+            badges: state.badges,
+            matchMinutes: state.matchMinutes,
+            subOrangeMinutes: state.subOrangeMinutes,
+            subGreenMinutes: state.subGreenMinutes
+          }
+        };
+        try {
+          await fetch(syncEndpoint("bundle"), {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+          });
+        } catch (e) {}
+      }, 350);
+    }
+
+    async function pullCloudSync() {
+      const url = syncEndpoint("bundle");
+      if (!url) return;
+      const activeTag = document.activeElement?.tagName;
+      if (activeTag === "INPUT" || activeTag === "TEXTAREA") return;
+
+      try {
+        const res = await fetch(url, { cache: "no-store" });
+        if (!res.ok) return;
+        const data = await res.json();
+        if (!data || !data.updatedAt) return;
+        if (data.deviceId === DEVICE_ID || data.updatedAt <= lastSyncStamp) return;
+
+        lastSyncStamp = data.updatedAt;
+        applyingRemote = true;
+
+        if (data.archive && typeof data.archive === "object") {
+          archive = {
+            goals: data.archive.goals || {},
+            badges: data.archive.badges || {},
+            order: Array.isArray(data.archive.order) ? data.archive.order : []
+          };
+          try { localStorage.setItem(ARCHIVE_KEY, JSON.stringify(archive)); } catch (e) {}
+        }
+
+        if (data.state && typeof data.state === "object") {
+          const prevGoals = state.goals || {};
+          state = {
+            ...state,
+            ...data.state,
+            goals: data.state.goals && typeof data.state.goals === "object" ? data.state.goals : prevGoals,
+            remainingSeconds: state.running ? state.remainingSeconds : (data.state.matchMinutes || state.matchMinutes) * 60
+          };
+          try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+        }
+
+        renderMainView();
+      } catch (e) {
+      } finally {
+        applyingRemote = false;
+      }
+    }
+
+    function normalizeBadgeRecord(b) {
+      const rec = b && typeof b === "object" ? b : {};
+      const medalCount = typeof rec.medal === "number" ? Math.max(0, Math.floor(rec.medal)) : (rec.medal ? 1 : 0);
+      return { medal: medalCount, yellow: Math.max(0, Number(rec.yellow) || 0), red: Math.max(0, Number(rec.red) || 0) };
+    }
+
+    function saveArchive() { try { localStorage.setItem(ARCHIVE_KEY, JSON.stringify(archive)); } catch (e) {} scheduleCloudPush(); }
+    function loadArchive() {
+      try {
+        const raw = localStorage.getItem(ARCHIVE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          archive = {
+            goals: parsed.goals && typeof parsed.goals === "object" ? parsed.goals : {},
+            badges: parsed.badges && typeof parsed.badges === "object" ? parsed.badges : {},
+            order: Array.isArray(parsed.order) ? parsed.order : []
+          };
+        }
+        Object.keys(archive.badges || {}).forEach(name => { archive.badges[name] = normalizeBadgeRecord(archive.badges[name]); });
+      } catch (e) {}
+    }
+
+    function recordPlayerInArchive(name) {
+      if (!name) return;
+      if (!archive.order.includes(name)) archive.order.push(name);
+      if (!archive.badges[name]) archive.badges[name] = { medal: 0, yellow: 0, red: 0 };
+      else archive.badges[name] = normalizeBadgeRecord(archive.badges[name]);
+      if (typeof archive.goals[name] !== "number") archive.goals[name] = 0;
+      saveArchive();
+    }
+
+    function hasOrangeSub() { return Array.isArray(state.orangeTeam) && state.orangeTeam.length === 7; }
+    function hasGreenSub() { return Array.isArray(state.greenTeam) && state.greenTeam.length === 7; }
+
+    function resetSubRotation() {
+      state.subOrangeIdx = 0; state.subGreenIdx = 0;
+      state.subOrangeRemaining = (SUB_DURATIONS.includes(state.subOrangeMinutes) ? state.subOrangeMinutes : 10) * 60;
+      state.subGreenRemaining = (SUB_DURATIONS.includes(state.subGreenMinutes) ? state.subGreenMinutes : 10) * 60;
+      state.subOrangePending = false; state.subGreenPending = false;
+    }
+
+    function confirmSubRotation(team) {
+      if (team === "orange") {
+        if (!hasOrangeSub()) return;
+        state.subOrangeIdx = (state.subOrangeIdx + 1) % state.orangeTeam.length;
+        state.subOrangeRemaining = (SUB_DURATIONS.includes(state.subOrangeMinutes) ? state.subOrangeMinutes : 10) * 60;
+        state.subOrangePending = false;
+      } else {
+        if (!hasGreenSub()) return;
+        state.subGreenIdx = (state.subGreenIdx + 1) % state.greenTeam.length;
+        state.subGreenRemaining = (SUB_DURATIONS.includes(state.subGreenMinutes) ? state.subGreenMinutes : 10) * 60;
+        state.subGreenPending = false;
+      }
+      saveState(); renderSubRotation();
+    }
+
+    function openSubTimeModal(team) {
+      unlockAudio(); activeSubTimeTeam = team === "green" ? "green" : "orange";
+      const isOrange = activeSubTimeTeam === "orange", currentMins = isOrange ? state.subOrangeMinutes : state.subGreenMinutes;
+      const titleEl = document.getElementById("subTimeModalTitle");
+      if (titleEl) titleEl.textContent = isOrange ? "اختر مدة احتياط — ORANGE TEAM" : "اختر مدة احتياط — GREEN TEAM";
+      const box = document.getElementById("subTimeOptions");
+      if (!box) return;
+      box.innerHTML = "";
+      SUB_DURATIONS.forEach(mins => {
+        const btn = document.createElement("button"); btn.type = "button";
+        btn.className = `btn-time-opt ${currentMins === mins ? "active" : ""}`;
+        btn.textContent = mins === 1 ? "1 دقيقة" : `${mins} دقائق`;
+        btn.onclick = () => {
+          const sec = mins * 60;
+          if (isOrange) { state.subOrangeMinutes = mins; if (!state.subOrangePending) state.subOrangeRemaining = sec; }
+          else { state.subGreenMinutes = mins; if (!state.subGreenPending) state.subGreenRemaining = sec; }
+          saveState(); renderSubRotation(); closeModal("subTimeModal");
+        };
+        box.appendChild(btn);
+      });
+      document.getElementById("subTimeModal")?.classList.add("open");
+    }
+
+    function setupSubTimeLongPress(el, team) {
+      if (!el) return;
+      let timer = null, triggered = false;
+      const start = () => {
+        triggered = false;
+        el.classList.add("holding");
+        clearTimeout(timer);
+        timer = setTimeout(() => { triggered = true; el.classList.remove("holding"); openSubTimeModal(team); }, 550);
+      };
+      const cancel = () => { clearTimeout(timer); el.classList.remove("holding"); };
+      el.addEventListener("pointerdown", start);
+      el.addEventListener("pointerup", cancel);
+      el.addEventListener("pointerleave", cancel);
+      el.addEventListener("pointercancel", cancel);
+      el.addEventListener("contextmenu", (e) => { e.preventDefault(); openSubTimeModal(team); });
+      el.addEventListener("click", (e) => { if (triggered) { e.stopPropagation(); triggered = false; } });
+    }
+
+    function renderSubRotation() {
+      const oBox = document.getElementById("subOrangeBox"), gBox = document.getElementById("subGreenBox");
+      const oNameEl = document.getElementById("subOrangeName"), gNameEl = document.getElementById("subGreenName");
+      const oTimeEl = document.getElementById("subOrangeTime"), gTimeEl = document.getElementById("subGreenTime");
+      const oStartBtn = document.getElementById("btnSubOrangeStart"), gStartBtn = document.getElementById("btnSubGreenStart");
+      if (!oBox || !gBox || !oNameEl || !gNameEl || !oTimeEl || !gTimeEl || !oStartBtn || !gStartBtn) return;
+
+      const orangeActive = hasOrangeSub(), greenActive = hasGreenSub();
+      oBox.classList.toggle("visible", orangeActive);
+      if (!orangeActive) { oBox.classList.remove("blink-red"); oStartBtn.classList.remove("visible"); }
+      else {
+        const oIdx = ((Number(state.subOrangeIdx) || 0) % state.orangeTeam.length + state.orangeTeam.length) % state.orangeTeam.length;
+        oNameEl.textContent = state.subOrangePending ? state.orangeTeam[(oIdx + 1) % state.orangeTeam.length] : state.orangeTeam[oIdx];
+        oTimeEl.textContent = state.subOrangePending ? "تبديل" : formatTime(state.subOrangeRemaining);
+        oBox.classList.toggle("blink-red", Boolean(state.subOrangePending)); oStartBtn.classList.toggle("visible", Boolean(state.subOrangePending));
+      }
+      gBox.classList.toggle("visible", greenActive);
+      if (!greenActive) { gBox.classList.remove("blink-red"); gStartBtn.classList.remove("visible"); }
+      else {
+        const gIdx = ((Number(state.subGreenIdx) || 0) % state.greenTeam.length + state.greenTeam.length) % state.greenTeam.length;
+        gNameEl.textContent = state.subGreenPending ? state.greenTeam[(gIdx + 1) % state.greenTeam.length] : state.greenTeam[gIdx];
+        gTimeEl.textContent = state.subGreenPending ? "تبديل" : formatTime(state.subGreenRemaining);
+        gBox.classList.toggle("blink-red", Boolean(state.subGreenPending)); gStartBtn.classList.toggle("visible", Boolean(state.subGreenPending));
+      }
+    }
+
+    function saveState() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {} scheduleCloudPush(); }
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        state = { ...state, ...parsed };
+        if (!DURATIONS.includes(state.matchMinutes)) state.matchMinutes = 15;
+        if (typeof state.remainingSeconds !== "number") state.remainingSeconds = state.matchMinutes * 60;
+        if (!Array.isArray(state.roster)) state.roster = [];
+        if (!Array.isArray(state.orangeTeam)) state.orangeTeam = [];
+        if (!Array.isArray(state.greenTeam)) state.greenTeam = [];
+        if (!state.goals || typeof state.goals !== "object") state.goals = {};
+        if (!state.badges || typeof state.badges !== "object") state.badges = {};
+        if (!SUB_DURATIONS.includes(state.subOrangeMinutes)) state.subOrangeMinutes = 10;
+        if (!SUB_DURATIONS.includes(state.subGreenMinutes)) state.subGreenMinutes = 10;
+      } catch (e) {}
+    }
+
+    function requestPinUnlock(onSuccess) {
+      pendingPinCallback = onSuccess;
+      const input = document.getElementById("pinInput"), err = document.getElementById("pinError");
+      if (err) err.textContent = "";
+      if (input) { input.value = ""; document.getElementById("pinModal")?.classList.add("open"); setTimeout(() => input.focus(), 40); }
+    }
+    function cancelPinModal() { pendingPinCallback = null; closeModal("pinModal"); }
+    function submitPinModal() {
+      const input = document.getElementById("pinInput"), err = document.getElementById("pinError");
+      if ((input?.value || "").trim() !== STATS_PIN) { if (err) err.textContent = "الكود غير صحيح."; input?.focus(); return; }
+      const cb = pendingPinCallback; pendingPinCallback = null; closeModal("pinModal"); cb?.();
+    }
+
+    function formatTime(sec) { const s = Math.max(0, Math.floor(sec)); return `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`; }
+    function unlockAudio() { try { if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)(); if (audioCtx.state === "suspended") audioCtx.resume().catch(() => {}); } catch (e) {} }
+    function setSoundStatus(msg) { const el = document.getElementById("soundStatus"); if (el) el.textContent = msg; }
+
+    function playStadiumAirhornBlast(startOffset = 0, duration = 2.65) {
+      if (!audioCtx) return;
+      const base = audioCtx.currentTime + startOffset, master = audioCtx.createGain(), compressor = audioCtx.createDynamicsCompressor(), shaper = audioCtx.createWaveShaper();
+      const curve = new Float32Array(256);
+      for (let i = 0; i < 256; i++) { const x = (i * 2) / 256 - 1; curve[i] = Math.tanh(x * 2.4); }
+      shaper.curve = curve;
+      master.gain.setValueAtTime(0.001, base); master.gain.linearRampToValueAtTime(0.95, base + 0.06);
+      master.gain.setValueAtTime(0.92, base + duration - 0.25); master.gain.exponentialRampToValueAtTime(0.001, base + duration);
+      [{ freq: 440.0, type: "sawtooth", gain: 0.34 }, { freq: 554.37, type: "sawtooth", gain: 0.30 }, { freq: 659.25, type: "square", gain: 0.22 }, { freq: 220.0, type: "triangle", gain: 0.28 }].forEach(({ freq, type, gain }) => {
+        const osc = audioCtx.createOscillator(), g = audioCtx.createGain();
+        osc.type = type; osc.frequency.setValueAtTime(freq, base); osc.frequency.linearRampToValueAtTime(freq * 0.988, base + duration);
+        g.gain.setValueAtTime(gain, base); osc.connect(g); g.connect(shaper); osc.start(base); osc.stop(base + duration + 0.05);
+      });
+      shaper.connect(compressor); compressor.connect(master); master.connect(audioCtx.destination);
+    }
+
+    function playSubRotationAlarm() {
+      if (!state.soundEnabled) { setSoundStatus("الصوت مكتوم حاليًا"); return; }
+      unlockAudio();
+      try { playStadiumAirhornBlast(0, 2.75); setSoundStatus("تنبيه الاحتياط: بوق الملعب (طويل - مرة واحدة)"); } catch (e) {}
+    }
+
+    function clearPeriodWhistleTimers() { periodWhistleTimers.forEach(id => clearTimeout(id)); periodWhistleTimers = []; }
+
+    function playFallbackWhistle(duration = 0.7) {
+      unlockAudio();
+      if (!audioCtx) return;
+      const now = audioCtx.currentTime, master = audioCtx.createGain();
+      master.gain.setValueAtTime(0.001, now); master.gain.linearRampToValueAtTime(0.55, now + 0.03);
+      master.gain.setValueAtTime(0.52, now + Math.max(0.05, duration - 0.08)); master.gain.exponentialRampToValueAtTime(0.001, now + duration);
+      const osc = audioCtx.createOscillator(); osc.type = "triangle";
+      osc.frequency.setValueAtTime(2680, now); osc.frequency.linearRampToValueAtTime(2920, now + duration * 0.55); osc.frequency.linearRampToValueAtTime(2760, now + duration);
+      const lfo = audioCtx.createOscillator(), lfoGain = audioCtx.createGain();
+      lfo.type = "sine"; lfo.frequency.setValueAtTime(34, now); lfoGain.gain.setValueAtTime(125, now);
+      lfo.connect(lfoGain); lfoGain.connect(osc.frequency);
+      osc.connect(master); master.connect(audioCtx.destination);
+      lfo.start(now); osc.start(now); lfo.stop(now + duration + 0.03); osc.stop(now + duration + 0.03);
+    }
+
+    async function probeExternalWhistle() {
+      if (resolvedWhistleSrc) return resolvedWhistleSrc;
+      for (const src of WHISTLE_CANDIDATES) {
+        try { const res = await fetch(src, { cache: "no-store" }); if (res.ok) { resolvedWhistleSrc = src; return src; } } catch (e) {}
+      }
+      return null;
+    }
+
+    function playExternalWhistleStage(maxDurationMs = null, onDone = null, statusLabel = "") {
+      if (whistlePlayer) { try { whistlePlayer.pause(); whistlePlayer.currentTime = 0; } catch (e) {} }
+      let finished = false, stopTimer = null;
+      const done = (sourceInfo) => {
+        if (finished) return; finished = true;
+        if (stopTimer) clearTimeout(stopTimer);
+        if (whistlePlayer) { try { whistlePlayer.pause(); whistlePlayer.currentTime = 0; } catch (e) {} }
+        if (sourceInfo) setSoundStatus(`${statusLabel} (${sourceInfo})`);
+        onDone?.();
+      };
+      const startWithSrc = (src) => {
+        if (!src) {
+          const sec = typeof maxDurationMs === "number" ? Math.max(0.35, maxDurationMs / 1000) : 0.7;
+          playFallbackWhistle(sec);
+          if (typeof maxDurationMs === "number" && maxDurationMs > 0) stopTimer = setTimeout(() => done("احتياطي داخلي"), maxDurationMs);
+          else done("احتياطي داخلي");
+          return;
+        }
+        if (!whistlePlayer) { whistlePlayer = new Audio(); whistlePlayer.preload = "auto"; }
+        whistlePlayer.volume = 1.0; whistlePlayer.loop = false; whistlePlayer.src = src; whistlePlayer.currentTime = 0;
+        whistlePlayer.onended = () => done(`خارجي: ${src}`);
+        whistlePlayer.onerror = () => { resolvedWhistleSrc = null; startWithSrc(null); };
+        whistlePlayer.play().then(() => { if (typeof maxDurationMs === "number" && maxDurationMs > 0) stopTimer = setTimeout(() => done(`خارجي: ${src}`), maxDurationMs); }).catch(() => { resolvedWhistleSrc = null; startWithSrc(null); });
+      };
+      if (resolvedWhistleSrc) startWithSrc(resolvedWhistleSrc);
+      else probeExternalWhistle().then(startWithSrc);
+    }
+
+    function playGoalWhistle() { if (!state.soundEnabled) return; unlockAudio(); clearPeriodWhistleTimers(); playExternalWhistleStage(null, null, "صافرة الهدف (مرة واحدة)"); }
+
+    function playPeriodEndWhistle() {
+      if (!state.soundEnabled) { setSoundStatus("الصوت مكتوم حاليًا"); return; }
+      unlockAudio(); clearPeriodWhistleTimers();
+      const stages = [{ dur: 550, gapAfter: 260 }, { dur: 1150, gapAfter: 300 }, { dur: 2100, gapAfter: 0 }];
+      const runStage = (idx) => {
+        if (idx >= stages.length) return;
+        const st = stages[idx];
+        playExternalWhistleStage(st.dur, () => { if (idx + 1 < stages.length) periodWhistleTimers.push(setTimeout(() => runStage(idx + 1), st.gapAfter)); }, `نهاية الشوط (مرحلة ${idx + 1}/3)`);
+      };
+      runStage(0);
+    }
+
+    function toggleSound() {
+      state.soundEnabled = !state.soundEnabled;
+      const btn = document.getElementById("btnSoundToggle");
+      if (btn) btn.textContent = state.soundEnabled ? "مفعّل" : "مكتوم";
+      setSoundStatus(state.soundEnabled ? "الصوت مفعّل" : "الصوت مكتوم");
+      saveState();
+    }
+
+    function getPlayerBadges(name) { const b = normalizeBadgeRecord(state.badges?.[name]); return { medal: b.medal > 0, medalCount: b.medal, yellow: b.yellow, red: b.red }; }
+    function formatBadgeSuffix(name) {
+      const b = getPlayerBadges(name), icons = [];
+      if (b.medalCount > 0) icons.push(EMOJI.medal.repeat(Math.min(b.medalCount, 5)));
+      if (b.yellow > 0) icons.push(EMOJI.yellow.repeat(b.yellow));
+      if (b.red > 0) icons.push(EMOJI.red.repeat(b.red));
+      return icons.length ? " " + icons.join(" ") : "";
+    }
+
+    function attachLongPress(el, onLongPress, onClick) {
+      if (!el) return;
+      let timer = null, triggered = false;
+      el.addEventListener("pointerdown", () => { triggered = false; clearTimeout(timer); timer = setTimeout(() => { triggered = true; onLongPress(); }, 550); });
+      const cancel = () => clearTimeout(timer);
+      el.addEventListener("pointerup", cancel);
+      el.addEventListener("pointerleave", cancel);
+      el.addEventListener("pointercancel", cancel);
+      el.addEventListener("contextmenu", (e) => { e.preventDefault(); onLongPress(); });
+      el.addEventListener("click", () => { if (triggered) { triggered = false; return; } onClick?.(); });
+    }
+
+    function openBadgeModal(name) {
+      activeBadgePlayer = name;
+      const titleEl = document.getElementById("badgeModalTitle");
+      if (titleEl) titleEl.textContent = `بطاقات — ${name}`;
+      renderBadgeModal();
+      document.getElementById("badgeModal")?.classList.add("open");
+    }
+
+    function togglePlayerBadge(type) {
+      if (!activeBadgePlayer) return;
+      recordPlayerInArchive(activeBadgePlayer);
+      const cur = normalizeBadgeRecord(state.badges?.[activeBadgePlayer]);
+      if (type === "medal") cur.medal = cur.medal > 0 ? 0 : 1;
+      if (type === "yellow") cur.yellow = (cur.yellow + 1) % 3;
+      if (type === "red") cur.red = cur.red ? 0 : 1;
+      state.badges[activeBadgePlayer] = cur;
+      archive.badges[activeBadgePlayer] = { ...cur };
+      saveArchive(); saveState();
+      renderBadgeModal();
+      if (document.getElementById("playerModal")?.classList.contains("open")) renderModalPlayers();
+      if (document.getElementById("rosterModal")?.classList.contains("open")) renderRosterList();
+      if (document.getElementById("statsModal")?.classList.contains("open")) renderStats();
+    }
+
+    function renderBadgeModal() {
+      const b = getPlayerBadges(activeBadgePlayer), box = document.getElementById("badgeOptions");
+      if (!box) return; box.innerHTML = "";
+      [{ key: "medal", label: `${EMOJI.medal} ميدالية (${b.medalCount})` }, { key: "yellow", label: `${EMOJI.yellow} صفراء (${b.yellow})` }, { key: "red", label: `${EMOJI.red} حمراء${b.red ? " ✓" : ""}` }].forEach(item => {
+        const btn = document.createElement("button"); btn.type = "button"; btn.className = "btn-time-opt"; btn.textContent = item.label;
+        btn.onclick = () => togglePlayerBadge(item.key); box.appendChild(btn);
+      });
+    }
+
+    function toggleFullscreen() { if (!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => {}); else document.exitFullscreen?.().catch(() => {}); }
+    function closeModal(id) { if (id === "statsModal") statsEditMode = false; document.getElementById(id)?.classList.remove("open"); }
+    function getSelectedPlayer(team) { return team === "orange" ? state.selectedOrange : state.selectedGreen; }
+    function setSelectedPlayer(team, name) { if (team === "orange") state.selectedOrange = name; else state.selectedGreen = name; }
+    function getTeamList(team) { return team === "orange" ? state.orangeTeam : state.greenTeam; }
+
+    function openPlayerModal(team) {
+      unlockAudio(); activeModalTeam = team; setSelectedPlayer(team, "");
+      const titleEl = document.getElementById("modalTitle");
+      if (titleEl) titleEl.textContent = team === "orange" ? `${EMOJI.orange} ORANGE TEAM — Spieler` : `${EMOJI.green} GREEN TEAM — Spieler`;
+      document.getElementById("playerModal")?.classList.add("open");
+      renderModalPlayers();
+    }
+
+    function selectScorer(name) { unlockAudio(); setSelectedPlayer(activeModalTeam, name); saveState(); renderModalPlayers(); }
+
+    function applyScorerGoal(delta) {
+      const scorer = getSelectedPlayer(activeModalTeam); if (!scorer) return;
+      recordPlayerInArchive(scorer);
+      const currentGoals = Math.max(0, Number(state.goals[scorer]) || 0);
+      const archGoals = Math.max(0, Number(archive.goals[scorer]) || 0);
+      if (delta > 0) {
+        playGoalWhistle();
+        state.goals[scorer] = currentGoals + 1;
+        archive.goals[scorer] = archGoals + 1;
+        if (activeModalTeam === "orange") state.scoreOrange += 1; else state.scoreGreen += 1;
+        setSelectedPlayer(activeModalTeam, ""); saveArchive(); saveState(); renderMainView(); closeModal("playerModal"); return;
+      }
+      if (delta < 0 && currentGoals > 0) {
+        state.goals[scorer] = currentGoals - 1;
+        archive.goals[scorer] = Math.max(0, archGoals - 1);
+        if (activeModalTeam === "orange") state.scoreOrange = Math.max(0, state.scoreOrange - 1); else state.scoreGreen = Math.max(0, state.scoreGreen - 1);
+        setSelectedPlayer(activeModalTeam, ""); saveArchive(); saveState(); renderMainView(); renderModalPlayers();
+      }
+    }
+
+    function addPlayerFromModal() {
+      const input = document.getElementById("modalPlayerInput"), name = (input?.value || "").trim(); if (!name) return;
+      const teamList = getTeamList(activeModalTeam); if (!teamList.includes(name)) teamList.push(name);
+      if (!state.roster.includes(name)) state.roster.push(name);
+      recordPlayerInArchive(name); setSelectedPlayer(activeModalTeam, name); input.value = "";
+      saveState(); renderModalPlayers(); renderSubRotation();
+      if (document.getElementById("statsModal")?.classList.contains("open")) renderStats();
+    }
+
+    function deletePlayerFromTeam(name) {
+      state.orangeTeam = state.orangeTeam.filter(p => p !== name); state.greenTeam = state.greenTeam.filter(p => p !== name);
+      if (state.selectedOrange === name) state.selectedOrange = ""; if (state.selectedGreen === name) state.selectedGreen = "";
+      saveState(); renderModalPlayers(); renderSubRotation();
+    }
+
+    function renderModalPlayers() {
+      const teamList = getTeamList(activeModalTeam), selected = getSelectedPlayer(activeModalTeam), goals = selected ? (state.goals[selected] || 0) : 0;
+      const plusBtn = document.getElementById("btnGoalPlus"), minusBtn = document.getElementById("btnGoalMinus");
+      if (plusBtn) plusBtn.disabled = !selected;
+      if (minusBtn) minusBtn.disabled = !selected || goals <= 0;
+      const listEl = document.getElementById("modalPlayersList");
+      if (!listEl) return;
+      listEl.classList.remove("team-orange", "team-green"); listEl.classList.add(activeModalTeam === "orange" ? "team-orange" : "team-green"); listEl.innerHTML = "";
+      teamList.forEach(name => {
+        const chip = document.createElement("div"); chip.className = "player-chip";
+        const selBtn = document.createElement("button"); selBtn.type = "button"; selBtn.className = `chip-select ${selected === name ? "active" : ""}`; selBtn.textContent = name;
+        attachLongPress(selBtn, () => openBadgeModal(name), () => selectScorer(name));
+        const delBtn = document.createElement("button"); delBtn.type = "button"; delBtn.className = "chip-del"; delBtn.textContent = "×"; delBtn.onclick = () => deletePlayerFromTeam(name);
+        chip.append(selBtn, delBtn); listEl.appendChild(chip);
+      });
+    }
+
+    function openRosterModal() { document.getElementById("rosterModal")?.classList.add("open"); renderRosterList(); }
+    function addRosterNames() {
+      const input = document.getElementById("rosterInput"), raw = (input?.value || "").trim(); if (!raw) return;
+      raw.split(/[,،\n]+/).map(s => s.trim()).filter(Boolean).forEach(n => { if (!state.roster.includes(n)) state.roster.push(n); recordPlayerInArchive(n); });
+      input.value = ""; saveState(); renderRosterList();
+      if (document.getElementById("statsModal")?.classList.contains("open")) renderStats();
+    }
+
+    function removeRosterName(name) {
+      state.roster = state.roster.filter(p => p !== name); state.orangeTeam = state.orangeTeam.filter(p => p !== name); state.greenTeam = state.greenTeam.filter(p => p !== name);
+      if (state.selectedOrange === name) state.selectedOrange = ""; if (state.selectedGreen === name) state.selectedGreen = "";
+      saveState(); renderRosterList(); renderSubRotation();
+    }
+
+    function renderRosterList() {
+      const el = document.getElementById("rosterList");
+      if (!el) return;
+      el.classList.remove("team-orange", "team-green"); el.innerHTML = "";
+      state.roster.forEach(name => {
+        const chip = document.createElement("div"); chip.className = "player-chip";
+        const label = document.createElement("button"); label.type = "button"; label.className = "chip-select"; label.textContent = `${name}${formatBadgeSuffix(name)}`;
+        attachLongPress(label, () => openBadgeModal(name));
+        const del = document.createElement("button"); del.type = "button"; del.className = "chip-del"; del.textContent = "×"; del.onclick = () => removeRosterName(name);
+        chip.append(label, del); el.appendChild(chip);
+      });
+    }
+
+    function saveWeeklyPreset() { try { localStorage.setItem(PRESET_KEY, JSON.stringify(state.roster)); alert("تم حفظ القائمة الأسبوعية."); } catch (e) {} }
+    function loadWeeklyPreset() { try { const raw = localStorage.getItem(PRESET_KEY); if (!raw) return alert("لا توجد قائمة أسبوعية محفوظة."); const list = JSON.parse(raw); if (Array.isArray(list)) { state.roster = list; saveState(); renderRosterList(); } } catch (e) {} }
+    function clearGoalsOnly() { state.goals = {}; state.badges = {}; state.scoreOrange = 0; state.scoreGreen = 0; saveState(); renderMainView(); }
+
+    function splitAndOpenModal() {
+      const list = [...state.roster];
+      for (let i = list.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [list[i], list[j]] = [list[j], list[i]];
+      }
+      const mid = Math.ceil(list.length / 2);
+      state.orangeTeam = list.slice(0, mid);
+      state.greenTeam = list.slice(mid);
+      swapPick = null;
+      resetSubRotation();
+      saveState();
+      renderSubRotation();
+      openExistingSplitModal();
+    }
+
+    function openExistingSplitModal() {
+      renderSplitModal();
+      document.getElementById("splitModal")?.classList.add("open");
+    }
+
+    function renderSplitModal() {
+      const oBox = document.getElementById("splitOrangeCells");
+      const gBox = document.getElementById("splitGreenCells");
+      if (!oBox || !gBox) return;
+      oBox.innerHTML = "";
+      gBox.innerHTML = "";
+
+      const makeCell = (team, name) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `split-cell ${team}-cell ${swapPick && swapPick.team === team && swapPick.name === name ? "swap-picked" : ""}`;
+        btn.textContent = name;
+        btn.onclick = () => {
+          if (!swapPick) { swapPick = { team, name }; renderSplitModal(); return; }
+          if (swapPick.team === team && swapPick.name === name) { swapPick = null; renderSplitModal(); return; }
+          const fromList = swapPick.team === "orange" ? state.orangeTeam : state.greenTeam;
+          const toList = team === "orange" ? state.orangeTeam : state.greenTeam;
+          const i1 = fromList.indexOf(swapPick.name);
+          const i2 = toList.indexOf(name);
+          if (i1 !== -1 && i2 !== -1) [fromList[i1], toList[i2]] = [toList[i2], fromList[i1]];
+          swapPick = null;
+          saveState(); renderSubRotation(); renderSplitModal();
+        };
+        return btn;
+      };
+
+      state.orangeTeam.forEach(p => oBox.appendChild(makeCell("orange", p)));
+      state.greenTeam.forEach(p => gBox.appendChild(makeCell("green", p)));
+    }
+
+    function syncStatsLockButton() { const btn = document.getElementById("btnStatsLock"); if (!btn) return; btn.textContent = statsLocked ? "Locked" : "Unlocked"; btn.classList.toggle("locked", statsLocked); btn.classList.toggle("unlocked", !statsLocked); }
+    function syncStatsEditButton() { const btn = document.getElementById("btnStatsEdit"); if (!btn) return; btn.textContent = statsEditMode ? "Fertig" : "Bearbeiten"; btn.classList.toggle("active", statsEditMode); }
+    function syncStatsAddBarVisibility() { const bar = document.getElementById("statsAddBar"); if (!bar) return; bar.style.display = !statsLocked ? "grid" : "none"; }
+    function showStatsModalNow() { statsEditMode = false; syncStatsLockButton(); syncStatsEditButton(); syncStatsAddBarVisibility(); renderStats(); document.getElementById("statsModal")?.classList.add("open"); }
+    function openStatsModal() { if (statsLocked) { requestPinUnlock(() => { statsLocked = false; showStatsModalNow(); }); return; } showStatsModalNow(); }
+    function toggleStatsLock() { if (!statsLocked) { statsLocked = true; statsEditMode = false; syncStatsLockButton(); syncStatsEditButton(); syncStatsAddBarVisibility(); renderStats(); return; } requestPinUnlock(() => { statsLocked = false; syncStatsLockButton(); syncStatsAddBarVisibility(); renderStats(); }); }
+    function toggleStatsEditMode() { if (statsLocked) { requestPinUnlock(() => { statsLocked = false; statsEditMode = true; syncStatsLockButton(); syncStatsEditButton(); syncStatsAddBarVisibility(); renderStats(); }); return; } statsEditMode = !statsEditMode; syncStatsEditButton(); renderStats(); }
+
+    function addPlayerFromStatsRow() {
+      if (statsLocked) { requestPinUnlock(() => { statsLocked = false; syncStatsLockButton(); syncStatsAddBarVisibility(); addPlayerFromStatsRow(); }); return; }
+      const nameEl = document.getElementById("newStatName"), medalEl = document.getElementById("newStatMedal"), yellowEl = document.getElementById("newStatYellow"), redEl = document.getElementById("newStatRed"), goalsEl = document.getElementById("newStatGoals");
+      const name = (nameEl?.value || "").trim(); if (!name) { nameEl?.focus(); return; }
+      const medal = Math.max(0, Math.floor(Number(medalEl?.value) || 0)), yellow = Math.max(0, Math.min(2, Math.floor(Number(yellowEl?.value) || 0))), red = Math.max(0, Math.min(1, Math.floor(Number(redEl?.value) || 0))), goals = Math.max(0, Math.floor(Number(goalsEl?.value) || 0));
+      recordPlayerInArchive(name);
+      const curBadge = normalizeBadgeRecord(archive.badges[name]);
+      archive.badges[name] = { medal: curBadge.medal + medal, yellow: Math.min(2, curBadge.yellow + yellow), red: (curBadge.red || red) ? 1 : 0 };
+      archive.goals[name] = Math.max(0, Number(archive.goals[name]) || 0) + goals;
+      state.badges[name] = { ...archive.badges[name] };
+      saveArchive(); saveState();
+      nameEl.value = ""; medalEl.value = "0"; yellowEl.value = "0"; redEl.value = "0"; goalsEl.value = "0"; nameEl.focus();
+      renderStats();
+    }
+
+    function renamePlayerEverywhere(oldName, newName) {
+      const clean = newName.trim(); if (!clean || clean === oldName) return;
+      const rep = (arr) => arr.map(p => (p === oldName ? clean : p));
+      state.roster = rep(state.roster); state.orangeTeam = rep(state.orangeTeam); state.greenTeam = rep(state.greenTeam);
+      if (state.selectedOrange === oldName) state.selectedOrange = clean; if (state.selectedGreen === oldName) state.selectedGreen = clean;
+      if (Object.prototype.hasOwnProperty.call(state.goals, oldName)) { state.goals[clean] = (state.goals[clean] || 0) + state.goals[oldName]; delete state.goals[oldName]; }
+      if (Object.prototype.hasOwnProperty.call(state.badges, oldName)) { state.badges[clean] = state.badges[oldName]; delete state.badges[oldName]; }
+      if (Object.prototype.hasOwnProperty.call(archive.goals, oldName)) { archive.goals[clean] = (archive.goals[clean] || 0) + archive.goals[oldName]; delete archive.goals[oldName]; }
+      if (Object.prototype.hasOwnProperty.call(archive.badges, oldName)) { archive.badges[clean] = archive.badges[oldName]; delete archive.badges[oldName]; }
+      archive.order = archive.order.map(p => (p === oldName ? clean : p)); statsOrder = statsOrder.map(p => (p === oldName ? clean : p));
+      saveArchive(); saveState(); renderMainView(); renderStats();
+    }
+
+    function deletePlayerFromArchive(name) { delete archive.goals[name]; delete archive.badges[name]; archive.order = archive.order.filter(p => p !== name); statsOrder = statsOrder.filter(p => p !== name); saveArchive(); renderStats(); }
+    function movePlayerInStatsOrder(name, direction) { const idx = statsOrder.indexOf(name), target = idx + direction; if (idx === -1 || target < 0 || target >= statsOrder.length) return; [statsOrder[idx], statsOrder[target]] = [statsOrder[target], statsOrder[idx]]; archive.order = [...statsOrder]; saveArchive(); renderStats(); }
+    function adjustPlayerGoalFromStats(name, delta, setZero = false) { recordPlayerInArchive(name); const cur = Math.max(0, Number(archive.goals[name]) || 0); archive.goals[name] = setZero ? 0 : Math.max(0, cur + delta); saveArchive(); renderStats(); }
+    function adjustPlayerBadgeFromStats(name, type, delta) {
+      recordPlayerInArchive(name); const cur = normalizeBadgeRecord(archive.badges[name]);
+      if (type === "medal") cur.medal = Math.max(0, cur.medal + delta);
+      if (type === "yellow") cur.yellow = Math.max(0, Math.min(2, cur.yellow + delta));
+      if (type === "red") cur.red = delta < 0 ? 0 : (cur.red ? 0 : 1);
+      archive.badges[name] = cur; state.badges[name] = { ...cur };
+      saveArchive(); saveState(); renderStats();
+    }
+
+    function renderStats() {
+      const tbody = document.getElementById("statsBody"); if (!tbody) return;
+      const allNames = Array.from(new Set([...archive.order, ...Object.keys(archive.goals || {}), ...Object.keys(archive.badges || {})]));
+      statsOrder = allNames; tbody.innerHTML = "";
+      const maxGoals = Math.max(0, ...allNames.map(n => Number(archive.goals?.[n]) || 0));
+      const canEdit = !statsLocked && statsEditMode;
+
+      allNames.forEach((name, idx) => {
+        const tr = document.createElement("tr"), b = normalizeBadgeRecord(archive.badges?.[name]), g = Math.max(0, Number(archive.goals?.[name]) || 0);
+        const tdName = document.createElement("td");
+        if (canEdit) {
+          const box = document.createElement("div"); box.className = "edit-cell-box";
+          const inp = document.createElement("input"); inp.className = "edit-name-input"; inp.value = name;
+          const okBtn = document.createElement("button"); okBtn.type = "button"; okBtn.className = "btn-mini btn-mini-ok"; okBtn.textContent = "✓"; okBtn.onclick = () => renamePlayerEverywhere(name, inp.value);
+          const upBtn = document.createElement("button"); upBtn.type = "button"; upBtn.className = "btn-mini btn-mini-move"; upBtn.textContent = "↑"; upBtn.disabled = idx === 0; upBtn.onclick = () => movePlayerInStatsOrder(name, -1);
+          const dnBtn = document.createElement("button"); dnBtn.type = "button"; dnBtn.className = "btn-mini btn-mini-move"; dnBtn.textContent = "↓"; dnBtn.disabled = idx === allNames.length - 1; dnBtn.onclick = () => movePlayerInStatsOrder(name, 1);
+          const delBtn = document.createElement("button"); delBtn.type = "button"; delBtn.className = "btn-mini btn-mini-minus"; delBtn.textContent = "×"; delBtn.onclick = () => deletePlayerFromArchive(name);
+          box.append(inp, okBtn, upBtn, dnBtn, delBtn); tdName.appendChild(box);
+        } else { tdName.textContent = name; }
+
+        const makeMetricCell = (val, cls, onPlus, onMinus, onZero) => {
+          const td = document.createElement("td"); if (cls) td.className = cls;
+          if (!canEdit) { td.textContent = String(val); return td; }
+          const box = document.createElement("div"); box.className = "edit-cell-box";
+          const minus = document.createElement("button"); minus.type = "button"; minus.className = "btn-mini btn-mini-minus"; minus.textContent = "-"; minus.onclick = onMinus;
+          const span = document.createElement("span"); span.textContent = String(val);
+          const plus = document.createElement("button"); plus.type = "button"; plus.className = "btn-mini btn-mini-plus"; plus.textContent = "+"; plus.onclick = onPlus;
+          const zero = document.createElement("button"); zero.type = "button"; zero.className = "btn-mini btn-mini-zero"; zero.textContent = "0"; zero.onclick = onZero;
+          box.append(minus, span, plus, zero); td.appendChild(box); return td;
+        };
+
+        const tdMedal = makeMetricCell(b.medal, b.medal > 0 ? "cell-medal" : "", () => adjustPlayerBadgeFromStats(name, "medal", 1), () => adjustPlayerBadgeFromStats(name, "medal", -1), () => { archive.badges[name] = { ...b, medal: 0 }; saveArchive(); renderStats(); });
+        const tdYellow = makeMetricCell(b.yellow, b.yellow > 0 ? "cell-yellow" : "", () => adjustPlayerBadgeFromStats(name, "yellow", 1), () => adjustPlayerBadgeFromStats(name, "yellow", -1), () => { archive.badges[name] = { ...b, yellow: 0 }; saveArchive(); renderStats(); });
+        const tdRed = makeMetricCell(b.red, b.red > 0 ? "cell-red" : "", () => adjustPlayerBadgeFromStats(name, "red", 1), () => adjustPlayerBadgeFromStats(name, "red", -1), () => { archive.badges[name] = { ...b, red: 0 }; saveArchive(); renderStats(); });
+        const tdGoals = makeMetricCell(g, maxGoals > 0 && g === maxGoals ? "top-goals" : "", () => adjustPlayerGoalFromStats(name, 1), () => adjustPlayerGoalFromStats(name, -1), () => adjustPlayerGoalFromStats(name, 0, true));
+        tr.append(tdName, tdMedal, tdYellow, tdRed, tdGoals); tbody.appendChild(tr);
+      });
+    }
+
+    function buildWhatsAppReportText() {
+      const now = new Date();
+      const dateStr = `${String(now.getDate()).padStart(2, "0")}-${String(now.getMonth() + 1).padStart(2, "0")}-${now.getFullYear()} ${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
+      const oScore = Math.max(0, Number(state.scoreOrange) || 0), gScore = Math.max(0, Number(state.scoreGreen) || 0);
+      const status = oScore > gScore ? `${EMOJI.orange} Orange hat gewonnen!` : (gScore > oScore ? `${EMOJI.green} Green hat gewonnen!` : "Unentschieden!");
+      const formatTeamLines = (team) => !team.length ? "- Keine Spieler" : team.map(p => {
+        const matchGoals = Math.max(0, Number(state.goals?.[p]) || 0);
+        return `- ${p}${formatBadgeSuffix(p)}${matchGoals > 0 ? " " + EMOJI.ball.repeat(matchGoals) : ""}`;
+      }).join("\n");
+
+      return [
+        "*FC - MarSom Match Report*", "", `*Datum:* ${dateStr}`,
+        `*Ergebnis:* ${EMOJI.orange} Orange ${oScore} : ${gScore} Green ${EMOJI.green}`, `*Status:* ${status}`, "",
+        `${EMOJI.orange} *DAS ORANGE TEAM:*`, formatTeamLines(state.orangeTeam), "",
+        `${EMOJI.green} *DAS GREEN TEAM:*`, formatTeamLines(state.greenTeam), "",
+        "Hallo zusammen, vielen Dank für dieses tolle Spiel. Bitte beachtet unsere Regeln:",
+        "*1. Fairplay:* Keine Gewalt, Sicherheit für alle.",
+        "*2. Pünktlichkeit:* Bitte pünktlich zur vereinbarten Zeit erscheinen.",
+        "*3. Umfrage:* Startet Samstag ab 13:00 Uhr (max. 14 Spieler).",
+        "*4. Trikots:* Bitte nach dem Spiel abgeben.",
+        "*5. Sauberkeit:* Platz sauber hinterlassen.",
+        `*6. Hallenregeln:* ${EMOJI.pc} Schiedsrichter, ${EMOJI.yellow} Gelb, ${EMOJI.red} Rot (2 Gelb = Sperre), ${EMOJI.medal} Medaille (5 = Geschenk).`,
+        "", "Mit freundlichen Grüßen,", "*FC-MarSom*"
+      ].join("\n");
+    }
+
+    async function copyWhatsAppReport() {
+      const text = buildWhatsAppReportText();
+      try { await navigator.clipboard.writeText(text); alert("تم نسخ التقرير كاملاً إلى الحافظة."); }
+      catch (e) {
+        const ta = document.createElement("textarea"); ta.value = text; document.body.appendChild(ta); ta.select(); document.execCommand("copy"); document.body.removeChild(ta);
+        alert("تم نسخ التقرير كاملاً إلى الحافظة.");
+      }
+    }
+
+    async function sendWhatsAppReport() {
+      const text = buildWhatsAppReportText();
+      try { await navigator.clipboard.writeText(text); } catch (e) {}
+      const encoded = encodeURIComponent(text);
+      const url = encoded.length <= 1800 ? `https://wa.me/?text=${encoded}` : "https://wa.me/";
+      window.open(url, "_blank", "noopener,noreferrer");
+      if (encoded.length > 1800) alert("التقرير طويل؛ تم نسخه كاملاً إلى الحافظة. افتح محادثة واتساب واضغط لصق (Paste).");
+    }
+
+    function toggleTimer() { unlockAudio(); state.running = !state.running; if (state.running) startTimerInterval(); else stopTimerInterval(); saveState(); renderTimer(); }
+    function startTimerInterval() {
+      stopTimerInterval();
+      timerInterval = setInterval(() => {
+        if (!state.running) return;
+        if (state.remainingSeconds > 0) { state.remainingSeconds -= 1; if (state.remainingSeconds === 0) { state.running = false; stopTimerInterval(); playPeriodEndWhistle(); } }
+        if (hasOrangeSub() && !state.subOrangePending) { if (state.subOrangeRemaining > 0) state.subOrangeRemaining -= 1; if (state.subOrangeRemaining === 0) { state.subOrangePending = true; playSubRotationAlarm(); } }
+        if (hasGreenSub() && !state.subGreenPending) { if (state.subGreenRemaining > 0) state.subGreenRemaining -= 1; if (state.subGreenRemaining === 0) { state.subGreenPending = true; playSubRotationAlarm(); } }
+        saveState(); renderTimer(); renderSubRotation();
+      }, 1000);
+    }
+    function stopTimerInterval() { if (timerInterval) { clearInterval(timerInterval); timerInterval = null; } }
+
+    function openTimeModal() {
+      unlockAudio(); const box = document.getElementById("timeOptions"); if (!box) return; box.innerHTML = "";
+      DURATIONS.forEach(mins => {
+        const btn = document.createElement("button"); btn.type = "button"; btn.className = `btn-time-opt ${state.matchMinutes === mins ? "active" : ""}`; btn.textContent = `${mins} دقيقة`;
+        btn.onclick = () => { state.running = false; stopTimerInterval(); state.matchMinutes = mins; state.remainingSeconds = mins * 60; saveState(); renderTimer(); closeModal("timeModal"); };
+        box.appendChild(btn);
+      });
+      const toggleBtn = document.getElementById("btnSoundToggle"); if (toggleBtn) toggleBtn.textContent = state.soundEnabled ? "مفعّل" : "مكتوم";
+      document.getElementById("timeModal")?.classList.add("open");
+    }
+
+    function resetMatch() {
+      state.running = false; stopTimerInterval(); clearPeriodWhistleTimers();
+      state.scoreOrange = 0; state.scoreGreen = 0; state.selectedOrange = ""; state.selectedGreen = "";
+      state.goals = {}; state.badges = {};
+      state.remainingSeconds = (DURATIONS.includes(state.matchMinutes) ? state.matchMinutes : 15) * 60;
+      resetSubRotation(); saveState(); renderMainView();
+    }
+
+    function renderScores() {
+      const oEl = document.getElementById("scoreOrange"), gEl = document.getElementById("scoreGreen");
+      if (oEl) { oEl.textContent = String(Math.max(0, Number(state.scoreOrange) || 0)); oEl.classList.toggle("digits-2", oEl.textContent.length === 2); oEl.classList.toggle("digits-3", oEl.textContent.length >= 3); }
+      if (gEl) { gEl.textContent = String(Math.max(0, Number(state.scoreGreen) || 0)); gEl.classList.toggle("digits-2", gEl.textContent.length === 2); gEl.classList.toggle("digits-3", gEl.textContent.length >= 3); }
+    }
+
+    function renderTimer() {
+      const el = document.getElementById("liveTimer"), btn = document.getElementById("toggleTimerBtn");
+      if (el) el.textContent = formatTime(state.remainingSeconds);
+      if (btn) { btn.textContent = state.running ? "Pause" : "Start / Pause"; btn.classList.toggle("running", Boolean(state.running)); }
+    }
+
+    function renderMainView() { renderScores(); renderTimer(); renderSubRotation(); }
+
+    function bindEvents() {
+      document.getElementById("btnFullscreen")?.addEventListener("click", toggleFullscreen);
+      document.getElementById("btnSubOrangeStart")?.addEventListener("click", () => confirmSubRotation("orange"));
+      document.getElementById("btnSubGreenStart")?.addEventListener("click", () => confirmSubRotation("green"));
+      document.getElementById("btnTeamOrange")?.addEventListener("click", () => openPlayerModal("orange"));
+      document.getElementById("btnTeamGreen")?.addEventListener("click", () => openPlayerModal("green"));
+      document.getElementById("toggleTimerBtn")?.addEventListener("click", toggleTimer);
+      document.getElementById("btnOpenRoster")?.addEventListener("click", openRosterModal);
+      document.getElementById("btnSendWhatsApp")?.addEventListener("click", sendWhatsAppReport);
+      document.getElementById("btnOpenStats")?.addEventListener("click", openStatsModal);
+      document.getElementById("btnResetMatch")?.addEventListener("click", resetMatch);
+
+      document.getElementById("btnGoalMinus")?.addEventListener("click", () => applyScorerGoal(-1));
+      document.getElementById("btnGoalPlus")?.addEventListener("click", () => applyScorerGoal(1));
+      document.getElementById("btnAddPlayerModal")?.addEventListener("click", addPlayerFromModal);
+      document.getElementById("modalPlayerInput")?.addEventListener("keydown", (e) => { if (e.key === "Enter") addPlayerFromModal(); });
+
+      document.getElementById("btnViewSplit")?.addEventListener("click", openExistingSplitModal);
+      document.getElementById("btnSplitTeams")?.addEventListener("click", splitAndOpenModal);
+      document.getElementById("btnResplitTeams")?.addEventListener("click", splitAndOpenModal);
+      document.getElementById("btnSavePreset")?.addEventListener("click", saveWeeklyPreset);
+      document.getElementById("btnLoadPreset")?.addEventListener("click", loadWeeklyPreset);
+      document.getElementById("btnClearGoals")?.addEventListener("click", clearGoalsOnly);
+      document.getElementById("btnCopyReport")?.addEventListener("click", copyWhatsAppReport);
+      document.getElementById("btnAddRoster")?.addEventListener("click", addRosterNames);
+      document.getElementById("rosterInput")?.addEventListener("keydown", (e) => { if (e.key === "Enter") addRosterNames(); });
+
+      document.getElementById("btnStatsAdd")?.addEventListener("click", addPlayerFromStatsRow);
+      document.getElementById("btnStatsEdit")?.addEventListener("click", toggleStatsEditMode);
+      document.getElementById("btnStatsLock")?.addEventListener("click", toggleStatsLock);
+      document.getElementById("btnPinSubmit")?.addEventListener("click", submitPinModal);
+      document.getElementById("pinInput")?.addEventListener("keydown", (e) => { if (e.key === "Enter") submitPinModal(); });
+
+      document.getElementById("btnTestGoalWhistle")?.addEventListener("click", playGoalWhistle);
+      document.getElementById("btnTestEndWhistle")?.addEventListener("click", playPeriodEndWhistle);
+      document.getElementById("btnTestSubAlarm")?.addEventListener("click", playSubRotationAlarm);
+      document.getElementById("btnSoundToggle")?.addEventListener("click", toggleSound);
+
+      document.querySelectorAll("[data-close]").forEach(btn => {
+        btn.addEventListener("click", () => closeModal(btn.getAttribute("data-close")));
+      });
+      document.querySelectorAll("[data-cancel-pin]").forEach(btn => {
+        btn.addEventListener("click", cancelPinModal);
+      });
+      document.querySelectorAll(".modal-backdrop").forEach(backdrop => {
+        backdrop.addEventListener("click", (e) => {
+          if (e.target !== backdrop) return;
+          if (backdrop.id === "pinModal") cancelPinModal();
+          else closeModal(backdrop.id);
+        });
+      });
+
+      attachLongPress(document.getElementById("clockBox"), openTimeModal, toggleTimer);
+      setupSubTimeLongPress(document.getElementById("subOrangeTime"), "orange");
+      setupSubTimeLongPress(document.getElementById("subGreenTime"), "green");
+    }
+
+    function init() {
+      loadArchive();
+      loadState();
+      bindEvents();
+      renderMainView();
+      if (state.running) startTimerInterval();
+      pullCloudSync();
+      setInterval(pullCloudSync, 4000);
+    }
+
+    window.addEventListener("DOMContentLoaded", init);
+  </script>
+</body>
+</html>
