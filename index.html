@@ -22,7 +22,7 @@
       --green: #00FF00;
       --accent: #5f9ea0;
       --text: #ffffff;
-      --score-font: 'Anton', 'Oswald', 'Impact', 'Arial Narrow', sans-serif;
+      --score-font: 'Oswald', 'Anton', 'Impact', 'Arial Narrow', sans-serif;
     }
 
     *, *::before, *::after {
@@ -186,7 +186,7 @@
     .score-box {
       background: transparent;
       border: none;
-      padding: 0 4px;
+      padding: 8px 12px;
       flex: 1;
       width: 100%;
       min-height: 0;
@@ -194,33 +194,36 @@
       align-items: center;
       justify-content: center;
       font-family: var(--score-font);
-      font-size: clamp(240px, 82dvh, 1120px);
-      font-weight: 900;
-      line-height: 0.72;
+      font-size: clamp(190px, 64dvh, 820px);
+      font-weight: 700;
+      line-height: 0.86;
       letter-spacing: -0.02em;
-      font-stretch: ultra-condensed;
       font-variant-numeric: tabular-nums;
-      transform: scaleY(1.12);
-      transform-origin: center center;
+      transform: none;
       white-space: nowrap;
       overflow: hidden;
       user-select: none;
     }
 
     .score-box.digits-2 {
-      font-size: clamp(190px, 68dvh, 820px);
-      letter-spacing: -0.04em;
-      transform: scaleY(1.1);
+      font-size: clamp(150px, 50dvh, 620px);
+      letter-spacing: -0.03em;
     }
 
     .score-box.digits-3 {
-      font-size: clamp(140px, 52dvh, 620px);
-      letter-spacing: -0.05em;
-      transform: scaleY(1.06);
+      font-size: clamp(115px, 38dvh, 460px);
+      letter-spacing: -0.04em;
     }
 
-    .orange-score { color: var(--orange); }
-    .green-score { color: var(--green); }
+    .orange-score {
+      color: var(--orange);
+      text-shadow: 0 0 28px rgba(255, 95, 31, 0.18);
+    }
+
+    .green-score {
+      color: var(--green);
+      text-shadow: 0 0 28px rgba(0, 255, 0, 0.14);
+    }
 
     .center-panel {
       background: var(--card);
@@ -475,7 +478,7 @@
       .club-header { grid-template-columns: minmax(0, 1fr) 144px minmax(0, 1fr); gap: 4px; }
       .arena-grid { grid-template-columns: minmax(0, 1fr) 144px minmax(0, 1fr); gap: 4px; }
       .team-header-btn { font-size: 13px; letter-spacing: 0; padding: 5px 4px; }
-      .score-box { font-size: clamp(180px, 56dvh, 480px); transform: scaleY(1.06); }
+      .score-box { font-size: clamp(140px, 46dvh, 420px); }
       .players-list, .split-columns { grid-template-columns: 1fr; }
       .badge-options { grid-template-columns: 1fr; }
       .stats-add-bar { grid-template-columns: repeat(2, 1fr); }
