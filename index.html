@@ -577,6 +577,7 @@
     .stats-table td { border: 1px solid #334155; padding: 9px 8px; text-align: center; font-size: 16px; font-weight: 800; color: #e2e8f0; }
     .stats-table td.top-goals { color: #00FF00; font-weight: 900; }
     .stats-table td.cell-medal { background: #d97706; color: #ffffff; font-weight: 900; }
+    .stats-table td.cell-crown { background: #b45309; color: #fef08a; font-weight: 900; }
     .stats-table td.cell-yellow { background: #facc15; color: #090a0d; font-weight: 900; }
     .stats-table td.cell-red { background: #b91c1c; color: #ffffff; font-weight: 900; }
 
@@ -894,6 +895,7 @@
       medal: String.fromCodePoint(0x1F3C5),
       yellow: String.fromCodePoint(0x1F7E8),
       red: String.fromCodePoint(0x1F7E5),
+      crown: String.fromCodePoint(0x1F451),
       pc: String.fromCodePoint(0x1F5A5)
     };
 
@@ -907,7 +909,7 @@
     let archive = { goals: {}, badges: {}, order: [] };
     let state = {
       scoreOrange: 0, scoreGreen: 0, selectedOrange: "", selectedGreen: "",
-      roster: [], orangeTeam: [], greenTeam: [], goals: {}, badges: {},
+      roster: [], orangeTeam: [], greenTeam: [], goals: {}, badges: {}, matchBadges: {},
       matchMinutes: 15, remainingSeconds: 15 * 60, running: false, soundEnabled: true,
       subOrangeMinutes: 10, subGreenMinutes: 10, subOrangeIdx: 0, subGreenIdx: 0,
       subOrangeRemaining: 10 * 60, subGreenRemaining: 10 * 60,
@@ -937,6 +939,7 @@
             greenTeam: state.greenTeam,
             goals: state.goals,
             badges: state.badges,
+            matchBadges: state.matchBadges,
             matchMinutes: state.matchMinutes,
             subOrangeMinutes: state.subOrangeMinutes,
             subGreenMinutes: state.subGreenMinutes
@@ -974,15 +977,20 @@
             badges: data.archive.badges || {},
             order: Array.isArray(data.archive.order) ? data.archive.order : []
           };
+          Object.keys(archive.badges || {}).forEach(name => {
+            archive.badges[name] = normalizeBadgeRecord(archive.badges[name]);
+          });
           try { localStorage.setItem(ARCHIVE_KEY, JSON.stringify(archive)); } catch (e) {}
         }
 
         if (data.state && typeof data.state === "object") {
           const prevGoals = state.goals || {};
+          const prevMatchBadges = state.matchBadges || {};
           state = {
             ...state,
             ...data.state,
             goals: data.state.goals && typeof data.state.goals === "object" ? data.state.goals : prevGoals,
+            matchBadges: data.state.matchBadges && typeof data.state.matchBadges === "object" ? data.state.matchBadges : prevMatchBadges,
             remainingSeconds: state.running ? state.remainingSeconds : (data.state.matchMinutes || state.matchMinutes) * 60
           };
           try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
@@ -1000,8 +1008,30 @@
 
     function normalizeBadgeRecord(b) {
       const rec = b && typeof b === "object" ? b : {};
-      const medalCount = typeof rec.medal === "number" ? Math.max(0, Math.floor(rec.medal)) : (rec.medal ? 1 : 0);
-      return { medal: medalCount, yellow: Math.max(0, Number(rec.yellow) || 0), red: Math.max(0, Number(rec.red) || 0) };
+      let medal = typeof rec.medal === "number" ? Math.max(0, Math.floor(rec.medal)) : (rec.medal ? 1 : 0);
+      let yellow = Math.max(0, Math.floor(Number(rec.yellow) || 0));
+      let red = Math.max(0, Math.floor(Number(rec.red) || 0));
+      if (yellow >= 2) {
+        red = Math.min(1, red + Math.floor(yellow / 2));
+        yellow = yellow % 2;
+      }
+      return { medal, yellow, red };
+    }
+
+    function applyDisciplineRules(rec, type, delta = 1) {
+      const cur = normalizeBadgeRecord(rec);
+      if (type === "medal") {
+        cur.medal = Math.max(0, cur.medal + delta);
+      } else if (type === "yellow") {
+        cur.yellow = Math.max(0, cur.yellow + delta);
+        if (cur.yellow >= 2) {
+          cur.red = 1;
+          cur.yellow = 0;
+        }
+      } else if (type === "red") {
+        cur.red = delta < 0 ? 0 : (cur.red ? 0 : 1);
+      }
+      return cur;
     }
 
     function saveArchive() { try { localStorage.setItem(ARCHIVE_KEY, JSON.stringify(archive)); } catch (e) {} scheduleCloudPush(); }
@@ -1124,6 +1154,7 @@
         if (!Array.isArray(state.greenTeam)) state.greenTeam = [];
         if (!state.goals || typeof state.goals !== "object") state.goals = {};
         if (!state.badges || typeof state.badges !== "object") state.badges = {};
+        if (!state.matchBadges || typeof state.matchBadges !== "object") state.matchBadges = {};
         if (!SUB_DURATIONS.includes(state.subOrangeMinutes)) state.subOrangeMinutes = 10;
         if (!SUB_DURATIONS.includes(state.subGreenMinutes)) state.subGreenMinutes = 10;
       } catch (e) {}
@@ -1243,16 +1274,16 @@
       saveState();
     }
 
-    function getPlayerBadges(name) {
-      const b = normalizeBadgeRecord(archive.badges?.[name] || state.badges?.[name]);
-      return { medal: b.medal > 0, medalCount: b.medal, yellow: b.yellow, red: b.red };
+    function getArchiveBadges(name) {
+      return normalizeBadgeRecord(archive.badges?.[name]);
     }
 
-    function formatBadgeSuffix(name) {
-      const b = getPlayerBadges(name), icons = [];
-      if (b.medalCount > 0) icons.push(EMOJI.medal.repeat(Math.min(b.medalCount, 5)));
+    function formatMatchBadgeSuffix(name) {
+      const b = normalizeBadgeRecord(state.matchBadges?.[name]);
+      const icons = [];
+      if (b.medal > 0) icons.push(EMOJI.medal.repeat(Math.min(b.medal, 5)));
       if (b.yellow > 0) icons.push(EMOJI.yellow.repeat(b.yellow));
-      if (b.red > 0) icons.push(EMOJI.red.repeat(b.red));
+      if (b.red > 0) icons.push(EMOJI.red);
       return icons.length ? " " + icons.join(" ") : "";
     }
 
@@ -1276,12 +1307,15 @@
     function togglePlayerBadge(type) {
       if (!activeBadgePlayer) return;
       recordPlayerInArchive(activeBadgePlayer);
-      const cur = normalizeBadgeRecord(archive.badges?.[activeBadgePlayer] || state.badges?.[activeBadgePlayer]);
-      if (type === "medal") cur.medal = cur.medal > 0 ? 0 : 1;
-      if (type === "yellow") cur.yellow = (cur.yellow + 1) % 3;
-      if (type === "red") cur.red = cur.red ? 0 : 1;
-      archive.badges[activeBadgePlayer] = { ...cur };
-      state.badges[activeBadgePlayer] = { ...cur };
+      if (!state.matchBadges || typeof state.matchBadges !== "object") state.matchBadges = {};
+
+      const archUpdated = applyDisciplineRules(archive.badges?.[activeBadgePlayer], type, 1);
+      const matchUpdated = applyDisciplineRules(state.matchBadges?.[activeBadgePlayer], type, 1);
+
+      archive.badges[activeBadgePlayer] = archUpdated;
+      state.matchBadges[activeBadgePlayer] = matchUpdated;
+      state.badges[activeBadgePlayer] = { ...archUpdated };
+
       saveArchive();
       saveState();
       renderBadgeModal();
@@ -1291,9 +1325,14 @@
     }
 
     function renderBadgeModal() {
-      const b = getPlayerBadges(activeBadgePlayer), box = document.getElementById("badgeOptions");
+      const b = getArchiveBadges(activeBadgePlayer), box = document.getElementById("badgeOptions");
       if (!box) return; box.innerHTML = "";
-      [{ key: "medal", label: `${EMOJI.medal} ميدالية (${b.medalCount})` }, { key: "yellow", label: `${EMOJI.yellow} صفراء (${b.yellow})` }, { key: "red", label: `${EMOJI.red} حمراء${b.red ? " ✓" : ""}` }].forEach(item => {
+      const medalLabel = b.medal >= 5 ? `${EMOJI.crown} (${b.medal})` : `${EMOJI.medal} ميدالية (${b.medal})`;
+      [
+        { key: "medal", label: medalLabel },
+        { key: "yellow", label: `${EMOJI.yellow} صفراء (${b.yellow})` },
+        { key: "red", label: `${EMOJI.red} حمراء${b.red ? " ✓" : ""}` }
+      ].forEach(item => {
         const btn = document.createElement("button"); btn.type = "button"; btn.className = "btn-time-opt"; btn.textContent = item.label;
         btn.onclick = () => togglePlayerBadge(item.key); box.appendChild(btn);
       });
@@ -1403,7 +1442,7 @@
 
     function saveWeeklyPreset() { try { localStorage.setItem(PRESET_KEY, JSON.stringify(state.roster)); alert("تم حفظ القائمة الأسبوعية."); } catch (e) {} }
     function loadWeeklyPreset() { try { const raw = localStorage.getItem(PRESET_KEY); if (!raw) return alert("لا توجد قائمة أسبوعية محفوظة."); const list = JSON.parse(raw); if (Array.isArray(list)) { state.roster = list; saveState(); renderRosterList(); } } catch (e) {} }
-    function clearGoalsOnly() { state.goals = {}; state.badges = {}; state.scoreOrange = 0; state.scoreGreen = 0; saveState(); renderScores(); }
+    function clearGoalsOnly() { state.goals = {}; state.matchBadges = {}; state.scoreOrange = 0; state.scoreGreen = 0; saveState(); renderScores(); }
 
     function splitAndOpenModal() {
       const list = [...state.roster];
@@ -1455,12 +1494,17 @@
       if (statsLocked) { requestPinUnlock(() => { statsLocked = false; syncStatsLockButton(); syncStatsAddBarVisibility(); addPlayerFromStatsRow(); }); return; }
       const nameEl = document.getElementById("newStatName"), medalEl = document.getElementById("newStatMedal"), yellowEl = document.getElementById("newStatYellow"), redEl = document.getElementById("newStatRed"), goalsEl = document.getElementById("newStatGoals");
       const name = (nameEl?.value || "").trim(); if (!name) { nameEl?.focus(); return; }
-      const medal = Math.max(0, Math.floor(Number(medalEl?.value) || 0)), yellow = Math.max(0, Math.min(2, Math.floor(Number(yellowEl?.value) || 0))), red = Math.max(0, Math.min(1, Math.floor(Number(redEl?.value) || 0))), goals = Math.max(0, Math.floor(Number(goalsEl?.value) || 0));
+      const medal = Math.max(0, Math.floor(Number(medalEl?.value) || 0)), yellow = Math.max(0, Math.floor(Number(yellowEl?.value) || 0)), red = Math.max(0, Math.min(1, Math.floor(Number(redEl?.value) || 0))), goals = Math.max(0, Math.floor(Number(goalsEl?.value) || 0));
       recordPlayerInArchive(name);
       const curBadge = normalizeBadgeRecord(archive.badges[name]);
-      archive.badges[name] = { medal: curBadge.medal + medal, yellow: Math.min(2, curBadge.yellow + yellow), red: (curBadge.red || red) ? 1 : 0 };
+      const nextBadge = normalizeBadgeRecord({
+        medal: curBadge.medal + medal,
+        yellow: curBadge.yellow + yellow,
+        red: Math.max(curBadge.red, red)
+      });
+      archive.badges[name] = nextBadge;
       archive.goals[name] = Math.max(0, Number(archive.goals[name]) || 0) + goals;
-      state.badges[name] = { ...archive.badges[name] };
+      state.badges[name] = { ...nextBadge };
       saveArchive(); saveState();
       nameEl.value = ""; medalEl.value = "0"; yellowEl.value = "0"; redEl.value = "0"; goalsEl.value = "0"; nameEl.focus();
       renderStats();
@@ -1473,6 +1517,7 @@
       if (state.selectedOrange === oldName) state.selectedOrange = clean; if (state.selectedGreen === oldName) state.selectedGreen = clean;
       if (Object.prototype.hasOwnProperty.call(state.goals, oldName)) { state.goals[clean] = (state.goals[clean] || 0) + state.goals[oldName]; delete state.goals[oldName]; }
       if (Object.prototype.hasOwnProperty.call(state.badges, oldName)) { state.badges[clean] = state.badges[oldName]; delete state.badges[oldName]; }
+      if (Object.prototype.hasOwnProperty.call(state.matchBadges, oldName)) { state.matchBadges[clean] = state.matchBadges[oldName]; delete state.matchBadges[oldName]; }
       if (Object.prototype.hasOwnProperty.call(archive.goals, oldName)) { archive.goals[clean] = (archive.goals[clean] || 0) + archive.goals[oldName]; delete archive.goals[oldName]; }
       if (Object.prototype.hasOwnProperty.call(archive.badges, oldName)) { archive.badges[clean] = archive.badges[oldName]; delete archive.badges[oldName]; }
       archive.order = archive.order.map(p => (p === oldName ? clean : p)); statsOrder = statsOrder.map(p => (p === oldName ? clean : p));
@@ -1483,11 +1528,10 @@
     function movePlayerInStatsOrder(name, direction) { const idx = statsOrder.indexOf(name), target = idx + direction; if (idx === -1 || target < 0 || target >= statsOrder.length) return; [statsOrder[idx], statsOrder[target]] = [statsOrder[target], statsOrder[idx]]; archive.order = [...statsOrder]; saveArchive(); renderStats(); }
     function adjustPlayerGoalFromStats(name, delta, setZero = false) { recordPlayerInArchive(name); const cur = Math.max(0, Number(archive.goals[name]) || 0); archive.goals[name] = setZero ? 0 : Math.max(0, cur + delta); saveArchive(); renderStats(); }
     function adjustPlayerBadgeFromStats(name, type, delta) {
-      recordPlayerInArchive(name); const cur = normalizeBadgeRecord(archive.badges[name]);
-      if (type === "medal") cur.medal = Math.max(0, cur.medal + delta);
-      if (type === "yellow") cur.yellow = Math.max(0, Math.min(2, cur.yellow + delta));
-      if (type === "red") cur.red = delta < 0 ? 0 : (cur.red ? 0 : 1);
-      archive.badges[name] = cur; state.badges[name] = { ...cur };
+      recordPlayerInArchive(name);
+      const cur = applyDisciplineRules(archive.badges[name], type, delta);
+      archive.badges[name] = cur;
+      state.badges[name] = { ...cur };
       saveArchive(); saveState(); renderStats();
     }
 
@@ -1511,21 +1555,23 @@
           box.append(inp, okBtn, upBtn, dnBtn, delBtn); tdName.appendChild(box);
         } else { tdName.textContent = name; }
 
-        const makeMetricCell = (val, cls, onPlus, onMinus, onZero) => {
+        const makeMetricCell = (displayVal, rawVal, cls, onPlus, onMinus, onZero) => {
           const td = document.createElement("td"); if (cls) td.className = cls;
-          if (!canEdit) { td.textContent = String(val); return td; }
+          if (!canEdit) { td.textContent = String(displayVal); return td; }
           const box = document.createElement("div"); box.className = "edit-cell-box";
           const minus = document.createElement("button"); minus.type = "button"; minus.className = "btn-mini btn-mini-minus"; minus.textContent = "-"; minus.onclick = onMinus;
-          const span = document.createElement("span"); span.textContent = String(val);
+          const span = document.createElement("span"); span.textContent = String(displayVal ?? rawVal);
           const plus = document.createElement("button"); plus.type = "button"; plus.className = "btn-mini btn-mini-plus"; plus.textContent = "+"; plus.onclick = onPlus;
           const zero = document.createElement("button"); zero.type = "button"; zero.className = "btn-mini btn-mini-zero"; zero.textContent = "0"; zero.onclick = onZero;
           box.append(minus, span, plus, zero); td.appendChild(box); return td;
         };
 
-        const tdMedal = makeMetricCell(b.medal, b.medal > 0 ? "cell-medal" : "", () => adjustPlayerBadgeFromStats(name, "medal", 1), () => adjustPlayerBadgeFromStats(name, "medal", -1), () => { archive.badges[name] = { ...b, medal: 0 }; saveArchive(); renderStats(); });
-        const tdYellow = makeMetricCell(b.yellow, b.yellow > 0 ? "cell-yellow" : "", () => adjustPlayerBadgeFromStats(name, "yellow", 1), () => adjustPlayerBadgeFromStats(name, "yellow", -1), () => { archive.badges[name] = { ...b, yellow: 0 }; saveArchive(); renderStats(); });
-        const tdRed = makeMetricCell(b.red, b.red > 0 ? "cell-red" : "", () => adjustPlayerBadgeFromStats(name, "red", 1), () => adjustPlayerBadgeFromStats(name, "red", -1), () => { archive.badges[name] = { ...b, red: 0 }; saveArchive(); renderStats(); });
-        const tdGoals = makeMetricCell(g, maxGoals > 0 && g === maxGoals ? "top-goals" : "", () => adjustPlayerGoalFromStats(name, 1), () => adjustPlayerGoalFromStats(name, -1), () => adjustPlayerGoalFromStats(name, 0, true));
+        const medalDisplay = b.medal >= 5 ? `${EMOJI.crown} (${b.medal})` : String(b.medal);
+        const medalClass = b.medal >= 5 ? "cell-crown" : (b.medal > 0 ? "cell-medal" : "");
+        const tdMedal = makeMetricCell(medalDisplay, b.medal, medalClass, () => adjustPlayerBadgeFromStats(name, "medal", 1), () => adjustPlayerBadgeFromStats(name, "medal", -1), () => { archive.badges[name] = { ...b, medal: 0 }; saveArchive(); renderStats(); });
+        const tdYellow = makeMetricCell(b.yellow, b.yellow, b.yellow > 0 ? "cell-yellow" : "", () => adjustPlayerBadgeFromStats(name, "yellow", 1), () => adjustPlayerBadgeFromStats(name, "yellow", -1), () => { archive.badges[name] = { ...b, yellow: 0 }; saveArchive(); renderStats(); });
+        const tdRed = makeMetricCell(b.red, b.red, b.red > 0 ? "cell-red" : "", () => adjustPlayerBadgeFromStats(name, "red", 1), () => adjustPlayerBadgeFromStats(name, "red", -1), () => { archive.badges[name] = { ...b, red: 0 }; saveArchive(); renderStats(); });
+        const tdGoals = makeMetricCell(g, g, maxGoals > 0 && g === maxGoals ? "top-goals" : "", () => adjustPlayerGoalFromStats(name, 1), () => adjustPlayerGoalFromStats(name, -1), () => adjustPlayerGoalFromStats(name, 0, true));
         tr.append(tdName, tdMedal, tdYellow, tdRed, tdGoals); tbody.appendChild(tr);
       });
     }
@@ -1537,7 +1583,7 @@
       const status = oScore > gScore ? `${EMOJI.orange} Orange hat gewonnen!` : (gScore > oScore ? `${EMOJI.green} Green hat gewonnen!` : "Unentschieden!");
       const formatTeamLines = (team) => !team.length ? "- Keine Spieler" : team.map(p => {
         const matchGoals = Math.max(0, Number(state.goals?.[p]) || 0);
-        return `- ${p}${formatBadgeSuffix(p)}${matchGoals > 0 ? " " + EMOJI.ball.repeat(matchGoals) : ""}`;
+        return `- ${p}${formatMatchBadgeSuffix(p)}${matchGoals > 0 ? " " + EMOJI.ball.repeat(matchGoals) : ""}`;
       }).join("\n");
 
       return [
@@ -1551,7 +1597,7 @@
         "*3. Umfrage:* Startet Samstag ab 13:00 Uhr (max. 14 Spieler).",
         "*4. Trikots:* Bitte nach dem Spiel abgeben.",
         "*5. Sauberkeit:* Platz sauber hinterlassen.",
-        `*6. Hallenregeln:* ${EMOJI.pc} Schiedsrichter, ${EMOJI.yellow} Gelb, ${EMOJI.red} Rot (2 Gelb = Sperre), ${EMOJI.medal} Medaille (5 = Geschenk).`,
+        `*6. Hallenregeln:* ${EMOJI.pc} Schiedsrichter, ${EMOJI.yellow} Gelb, ${EMOJI.red} Rot (2 Gelb = Sperre), ${EMOJI.medal} Medaille (5 = ${EMOJI.crown} Geschenk).`,
         "", "Mit freundlichen Grüßen,", "*FC-MarSom*"
       ].join("\n");
     }
@@ -1590,7 +1636,7 @@
     function resetMatch() {
       state.running = false; stopTimerInterval(); clearPeriodWhistleTimers();
       state.scoreOrange = 0; state.scoreGreen = 0; state.selectedOrange = ""; state.selectedGreen = "";
-      state.goals = {}; state.badges = {};
+      state.goals = {}; state.badges = {}; state.matchBadges = {};
       state.remainingSeconds = (DURATIONS.includes(state.matchMinutes) ? state.matchMinutes : 15) * 60;
       resetSubRotation(); saveState(); renderScores(); renderTimer(); renderSubRotation();
     }
