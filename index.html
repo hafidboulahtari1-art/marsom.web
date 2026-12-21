@@ -8,6 +8,9 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <link rel="manifest" href="./manifest.json" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Oswald:wght@700&display=swap" rel="stylesheet" />
   <title>FC-MarSom</title>
   <style>
     :root {
@@ -19,6 +22,7 @@
       --green: #00FF00;
       --accent: #5f9ea0;
       --text: #ffffff;
+      --score-font: 'Anton', 'Oswald', 'Impact', 'Arial Narrow', sans-serif;
     }
 
     *, *::before, *::after {
@@ -182,25 +186,39 @@
     .score-box {
       background: transparent;
       border: none;
-      padding: 0 8px;
+      padding: 0 4px;
       flex: 1;
       width: 100%;
       min-height: 0;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: clamp(230px, 74dvh, 980px);
+      font-family: var(--score-font);
+      font-size: clamp(240px, 82dvh, 1120px);
       font-weight: 900;
-      line-height: 0.78;
-      letter-spacing: -0.03em;
+      line-height: 0.72;
+      letter-spacing: -0.02em;
+      font-stretch: ultra-condensed;
       font-variant-numeric: tabular-nums;
+      transform: scaleY(1.12);
+      transform-origin: center center;
       white-space: nowrap;
       overflow: hidden;
       user-select: none;
     }
 
-    .score-box.digits-2 { letter-spacing: -0.05em; }
-    .score-box.digits-3 { letter-spacing: -0.06em; }
+    .score-box.digits-2 {
+      font-size: clamp(190px, 68dvh, 820px);
+      letter-spacing: -0.04em;
+      transform: scaleY(1.1);
+    }
+
+    .score-box.digits-3 {
+      font-size: clamp(140px, 52dvh, 620px);
+      letter-spacing: -0.05em;
+      transform: scaleY(1.06);
+    }
+
     .orange-score { color: var(--orange); }
     .green-score { color: var(--green); }
 
@@ -457,7 +475,7 @@
       .club-header { grid-template-columns: minmax(0, 1fr) 144px minmax(0, 1fr); gap: 4px; }
       .arena-grid { grid-template-columns: minmax(0, 1fr) 144px minmax(0, 1fr); gap: 4px; }
       .team-header-btn { font-size: 13px; letter-spacing: 0; padding: 5px 4px; }
-      .score-box { font-size: clamp(180px, 56dvh, 480px); }
+      .score-box { font-size: clamp(180px, 56dvh, 480px); transform: scaleY(1.06); }
       .players-list, .split-columns { grid-template-columns: 1fr; }
       .badge-options { grid-template-columns: 1fr; }
       .stats-add-bar { grid-template-columns: repeat(2, 1fr); }
