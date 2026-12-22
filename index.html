@@ -166,41 +166,51 @@
       background: #000000;
       border: none;
       border-radius: 0;
-      padding: 9px 10px;
+      padding: 10px 8px;
       width: 100%;
       text-align: center;
-      font-family: var(--score-font);
-      font-size: clamp(22px, 2.8vw, 44px);
+      font-family: 'Anton', var(--score-font);
+      font-size: clamp(30px, 4.3vw, 72px);
       font-weight: 900;
-      letter-spacing: clamp(1px, 0.25vw, 4px);
+      letter-spacing: clamp(1px, 0.22vw, 4px);
       text-transform: uppercase;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: clip;
       flex-shrink: 0;
       cursor: pointer;
+      line-height: 1.02;
     }
 
-    .orange-title { color: var(--orange); }
-    .green-title { color: var(--green); }
+    .orange-title {
+      color: var(--orange);
+      -webkit-text-stroke: 1.2px var(--orange);
+      text-shadow: 0 0 18px rgba(255, 95, 31, 0.28);
+    }
+
+    .green-title {
+      color: var(--green);
+      -webkit-text-stroke: 1.2px var(--green);
+      text-shadow: 0 0 18px rgba(0, 255, 0, 0.24);
+    }
 
     .score-box {
       background: #000000;
       border: none;
-      padding: 8px 4px;
+      padding: 4px 2px;
       flex: 1;
       width: 100%;
       min-height: 0;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-family: var(--score-font);
-      font-size: clamp(180px, 60dvh, 840px);
-      font-weight: 700;
-      line-height: 0.86;
-      letter-spacing: -0.01em;
+      font-family: 'Anton', var(--score-font);
+      font-size: clamp(230px, 76dvh, 1080px);
+      font-weight: 900;
+      line-height: 0.8;
+      letter-spacing: -0.02em;
       font-variant-numeric: tabular-nums;
-      transform: scaleX(1.12);
+      transform: scaleX(1.22);
       transform-origin: center center;
       white-space: nowrap;
       overflow: hidden;
@@ -208,25 +218,27 @@
     }
 
     .score-box.digits-2 {
-      font-size: clamp(145px, 48dvh, 640px);
-      letter-spacing: -0.025em;
-      transform: scaleX(1.08);
+      font-size: clamp(175px, 58dvh, 780px);
+      letter-spacing: -0.03em;
+      transform: scaleX(1.14);
     }
 
     .score-box.digits-3 {
-      font-size: clamp(115px, 38dvh, 490px);
-      letter-spacing: -0.035em;
-      transform: scaleX(1.04);
+      font-size: clamp(132px, 44dvh, 560px);
+      letter-spacing: -0.04em;
+      transform: scaleX(1.08);
     }
 
     .orange-score {
       color: var(--orange);
-      text-shadow: 0 0 24px rgba(255, 95, 31, 0.2);
+      -webkit-text-stroke: 3px var(--orange);
+      text-shadow: 0 0 32px rgba(255, 95, 31, 0.28);
     }
 
     .green-score {
       color: var(--green);
-      text-shadow: 0 0 24px rgba(0, 255, 0, 0.16);
+      -webkit-text-stroke: 3px var(--green);
+      text-shadow: 0 0 32px rgba(0, 255, 0, 0.22);
     }
 
     .center-panel {
@@ -493,8 +505,8 @@
     @media (max-width: 860px) {
       .club-header { grid-template-columns: minmax(0, 1fr) 136px minmax(0, 1fr); gap: 4px; }
       .arena-grid { grid-template-columns: minmax(0, 1fr) 136px minmax(0, 1fr); gap: 4px; }
-      .team-header-btn { font-size: 18px; letter-spacing: 0; padding: 7px 4px; }
-      .score-box { font-size: clamp(140px, 46dvh, 420px); transform: scaleX(1.06); }
+      .team-header-btn { font-size: 24px; letter-spacing: 0; padding: 7px 4px; -webkit-text-stroke: 0.8px currentColor; }
+      .score-box { font-size: clamp(160px, 54dvh, 470px); transform: scaleX(1.1); -webkit-text-stroke: 2px currentColor; }
       .players-list, .split-columns, .confirm-actions { grid-template-columns: 1fr; }
       .badge-options { grid-template-columns: 1fr; }
       .stats-add-bar { grid-template-columns: repeat(2, 1fr); }
