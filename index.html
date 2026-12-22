@@ -66,43 +66,50 @@
       min-height: 46px;
     }
 
-    .header-slot { display: flex; align-items: center; justify-content: center; gap: 6px; min-width: 0; width: 100%; }
+    .header-slot { display: flex; align-items: center; justify-content: center; gap: 6px; min-width: 0; width: 100%; flex-wrap: wrap; }
     .header-center-fs { display: flex; align-items: center; justify-content: center; width: 100%; }
 
-    .sub-pill {
+    .sub-bench-group {
       display: none;
       align-items: center;
       justify-content: center;
-      gap: 8px;
-      padding: 5px 12px;
-      border-radius: 10px;
+      gap: 5px;
+      flex-wrap: wrap;
+      min-width: 0;
+    }
+
+    .sub-bench-group.visible { display: inline-flex; }
+
+    .sub-name-btn {
+      padding: 5px 10px;
+      border-radius: 9px;
       border: none;
       background: #facc15;
       color: #090a0d;
-      font-size: clamp(13px, 1.55vw, 20px);
+      font-size: clamp(13px, 1.45vw, 19px);
       font-weight: 900;
       white-space: nowrap;
-      overflow: hidden;
-      max-width: 100%;
-      min-width: 0;
       line-height: 1.1;
+      cursor: default;
     }
 
-    .sub-pill.visible { display: inline-flex; }
-    .sub-name { overflow: hidden; text-overflow: ellipsis; }
-
     .sub-time {
+      display: inline-flex;
+      align-items: center;
       font-variant-numeric: tabular-nums;
       color: #090a0d;
-      background: rgba(0, 0, 0, 0.14);
-      padding: 1px 7px;
-      border-radius: 6px;
+      background: #facc15;
+      padding: 5px 9px;
+      border-radius: 9px;
+      font-size: clamp(13px, 1.45vw, 19px);
+      font-weight: 900;
+      line-height: 1.1;
       cursor: pointer;
       user-select: none;
       flex-shrink: 0;
     }
 
-    .sub-time.holding { outline: 2px solid #090a0d; transform: scale(0.97); }
+    .sub-time.holding { outline: 2px solid #ffffff; transform: scale(0.97); }
 
     .btn-sub-start {
       display: none;
@@ -120,11 +127,12 @@
     .btn-sub-start.visible { display: inline-flex; align-items: center; justify-content: center; }
 
     @keyframes blinkBrightRed {
-      0%, 100% { background: #ff0000; color: #ffffff; box-shadow: 0 0 22px rgba(255, 0, 0, 1); transform: scale(1.03); }
+      0%, 100% { background: #ff0000; color: #ffffff; box-shadow: 0 0 18px rgba(255, 0, 0, 0.95); transform: scale(1.03); }
       50% { background: #6b0000; color: #ffcccc; box-shadow: none; transform: scale(0.98); }
     }
 
-    .sub-pill.blink-red { animation: blinkBrightRed 0.42s infinite; }
+    .sub-bench-group.blink-red .sub-name-btn,
+    .sub-bench-group.blink-red .sub-time { animation: blinkBrightRed 0.42s infinite; }
 
     .btn-fs {
       width: 56px;
@@ -520,7 +528,7 @@
       .stats-add-bar { grid-template-columns: repeat(2, 1fr); }
       .btn-stats-add { grid-column: 1 / -1; }
       .stats-footer-bar { grid-template-columns: 1fr; }
-      .sub-pill { padding: 4px 7px; font-size: 11.5px; gap: 4px; }
+      .sub-name-btn, .sub-time { padding: 4px 7px; font-size: 11.5px; }
       .btn-sub-start { padding: 4px 6px; font-size: 11px; }
       .btn-fs { width: 44px; height: 30px; font-size: 15px; }
       .brand-url { font-size: 14px; }
@@ -531,8 +539,8 @@
   <div class="app">
     <div class="club-header">
       <div class="header-slot">
-        <div id="subOrangeBox" class="sub-pill">
-          <span id="subOrangeName" class="sub-name"></span>
+        <div id="subOrangeBox" class="sub-bench-group">
+          <div id="subOrangeNames" class="header-slot"></div>
           <span id="subOrangeTime" class="sub-time" title="اضغط مطولاً لاختيار مدة احتياط البرتقالي">10:00</span>
         </div>
         <button id="btnSubOrangeStart" class="btn-sub-start" type="button" onclick="confirmSubRotation('orange')">Start</button>
@@ -543,8 +551,8 @@
       </div>
 
       <div class="header-slot">
-        <div id="subGreenBox" class="sub-pill">
-          <span id="subGreenName" class="sub-name"></span>
+        <div id="subGreenBox" class="sub-bench-group">
+          <div id="subGreenNames" class="header-slot"></div>
           <span id="subGreenTime" class="sub-time" title="اضغط مطولاً لاختيار مدة احتياط الأخضر">10:00</span>
         </div>
         <button id="btnSubGreenStart" class="btn-sub-start" type="button" onclick="confirmSubRotation('green')">Start</button>
@@ -1164,26 +1172,37 @@
 
     function renderSubRotation() {
       const oBox = document.getElementById("subOrangeBox"), gBox = document.getElementById("subGreenBox");
-      const oNameEl = document.getElementById("subOrangeName"), gNameEl = document.getElementById("subGreenName");
+      const oNamesEl = document.getElementById("subOrangeNames"), gNamesEl = document.getElementById("subGreenNames");
       const oTimeEl = document.getElementById("subOrangeTime"), gTimeEl = document.getElementById("subGreenTime");
       const oStartBtn = document.getElementById("btnSubOrangeStart"), gStartBtn = document.getElementById("btnSubGreenStart");
-      if (!oBox || !gBox || !oNameEl || !gNameEl || !oTimeEl || !gTimeEl || !oStartBtn || !gStartBtn) return;
+      if (!oBox || !gBox || !oNamesEl || !gNamesEl || !oTimeEl || !gTimeEl || !oStartBtn || !gStartBtn) return;
+
+      const fillNameButtons = (container, names) => {
+        container.innerHTML = "";
+        names.forEach((name) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "sub-name-btn";
+          btn.textContent = name;
+          container.appendChild(btn);
+        });
+      };
 
       const orangeActive = hasSubBench("orange"), greenActive = hasSubBench("green");
       oBox.classList.toggle("visible", orangeActive);
-      if (!orangeActive) { oBox.classList.remove("blink-red"); oStartBtn.classList.remove("visible"); }
+      if (!orangeActive) { oBox.classList.remove("blink-red"); oNamesEl.innerHTML = ""; oStartBtn.classList.remove("visible"); }
       else {
         const oBatch = getNextBatchFromBench("orange");
-        oNameEl.textContent = `احتياط (${state.orangeBench.length}): ${oBatch.join("، ")}`;
+        fillNameButtons(oNamesEl, oBatch);
         oTimeEl.textContent = state.subOrangePending ? `تبديل ${oBatch.length}` : formatTime(state.subOrangeRemaining);
         oBox.classList.toggle("blink-red", Boolean(state.subOrangePending));
         oStartBtn.classList.toggle("visible", Boolean(state.subOrangePending));
       }
       gBox.classList.toggle("visible", greenActive);
-      if (!greenActive) { gBox.classList.remove("blink-red"); gStartBtn.classList.remove("visible"); }
+      if (!greenActive) { gBox.classList.remove("blink-red"); gNamesEl.innerHTML = ""; gStartBtn.classList.remove("visible"); }
       else {
         const gBatch = getNextBatchFromBench("green");
-        gNameEl.textContent = `احتياط (${state.greenBench.length}): ${gBatch.join("، ")}`;
+        fillNameButtons(gNamesEl, gBatch);
         gTimeEl.textContent = state.subGreenPending ? `تبديل ${gBatch.length}` : formatTime(state.subGreenRemaining);
         gBox.classList.toggle("blink-red", Boolean(state.subGreenPending));
         gStartBtn.classList.toggle("visible", Boolean(state.subGreenPending));
