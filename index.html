@@ -79,7 +79,7 @@
       border: none;
       background: #facc15;
       color: #090a0d;
-      font-size: clamp(14px, 1.8vw, 22px);
+      font-size: clamp(13px, 1.55vw, 20px);
       font-weight: 900;
       white-space: nowrap;
       overflow: hidden;
@@ -445,18 +445,23 @@
     .split-col-title { text-align: center; font-size: clamp(22px, 2.5vw, 34px); font-weight: 900; padding-bottom: 10px; border-bottom: 1.5px solid #2b313d; }
     .split-col.orange-col .split-col-title { color: var(--orange); }
     .split-col.green-col .split-col-title { color: var(--green); }
-    .split-cells { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; align-content: start; overflow-y: auto; flex: 1; }
-    .split-cell { padding: 20px 12px; border-radius: 12px; font-weight: 900; font-size: clamp(18px, 2.2vw, 28px); text-align: center; cursor: pointer; border: 2.5px solid transparent; }
+    .split-section-label { font-size: 15px; font-weight: 900; color: #cbd5e1; padding: 4px 6px; border-right: 4px solid #facc15; }
+    .split-cells { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; align-content: start; overflow-y: auto; }
+    .split-cell { padding: 16px 12px; border-radius: 12px; font-weight: 900; font-size: clamp(17px, 2vw, 25px); text-align: center; cursor: pointer; border: 2.5px solid transparent; }
     .split-cell.orange-cell { background: var(--orange); color: #090a0d; }
     .split-cell.green-cell { background: var(--green); color: #050608; }
+    .split-cell.bench-cell { opacity: 0.78; border-style: dashed; border-color: #facc15; }
     .split-cell.swap-picked { border-color: #ffffff; box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.65); }
+
     .add-row { display: flex; gap: 8px; }
     .small-input { flex: 1; height: 46px; background: #0a0c10; color: #fff; border: 1.5px solid #475569; border-radius: 8px; padding: 0 12px; font-size: 17px; outline: none; }
     .btn-add { height: 46px; padding: 0 18px; background: #2563eb; color: #fff; border: none; border-radius: 8px; font-weight: 800; cursor: pointer; }
+    .players-section-title { grid-column: 1 / -1; font-size: 16px; font-weight: 900; color: #facc15; padding: 4px 2px; border-bottom: 1px solid #334155; }
     .players-list { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; max-height: 440px; overflow-y: auto; }
     .player-chip { display: flex; gap: 6px; }
     .chip-select { flex: 1; padding: 18px 14px; background: #202530; color: #fff; border: 2px solid #3f4a5f; border-radius: 12px; font-size: clamp(22px, 2.4vw, 30px); font-weight: 900; cursor: pointer; text-align: center; user-select: none; }
     .chip-select.active { background: #0066cc; border-color: #ffffff; }
+    .chip-select.bench-chip { border-style: dashed; opacity: 0.82; }
     .players-list.team-orange .chip-select { background: var(--orange); color: #090a0d; border-color: #ff9d76; }
     .players-list.team-orange .chip-select.active { background: #ff7b47; color: #050608; border-color: #ffffff; box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.55); }
     .players-list.team-green .chip-select { background: var(--green); color: #050608; border-color: #86efac; }
@@ -515,7 +520,7 @@
       .stats-add-bar { grid-template-columns: repeat(2, 1fr); }
       .btn-stats-add { grid-column: 1 / -1; }
       .stats-footer-bar { grid-template-columns: 1fr; }
-      .sub-pill { padding: 4px 7px; font-size: 12px; gap: 4px; }
+      .sub-pill { padding: 4px 7px; font-size: 11.5px; gap: 4px; }
       .btn-sub-start { padding: 4px 6px; font-size: 11px; }
       .btn-fs { width: 44px; height: 30px; font-size: 15px; }
       .brand-url { font-size: 14px; }
@@ -665,15 +670,21 @@
           <button class="modal-close" type="button" onclick="closeModal('splitModal')">إغلاق</button>
         </div>
       </div>
-      <div class="split-title-center">نتيجة التقسيم</div>
+      <div class="split-title-center">نتيجة التقسيم (6 داخل القاعة + الاحتياط)</div>
       <div class="split-columns">
         <div class="split-col orange-col">
           <div class="split-col-title">ORANGE TEAM</div>
-          <div id="splitOrangeCells" class="split-cells"></div>
+          <div class="split-section-label">داخل القاعة (6)</div>
+          <div id="splitOrangeActiveCells" class="split-cells"></div>
+          <div class="split-section-label">كرسي الاحتياط</div>
+          <div id="splitOrangeBenchCells" class="split-cells"></div>
         </div>
         <div class="split-col green-col">
           <div class="split-col-title">GREEN TEAM</div>
-          <div id="splitGreenCells" class="split-cells"></div>
+          <div class="split-section-label">داخل القاعة (6)</div>
+          <div id="splitGreenActiveCells" class="split-cells"></div>
+          <div class="split-section-label">كرسي الاحتياط</div>
+          <div id="splitGreenBenchCells" class="split-cells"></div>
         </div>
       </div>
     </div>
@@ -771,6 +782,7 @@
     const STATS_PIN = "0001";
     const DURATIONS = [15, 25, 35, 45];
     const SUB_DURATIONS = [1, 5, 10, 15];
+    const COURT_LIMIT = 6;
     const WHISTLE_CANDIDATES = ["./whistle.mp4", "./whistle.mp3", "./whistle.wav", "./whistle.ogg", "./whistle.m4a"];
 
     const EMOJI = {
@@ -798,12 +810,58 @@
       matchId: Date.now(),
       scoreOrange: 0, scoreGreen: 0, selectedOrange: "", selectedGreen: "",
       roster: [], orangeTeam: [], greenTeam: [],
+      orangeBench: [], greenBench: [],
       goals: {}, matchBadges: {}, badgeHistory: {},
       matchMinutes: 15, remainingSeconds: 15 * 60, running: false, soundEnabled: true,
       subOrangeMinutes: 10, subGreenMinutes: 10, subOrangeIdx: 0, subGreenIdx: 0,
       subOrangeRemaining: 10 * 60, subGreenRemaining: 10 * 60,
       subOrangePending: false, subGreenPending: false
     };
+
+    function getTeamActive(team) { return team === "orange" ? state.orangeTeam : state.greenTeam; }
+    function getTeamBench(team) { return team === "orange" ? state.orangeBench : state.greenBench; }
+
+    function normalizeTeamLineups(team) {
+      const activeKey = team === "orange" ? "orangeTeam" : "greenTeam";
+      const benchKey = team === "orange" ? "orangeBench" : "greenBench";
+      const combined = [];
+      [...(state[activeKey] || []), ...(state[benchKey] || [])].forEach((n) => {
+        if (n && !combined.includes(n)) combined.push(n);
+      });
+      state[activeKey] = combined.slice(0, COURT_LIMIT);
+      state[benchKey] = combined.slice(COURT_LIMIT);
+    }
+
+    function hasSubBench(team) {
+      normalizeTeamLineups(team);
+      return getTeamBench(team).length > 0;
+    }
+
+    function getNextBatchFromBench(team) {
+      const bench = getTeamBench(team);
+      const active = getTeamActive(team);
+      const count = Math.min(bench.length, active.length);
+      return bench.slice(0, count);
+    }
+
+    function rotateBatchSubstitution(team) {
+      normalizeTeamLineups(team);
+      const activeKey = team === "orange" ? "orangeTeam" : "greenTeam";
+      const benchKey = team === "orange" ? "orangeBench" : "greenBench";
+      const active = [...state[activeKey]];
+      const bench = [...state[benchKey]];
+      const count = Math.min(bench.length, active.length);
+      if (count <= 0) return false;
+
+      const outgoing = active.slice(0, count);
+      const remainingActive = active.slice(count);
+      const incoming = bench.slice(0, count);
+      const remainingBench = bench.slice(count);
+
+      state[activeKey] = [...remainingActive, ...incoming];
+      state[benchKey] = [...remainingBench, ...outgoing];
+      return true;
+    }
 
     function syncEndpoint(path) { return SYNC_DB_URL ? `${SYNC_DB_URL}/${SYNC_ROOM}/${path}.json` : null; }
 
@@ -815,6 +873,8 @@
         roster: state.roster,
         orangeTeam: state.orangeTeam,
         greenTeam: state.greenTeam,
+        orangeBench: state.orangeBench,
+        greenBench: state.greenBench,
         goals: state.goals,
         matchBadges: state.matchBadges,
         matchMinutes: state.matchMinutes,
@@ -893,12 +953,10 @@
           state.running = false; stopTimerInterval(); state.matchMinutes = mins; state.remainingSeconds = mins * 60;
         } else if (cmd.type === "sub_rotate") {
           const team = cmd.payload?.team === "green" ? "green" : "orange";
-          if (team === "orange" && hasOrangeSub()) {
-            state.subOrangeIdx = (state.subOrangeIdx + 1) % state.orangeTeam.length;
+          if (team === "orange" && rotateBatchSubstitution("orange")) {
             state.subOrangeRemaining = (SUB_DURATIONS.includes(state.subOrangeMinutes) ? state.subOrangeMinutes : 10) * 60;
             state.subOrangePending = false;
-          } else if (team === "green" && hasGreenSub()) {
-            state.subGreenIdx = (state.subGreenIdx + 1) % state.greenTeam.length;
+          } else if (team === "green" && rotateBatchSubstitution("green")) {
             state.subGreenRemaining = (SUB_DURATIONS.includes(state.subGreenMinutes) ? state.subGreenMinutes : 10) * 60;
             state.subGreenPending = false;
           }
@@ -956,6 +1014,8 @@
             roster: Array.isArray(s.roster) ? s.roster : state.roster,
             orangeTeam: Array.isArray(s.orangeTeam) ? s.orangeTeam : state.orangeTeam,
             greenTeam: Array.isArray(s.greenTeam) ? s.greenTeam : state.greenTeam,
+            orangeBench: Array.isArray(s.orangeBench) ? s.orangeBench : state.orangeBench,
+            greenBench: Array.isArray(s.greenBench) ? s.greenBench : state.greenBench,
             goals: s.goals && typeof s.goals === "object" ? { ...s.goals } : {},
             matchBadges: s.matchBadges && typeof s.matchBadges === "object" ? { ...s.matchBadges } : {},
             matchMinutes: DURATIONS.includes(s.matchMinutes) ? s.matchMinutes : state.matchMinutes,
@@ -970,6 +1030,8 @@
             subOrangePending: Boolean(s.subOrangePending),
             subGreenPending: Boolean(s.subGreenPending)
           };
+          normalizeTeamLineups("orange");
+          normalizeTeamLineups("green");
           if (state.running && !prevRunning) startTimerInterval();
           else if (!state.running && prevRunning) stopTimerInterval();
           try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
@@ -1047,9 +1109,6 @@
     function cancelConfirmModal() { pendingConfirmCallback = null; closeModal("confirmModal"); }
     function acceptConfirmModal() { const cb = pendingConfirmCallback; pendingConfirmCallback = null; closeModal("confirmModal"); cb?.(); }
 
-    function hasOrangeSub() { return Array.isArray(state.orangeTeam) && state.orangeTeam.length === 7; }
-    function hasGreenSub() { return Array.isArray(state.greenTeam) && state.greenTeam.length === 7; }
-
     function resetSubRotation() {
       state.subOrangeIdx = 0; state.subGreenIdx = 0;
       state.subOrangeRemaining = (SUB_DURATIONS.includes(state.subOrangeMinutes) ? state.subOrangeMinutes : 10) * 60;
@@ -1059,17 +1118,17 @@
 
     function confirmSubRotation(team) {
       if (team === "orange") {
-        if (!hasOrangeSub()) return;
-        state.subOrangeIdx = (state.subOrangeIdx + 1) % state.orangeTeam.length;
+        if (!rotateBatchSubstitution("orange")) return;
         state.subOrangeRemaining = (SUB_DURATIONS.includes(state.subOrangeMinutes) ? state.subOrangeMinutes : 10) * 60;
         state.subOrangePending = false;
       } else {
-        if (!hasGreenSub()) return;
-        state.subGreenIdx = (state.subGreenIdx + 1) % state.greenTeam.length;
+        if (!rotateBatchSubstitution("green")) return;
         state.subGreenRemaining = (SUB_DURATIONS.includes(state.subGreenMinutes) ? state.subGreenMinutes : 10) * 60;
         state.subGreenPending = false;
       }
       saveState(true); renderSubRotation();
+      if (document.getElementById("playerModal")?.classList.contains("open")) renderModalPlayers();
+      if (document.getElementById("splitModal")?.classList.contains("open")) renderSplitModal();
       sendRemoteCommand("sub_rotate", { team });
     }
 
@@ -1110,22 +1169,24 @@
       const oStartBtn = document.getElementById("btnSubOrangeStart"), gStartBtn = document.getElementById("btnSubGreenStart");
       if (!oBox || !gBox || !oNameEl || !gNameEl || !oTimeEl || !gTimeEl || !oStartBtn || !gStartBtn) return;
 
-      const orangeActive = hasOrangeSub(), greenActive = hasGreenSub();
+      const orangeActive = hasSubBench("orange"), greenActive = hasSubBench("green");
       oBox.classList.toggle("visible", orangeActive);
       if (!orangeActive) { oBox.classList.remove("blink-red"); oStartBtn.classList.remove("visible"); }
       else {
-        const oIdx = ((Number(state.subOrangeIdx) || 0) % state.orangeTeam.length + state.orangeTeam.length) % state.orangeTeam.length;
-        oNameEl.textContent = state.subOrangePending ? state.orangeTeam[(oIdx + 1) % state.orangeTeam.length] : state.orangeTeam[oIdx];
-        oTimeEl.textContent = state.subOrangePending ? "تبديل" : formatTime(state.subOrangeRemaining);
-        oBox.classList.toggle("blink-red", Boolean(state.subOrangePending)); oStartBtn.classList.toggle("visible", Boolean(state.subOrangePending));
+        const oBatch = getNextBatchFromBench("orange");
+        oNameEl.textContent = `احتياط (${state.orangeBench.length}): ${oBatch.join("، ")}`;
+        oTimeEl.textContent = state.subOrangePending ? `تبديل ${oBatch.length}` : formatTime(state.subOrangeRemaining);
+        oBox.classList.toggle("blink-red", Boolean(state.subOrangePending));
+        oStartBtn.classList.toggle("visible", Boolean(state.subOrangePending));
       }
       gBox.classList.toggle("visible", greenActive);
       if (!greenActive) { gBox.classList.remove("blink-red"); gStartBtn.classList.remove("visible"); }
       else {
-        const gIdx = ((Number(state.subGreenIdx) || 0) % state.greenTeam.length + state.greenTeam.length) % state.greenTeam.length;
-        gNameEl.textContent = state.subGreenPending ? state.greenTeam[(gIdx + 1) % state.greenTeam.length] : state.greenTeam[gIdx];
-        gTimeEl.textContent = state.subGreenPending ? "تبديل" : formatTime(state.subGreenRemaining);
-        gBox.classList.toggle("blink-red", Boolean(state.subGreenPending)); gStartBtn.classList.toggle("visible", Boolean(state.subGreenPending));
+        const gBatch = getNextBatchFromBench("green");
+        gNameEl.textContent = `احتياط (${state.greenBench.length}): ${gBatch.join("، ")}`;
+        gTimeEl.textContent = state.subGreenPending ? `تبديل ${gBatch.length}` : formatTime(state.subGreenRemaining);
+        gBox.classList.toggle("blink-red", Boolean(state.subGreenPending));
+        gStartBtn.classList.toggle("visible", Boolean(state.subGreenPending));
       }
     }
 
@@ -1142,6 +1203,10 @@
         if (!Array.isArray(state.roster)) state.roster = [];
         if (!Array.isArray(state.orangeTeam)) state.orangeTeam = [];
         if (!Array.isArray(state.greenTeam)) state.greenTeam = [];
+        if (!Array.isArray(state.orangeBench)) state.orangeBench = [];
+        if (!Array.isArray(state.greenBench)) state.greenBench = [];
+        normalizeTeamLineups("orange");
+        normalizeTeamLineups("green");
         if (!state.goals || typeof state.goals !== "object") state.goals = {};
         if (!state.matchBadges || typeof state.matchBadges !== "object") state.matchBadges = {};
         if (!state.badgeHistory || typeof state.badgeHistory !== "object") state.badgeHistory = {};
@@ -1357,7 +1422,6 @@
     }
     function getSelectedPlayer(team) { return team === "orange" ? state.selectedOrange : state.selectedGreen; }
     function setSelectedPlayer(team, name) { if (team === "orange") state.selectedOrange = name; else state.selectedGreen = name; }
-    function getTeamList(team) { return team === "orange" ? state.orangeTeam : state.greenTeam; }
 
     function openPlayerModal(team) {
       unlockAudio(); activeModalTeam = team; setSelectedPlayer(team, "");
@@ -1387,7 +1451,12 @@
 
     function addPlayerFromModal() {
       const input = document.getElementById("modalPlayerInput"), name = input.value.trim(); if (!name) return;
-      const teamList = getTeamList(activeModalTeam); if (!teamList.includes(name)) teamList.push(name);
+      const activeKey = activeModalTeam === "orange" ? "orangeTeam" : "greenTeam";
+      const benchKey = activeModalTeam === "orange" ? "orangeBench" : "greenBench";
+      if (!state[activeKey].includes(name) && !state[benchKey].includes(name)) {
+        if (state[activeKey].length < COURT_LIMIT) state[activeKey].push(name);
+        else state[benchKey].push(name);
+      }
       if (!state.roster.includes(name)) state.roster.push(name);
       recordPlayerInArchive(name); setSelectedPlayer(activeModalTeam, name); input.value = "";
       saveState(true); renderModalPlayers(); renderSubRotation();
@@ -1395,25 +1464,45 @@
 
     function deletePlayerFromTeam(name) {
       state.orangeTeam = state.orangeTeam.filter((p) => p !== name); state.greenTeam = state.greenTeam.filter((p) => p !== name);
+      state.orangeBench = state.orangeBench.filter((p) => p !== name); state.greenBench = state.greenBench.filter((p) => p !== name);
+      normalizeTeamLineups("orange"); normalizeTeamLineups("green");
       if (state.selectedOrange === name) state.selectedOrange = ""; if (state.selectedGreen === name) state.selectedGreen = "";
       saveState(true); renderModalPlayers(); renderSubRotation();
     }
 
     function renderModalPlayers() {
-      const teamList = getTeamList(activeModalTeam), selected = getSelectedPlayer(activeModalTeam), goals = selected ? (state.goals[selected] || 0) : 0;
+      normalizeTeamLineups(activeModalTeam);
+      const activeList = getTeamActive(activeModalTeam);
+      const benchList = getTeamBench(activeModalTeam);
+      const selected = getSelectedPlayer(activeModalTeam), goals = selected ? (state.goals[selected] || 0) : 0;
       const plusBtn = document.getElementById("btnGoalPlus"), minusBtn = document.getElementById("btnGoalMinus");
       if (plusBtn) plusBtn.disabled = !selected;
       if (minusBtn) minusBtn.disabled = !selected || goals <= 0;
       const listEl = document.getElementById("modalPlayersList");
       if (!listEl) return;
-      listEl.classList.remove("team-orange", "team-green"); listEl.classList.add(activeModalTeam === "orange" ? "team-orange" : "team-green"); listEl.innerHTML = "";
-      teamList.forEach((name) => {
-        const chip = document.createElement("div"); chip.className = "player-chip";
-        const selBtn = document.createElement("button"); selBtn.type = "button"; selBtn.className = `chip-select ${selected === name ? "active" : ""}`; selBtn.textContent = name;
-        attachLongPress(selBtn, () => openBadgeModal(name), () => selectScorer(name));
-        const delBtn = document.createElement("button"); delBtn.type = "button"; delBtn.className = "chip-del"; delBtn.textContent = "×"; delBtn.onclick = () => deletePlayerFromTeam(name);
-        chip.append(selBtn, delBtn); listEl.appendChild(chip);
-      });
+      listEl.classList.remove("team-orange", "team-green");
+      listEl.classList.add(activeModalTeam === "orange" ? "team-orange" : "team-green");
+      listEl.innerHTML = "";
+
+      const appendSection = (title, names, isBench) => {
+        if (!names.length) return;
+        const head = document.createElement("div");
+        head.className = "players-section-title";
+        head.textContent = title;
+        listEl.appendChild(head);
+        names.forEach((name) => {
+          const chip = document.createElement("div"); chip.className = "player-chip";
+          const selBtn = document.createElement("button"); selBtn.type = "button";
+          selBtn.className = `chip-select ${selected === name ? "active" : ""} ${isBench ? "bench-chip" : ""}`;
+          selBtn.textContent = name;
+          attachLongPress(selBtn, () => openBadgeModal(name), () => selectScorer(name));
+          const delBtn = document.createElement("button"); delBtn.type = "button"; delBtn.className = "chip-del"; delBtn.textContent = "×"; delBtn.onclick = () => deletePlayerFromTeam(name);
+          chip.append(selBtn, delBtn); listEl.appendChild(chip);
+        });
+      };
+
+      appendSection(`داخل القاعة (${activeList.length})`, activeList, false);
+      appendSection(`كرسي الاحتياط (${benchList.length})`, benchList, true);
     }
 
     function openRosterModal() { document.getElementById("rosterModal").classList.add("open"); renderRosterList(); }
@@ -1424,7 +1513,10 @@
     }
 
     function removeRosterName(name) {
-      state.roster = state.roster.filter((p) => p !== name); state.orangeTeam = state.orangeTeam.filter((p) => p !== name); state.greenTeam = state.greenTeam.filter((p) => p !== name);
+      state.roster = state.roster.filter((p) => p !== name);
+      state.orangeTeam = state.orangeTeam.filter((p) => p !== name); state.greenTeam = state.greenTeam.filter((p) => p !== name);
+      state.orangeBench = state.orangeBench.filter((p) => p !== name); state.greenBench = state.greenBench.filter((p) => p !== name);
+      normalizeTeamLineups("orange"); normalizeTeamLineups("green");
       if (state.selectedOrange === name) state.selectedOrange = ""; if (state.selectedGreen === name) state.selectedGreen = "";
       saveState(true); renderRosterList(); renderSubRotation();
     }
@@ -1453,7 +1545,12 @@
       const list = [...state.roster];
       for (let i = list.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [list[i], list[j]] = [list[j], list[i]]; }
       const mid = Math.ceil(list.length / 2);
-      state.orangeTeam = list.slice(0, mid); state.greenTeam = list.slice(mid);
+      const orangeAll = list.slice(0, mid);
+      const greenAll = list.slice(mid);
+      state.orangeTeam = orangeAll.slice(0, COURT_LIMIT);
+      state.orangeBench = orangeAll.slice(COURT_LIMIT);
+      state.greenTeam = greenAll.slice(0, COURT_LIMIT);
+      state.greenBench = greenAll.slice(COURT_LIMIT);
       swapPick = null; startFreshMatchData(Date.now());
       saveState(true); renderScores(); renderSubRotation(); openExistingSplitModal();
     }
@@ -1466,25 +1563,38 @@
     function openExistingSplitModal() { renderSplitModal(); document.getElementById("splitModal")?.classList.add("open"); }
 
     function renderSplitModal() {
-      const oBox = document.getElementById("splitOrangeCells"), gBox = document.getElementById("splitGreenCells");
-      if (!oBox || !gBox) return; oBox.innerHTML = ""; gBox.innerHTML = "";
-      const makeCell = (team, name) => {
+      normalizeTeamLineups("orange");
+      normalizeTeamLineups("green");
+      const oActiveBox = document.getElementById("splitOrangeActiveCells");
+      const oBenchBox = document.getElementById("splitOrangeBenchCells");
+      const gActiveBox = document.getElementById("splitGreenActiveCells");
+      const gBenchBox = document.getElementById("splitGreenBenchCells");
+      if (!oActiveBox || !oBenchBox || !gActiveBox || !gBenchBox) return;
+      oActiveBox.innerHTML = ""; oBenchBox.innerHTML = ""; gActiveBox.innerHTML = ""; gBenchBox.innerHTML = "";
+
+      const makeCell = (team, zone, name) => {
         const btn = document.createElement("button"); btn.type = "button";
-        btn.className = `split-cell ${team}-cell ${swapPick && swapPick.team === team && swapPick.name === name ? "swap-picked" : ""}`;
+        const picked = swapPick && swapPick.team === team && swapPick.zone === zone && swapPick.name === name;
+        btn.className = `split-cell ${team}-cell ${zone === "bench" ? "bench-cell" : ""} ${picked ? "swap-picked" : ""}`;
         btn.textContent = name;
         btn.onclick = () => {
-          if (!swapPick) { swapPick = { team, name }; renderSplitModal(); return; }
-          if (swapPick.team === team && swapPick.name === name) { swapPick = null; renderSplitModal(); return; }
-          const fromList = swapPick.team === "orange" ? state.orangeTeam : state.greenTeam;
-          const toList = team === "orange" ? state.orangeTeam : state.greenTeam;
-          const i1 = fromList.indexOf(swapPick.name), i2 = toList.indexOf(name);
-          if (i1 !== -1 && i2 !== -1) [fromList[i1], toList[i2]] = [toList[i2], fromList[i1]];
+          if (!swapPick) { swapPick = { team, zone, name }; renderSplitModal(); return; }
+          if (swapPick.team === team && swapPick.zone === zone && swapPick.name === name) { swapPick = null; renderSplitModal(); return; }
+          const getArr = (t, z) => t === "orange" ? (z === "active" ? state.orangeTeam : state.orangeBench) : (z === "active" ? state.greenTeam : state.greenBench);
+          const fromArr = getArr(swapPick.team, swapPick.zone);
+          const toArr = getArr(team, zone);
+          const i1 = fromArr.indexOf(swapPick.name), i2 = toArr.indexOf(name);
+          if (i1 !== -1 && i2 !== -1) [fromArr[i1], toArr[i2]] = [toArr[i2], fromArr[i1]];
+          normalizeTeamLineups("orange"); normalizeTeamLineups("green");
           swapPick = null; saveState(true); renderSubRotation(); renderSplitModal();
         };
         return btn;
       };
-      state.orangeTeam.forEach((p) => oBox.appendChild(makeCell("orange", p)));
-      state.greenTeam.forEach((p) => gBox.appendChild(makeCell("green", p)));
+
+      state.orangeTeam.forEach((p) => oActiveBox.appendChild(makeCell("orange", "active", p)));
+      state.orangeBench.forEach((p) => oBenchBox.appendChild(makeCell("orange", "bench", p)));
+      state.greenTeam.forEach((p) => gActiveBox.appendChild(makeCell("green", "active", p)));
+      state.greenBench.forEach((p) => gBenchBox.appendChild(makeCell("green", "bench", p)));
     }
 
     function exportArchiveJson() {
@@ -1540,6 +1650,7 @@
       const clean = newName.trim(); if (!clean || clean === oldName) return;
       const rep = (arr) => arr.map((p) => (p === oldName ? clean : p));
       state.roster = rep(state.roster); state.orangeTeam = rep(state.orangeTeam); state.greenTeam = rep(state.greenTeam);
+      state.orangeBench = rep(state.orangeBench); state.greenBench = rep(state.greenBench);
       if (state.selectedOrange === oldName) state.selectedOrange = clean; if (state.selectedGreen === oldName) state.selectedGreen = clean;
       if (Object.prototype.hasOwnProperty.call(state.goals, oldName)) { state.goals[clean] = (state.goals[clean] || 0) + state.goals[oldName]; delete state.goals[oldName]; }
       if (Object.prototype.hasOwnProperty.call(state.matchBadges, oldName)) { state.matchBadges[clean] = state.matchBadges[oldName]; delete state.matchBadges[oldName]; }
@@ -1598,12 +1709,19 @@
       const dateStr = `${String(now.getDate()).padStart(2, "0")}-${String(now.getMonth() + 1).padStart(2, "0")}-${now.getFullYear()} ${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
       const oScore = Math.max(0, Number(state.scoreOrange) || 0), gScore = Math.max(0, Number(state.scoreGreen) || 0);
       const status = oScore > gScore ? `${EMOJI.orange} Orange hat gewonnen!` : gScore > oScore ? `${EMOJI.green} Green hat gewonnen!` : "Unentschieden!";
-      const formatTeamLines = (team) => !team.length ? "- Keine Spieler" : team.map((p) => `- ${p}${formatMatchBadgeSuffix(p)}${(Number(state.goals?.[p]) || 0) > 0 ? " " + EMOJI.ball.repeat(Number(state.goals[p])) : ""}`).join("\n");
+      const formatTeamLines = (active, bench) => {
+        const all = [...active, ...bench];
+        if (!all.length) return "- Keine Spieler";
+        return all.map((p) => {
+          const role = bench.includes(p) ? " (Bank)" : "";
+          return `- ${p}${role}${formatMatchBadgeSuffix(p)}${(Number(state.goals?.[p]) || 0) > 0 ? " " + EMOJI.ball.repeat(Number(state.goals[p])) : ""}`;
+        }).join("\n");
+      };
       return [
         "*FC - MarSom Match Report*", "", `Datum: ${dateStr}`,
         `Ergebnis: ${EMOJI.orange} Orange ${oScore} : ${gScore} Green ${EMOJI.green}`, `Status: ${status}`, "",
-        `${EMOJI.orange} *DAS ORANGE TEAM:*`, formatTeamLines(state.orangeTeam), "",
-        `${EMOJI.green} *DAS GREEN TEAM:*`, formatTeamLines(state.greenTeam), "",
+        `${EMOJI.orange} *DAS ORANGE TEAM:*`, formatTeamLines(state.orangeTeam, state.orangeBench), "",
+        `${EMOJI.green} *DAS GREEN TEAM:*`, formatTeamLines(state.greenTeam, state.greenBench), "",
         "Hallo zusammen, vielen Dank für dieses tolle und großartige Spiel. Hier sind einige wichtige Punkte für unsere nächsten Matches:", "",
         "1. *FAIRPLAY:* Bitte vermeidet jegliche Gewalt beim Spielen, um die Sicherheit aller zu gewährleisten.", "",
         "2. *PÜNKTLICHKEIT:* Achtet bitte alle darauf, pünktlich zur vereinbarten Zeit zu erscheinen.", "",
@@ -1645,8 +1763,8 @@
       timerInterval = setInterval(() => {
         if (!state.running) return;
         if (state.remainingSeconds > 0) { state.remainingSeconds -= 1; if (state.remainingSeconds === 0) { state.running = false; stopTimerInterval(); playPeriodEndWhistle(); } }
-        if (hasOrangeSub() && !state.subOrangePending) { if (state.subOrangeRemaining > 0) state.subOrangeRemaining -= 1; if (state.subOrangeRemaining === 0) { state.subOrangePending = true; playSubRotationAlarm(); } }
-        if (hasGreenSub() && !state.subGreenPending) { if (state.subGreenRemaining > 0) state.subGreenRemaining -= 1; if (state.subGreenRemaining === 0) { state.subGreenPending = true; playSubRotationAlarm(); } }
+        if (hasSubBench("orange") && !state.subOrangePending) { if (state.subOrangeRemaining > 0) state.subOrangeRemaining -= 1; if (state.subOrangeRemaining === 0) { state.subOrangePending = true; playSubRotationAlarm(); } }
+        if (hasSubBench("green") && !state.subGreenPending) { if (state.subGreenRemaining > 0) state.subGreenRemaining -= 1; if (state.subGreenRemaining === 0) { state.subGreenPending = true; playSubRotationAlarm(); } }
         saveState(false); renderTimer(); renderSubRotation();
       }, 1000);
     }
