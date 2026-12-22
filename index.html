@@ -776,7 +776,7 @@
     let audioCtx = null, timerInterval = null, periodWhistleTimers = [];
     let resolvedWhistleSrc = null, whistlePlayer = null;
     let statsLocked = true, statsEditMode = false, statsOrder = [], pendingPinCallback = null;
-    let lastSyncStamp = 0, pushTimer = null, applyingRemote = false;
+    let lastSyncStamp = 0, lastAppliedCmdId = "", pushTimer = null, applyingRemote = false;
 
     let archive = { goals: {}, badges: {}, order: [] };
     let state = {
@@ -792,37 +792,134 @@
 
     function syncEndpoint(path) { return SYNC_DB_URL ? `${SYNC_DB_URL}/${SYNC_ROOM}/${path}.json` : null; }
 
-    function scheduleCloudPush() {
+    function buildSyncSnapshot() {
+      return {
+        matchId: state.matchId,
+        scoreOrange: state.scoreOrange,
+        scoreGreen: state.scoreGreen,
+        roster: state.roster,
+        orangeTeam: state.orangeTeam,
+        greenTeam: state.greenTeam,
+        goals: state.goals,
+        matchBadges: state.matchBadges,
+        matchMinutes: state.matchMinutes,
+        remainingSeconds: state.remainingSeconds,
+        running: Boolean(state.running),
+        subOrangeMinutes: state.subOrangeMinutes,
+        subGreenMinutes: state.subGreenMinutes,
+        subOrangeIdx: state.subOrangeIdx,
+        subGreenIdx: state.subGreenIdx,
+        subOrangeRemaining: state.subOrangeRemaining,
+        subGreenRemaining: state.subGreenRemaining,
+        subOrangePending: Boolean(state.subOrangePending),
+        subGreenPending: Boolean(state.subGreenPending)
+      };
+    }
+
+    async function sendRemoteCommand(type, payload = {}) {
+      const url = syncEndpoint("remoteCmd");
+      if (!url || applyingRemote) return;
+      const cmd = {
+        id: `${DEVICE_ID}_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+        deviceId: DEVICE_ID,
+        type,
+        payload,
+        sentAt: Date.now()
+      };
+      lastAppliedCmdId = cmd.id;
+      try {
+        await fetch(url, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(cmd)
+        });
+      } catch (e) {}
+    }
+
+    function scheduleCloudPush(immediate = false) {
       if (!SYNC_DB_URL || applyingRemote) return;
       clearTimeout(pushTimer);
-      pushTimer = setTimeout(async () => {
+      const runPush = async () => {
         const stamp = Date.now();
         lastSyncStamp = stamp;
         const payload = {
-          updatedAt: stamp, deviceId: DEVICE_ID, archive,
-          state: {
-            matchId: state.matchId, scoreOrange: state.scoreOrange, scoreGreen: state.scoreGreen,
-            roster: state.roster, orangeTeam: state.orangeTeam, greenTeam: state.greenTeam,
-            goals: state.goals, matchBadges: state.matchBadges,
-            matchMinutes: state.matchMinutes, subOrangeMinutes: state.subOrangeMinutes, subGreenMinutes: state.subGreenMinutes
-          }
+          updatedAt: stamp,
+          deviceId: DEVICE_ID,
+          archive,
+          state: buildSyncSnapshot()
         };
-        try { await fetch(syncEndpoint("bundle"), { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) }); } catch (e) {}
-      }, 350);
+        try {
+          await fetch(syncEndpoint("bundle"), {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+          });
+        } catch (e) {}
+      };
+      if (immediate) runPush();
+      else pushTimer = setTimeout(runPush, 120);
+    }
+
+    function applyRemoteCommand(cmd) {
+      if (!cmd || !cmd.id || cmd.id === lastAppliedCmdId) return;
+      lastAppliedCmdId = cmd.id;
+      applyingRemote = true;
+      try {
+        if (cmd.type === "toggle_timer") {
+          state.running = Boolean(cmd.payload?.running);
+          if (typeof cmd.payload?.remainingSeconds === "number") state.remainingSeconds = cmd.payload.remainingSeconds;
+          if (state.running) startTimerInterval(); else stopTimerInterval();
+        } else if (cmd.type === "reset_match") {
+          state.running = false; stopTimerInterval(); clearPeriodWhistleTimers();
+          startFreshMatchData(cmd.payload?.matchId || Date.now());
+          state.remainingSeconds = (DURATIONS.includes(state.matchMinutes) ? state.matchMinutes : 15) * 60;
+        } else if (cmd.type === "set_duration") {
+          const mins = DURATIONS.includes(cmd.payload?.matchMinutes) ? cmd.payload.matchMinutes : 15;
+          state.running = false; stopTimerInterval(); state.matchMinutes = mins; state.remainingSeconds = mins * 60;
+        } else if (cmd.type === "sub_rotate") {
+          const team = cmd.payload?.team === "green" ? "green" : "orange";
+          if (team === "orange" && hasOrangeSub()) {
+            state.subOrangeIdx = (state.subOrangeIdx + 1) % state.orangeTeam.length;
+            state.subOrangeRemaining = (SUB_DURATIONS.includes(state.subOrangeMinutes) ? state.subOrangeMinutes : 10) * 60;
+            state.subOrangePending = false;
+          } else if (team === "green" && hasGreenSub()) {
+            state.subGreenIdx = (state.subGreenIdx + 1) % state.greenTeam.length;
+            state.subGreenRemaining = (SUB_DURATIONS.includes(state.subGreenMinutes) ? state.subGreenMinutes : 10) * 60;
+            state.subGreenPending = false;
+          }
+        }
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+        renderScores(); renderTimer(); renderSubRotation();
+      } finally {
+        applyingRemote = false;
+      }
     }
 
     async function pullCloudSync() {
-      const url = syncEndpoint("bundle");
-      if (!url) return;
+      const bundleUrl = syncEndpoint("bundle");
+      if (!bundleUrl) return;
       const activeTag = document.activeElement?.tagName;
       if (activeTag === "INPUT" || activeTag === "TEXTAREA") return;
+
       try {
-        const res = await fetch(url, { cache: "no-store" });
+        const cmdUrl = syncEndpoint("remoteCmd");
+        if (cmdUrl) {
+          const cmdRes = await fetch(cmdUrl, { cache: "no-store" });
+          if (cmdRes.ok) {
+            const cmdData = await cmdRes.json();
+            if (cmdData && cmdData.deviceId !== DEVICE_ID) applyRemoteCommand(cmdData);
+          }
+        }
+
+        const res = await fetch(bundleUrl, { cache: "no-store" });
         if (!res.ok) return;
         const data = await res.json();
-        if (!data || !data.updatedAt || data.deviceId === DEVICE_ID || data.updatedAt <= lastSyncStamp) return;
+        if (!data || !data.updatedAt || data.deviceId === DEVICE_ID) return;
+        if (data.updatedAt === lastSyncStamp) return;
+
         lastSyncStamp = data.updatedAt;
         applyingRemote = true;
+
         if (data.archive && typeof data.archive === "object") {
           archive = {
             goals: data.archive.goals && typeof data.archive.goals === "object" ? data.archive.goals : {},
@@ -832,25 +929,41 @@
           Object.keys(archive.badges || {}).forEach((name) => { archive.badges[name] = normalizeBadgeRecord(archive.badges[name]); });
           try { localStorage.setItem(ARCHIVE_KEY, JSON.stringify(archive)); } catch (e) {}
         }
+
         if (data.state && typeof data.state === "object") {
-          const remoteMatchId = Number(data.state.matchId) || state.matchId;
-          const nextMinutes = DURATIONS.includes(data.state.matchMinutes) ? data.state.matchMinutes : state.matchMinutes;
-          if (remoteMatchId !== state.matchId) {
-            state = {
-              ...state, matchId: remoteMatchId,
-              scoreOrange: Number(data.state.scoreOrange) || 0, scoreGreen: Number(data.state.scoreGreen) || 0,
-              roster: Array.isArray(data.state.roster) ? data.state.roster : state.roster,
-              orangeTeam: Array.isArray(data.state.orangeTeam) ? data.state.orangeTeam : state.orangeTeam,
-              greenTeam: Array.isArray(data.state.greenTeam) ? data.state.greenTeam : state.greenTeam,
-              goals: data.state.goals && typeof data.state.goals === "object" ? { ...data.state.goals } : {},
-              matchBadges: data.state.matchBadges && typeof data.state.matchBadges === "object" ? { ...data.state.matchBadges } : {},
-              badgeHistory: {}, matchMinutes: nextMinutes,
-              remainingSeconds: state.running ? state.remainingSeconds : nextMinutes * 60
-            };
-            try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
-          }
+          const s = data.state;
+          const prevRunning = Boolean(state.running);
+          state = {
+            ...state,
+            matchId: Number(s.matchId) || state.matchId,
+            scoreOrange: Math.max(0, Number(s.scoreOrange) || 0),
+            scoreGreen: Math.max(0, Number(s.scoreGreen) || 0),
+            roster: Array.isArray(s.roster) ? s.roster : state.roster,
+            orangeTeam: Array.isArray(s.orangeTeam) ? s.orangeTeam : state.orangeTeam,
+            greenTeam: Array.isArray(s.greenTeam) ? s.greenTeam : state.greenTeam,
+            goals: s.goals && typeof s.goals === "object" ? { ...s.goals } : {},
+            matchBadges: s.matchBadges && typeof s.matchBadges === "object" ? { ...s.matchBadges } : {},
+            matchMinutes: DURATIONS.includes(s.matchMinutes) ? s.matchMinutes : state.matchMinutes,
+            remainingSeconds: typeof s.remainingSeconds === "number" ? s.remainingSeconds : state.remainingSeconds,
+            running: Boolean(s.running),
+            subOrangeMinutes: SUB_DURATIONS.includes(s.subOrangeMinutes) ? s.subOrangeMinutes : state.subOrangeMinutes,
+            subGreenMinutes: SUB_DURATIONS.includes(s.subGreenMinutes) ? s.subGreenMinutes : state.subGreenMinutes,
+            subOrangeIdx: Number(s.subOrangeIdx) || 0,
+            subGreenIdx: Number(s.subGreenIdx) || 0,
+            subOrangeRemaining: typeof s.subOrangeRemaining === "number" ? s.subOrangeRemaining : state.subOrangeRemaining,
+            subGreenRemaining: typeof s.subGreenRemaining === "number" ? s.subGreenRemaining : state.subGreenRemaining,
+            subOrangePending: Boolean(s.subOrangePending),
+            subGreenPending: Boolean(s.subGreenPending)
+          };
+          if (state.running && !prevRunning) startTimerInterval();
+          else if (!state.running && prevRunning) stopTimerInterval();
+          try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
         }
+
         renderScores(); renderTimer(); renderSubRotation();
+        if (document.getElementById("playerModal")?.classList.contains("open")) renderModalPlayers();
+        if (document.getElementById("rosterModal")?.classList.contains("open")) renderRosterList();
+        if (document.getElementById("splitModal")?.classList.contains("open")) renderSplitModal();
         if (document.getElementById("statsModal")?.classList.contains("open")) renderStats();
       } catch (e) {} finally { applyingRemote = false; }
     }
@@ -872,7 +985,7 @@
       return cur;
     }
 
-    function saveArchive() { try { localStorage.setItem(ARCHIVE_KEY, JSON.stringify(archive)); } catch (e) {} scheduleCloudPush(); }
+    function saveArchive() { try { localStorage.setItem(ARCHIVE_KEY, JSON.stringify(archive)); } catch (e) {} scheduleCloudPush(true); }
     function loadArchive() {
       try {
         const raw = localStorage.getItem(ARCHIVE_KEY);
@@ -941,7 +1054,8 @@
         state.subGreenRemaining = (SUB_DURATIONS.includes(state.subGreenMinutes) ? state.subGreenMinutes : 10) * 60;
         state.subGreenPending = false;
       }
-      saveState(); renderSubRotation();
+      saveState(true); renderSubRotation();
+      sendRemoteCommand("sub_rotate", { team });
     }
 
     function openSubTimeModal(team) {
@@ -957,7 +1071,7 @@
           const sec = mins * 60;
           if (isOrange) { state.subOrangeMinutes = mins; if (!state.subOrangePending) state.subOrangeRemaining = sec; }
           else { state.subGreenMinutes = mins; if (!state.subGreenPending) state.subGreenRemaining = sec; }
-          saveState(); renderSubRotation(); closeModal("subTimeModal");
+          saveState(true); renderSubRotation(); closeModal("subTimeModal");
         };
         box.appendChild(btn);
       });
@@ -1000,7 +1114,7 @@
       }
     }
 
-    function saveState() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {} scheduleCloudPush(); }
+    function saveState(immediate = false) { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {} scheduleCloudPush(immediate); }
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
@@ -1132,7 +1246,7 @@
       const btn = document.getElementById("btnSoundToggle");
       if (btn) btn.textContent = state.soundEnabled ? "مفعّل" : "مكتوم";
       setSoundStatus(state.soundEnabled ? "الصوت مفعّل" : "الصوت مكتوم");
-      saveState();
+      saveState(true);
     }
 
     function getMatchBadges(name) { return normalizeBadgeRecord(state.matchBadges?.[name]); }
@@ -1174,7 +1288,7 @@
       archive.badges[activeBadgePlayer] = applyDisciplineRules(prevArch, type, 1);
       if (!Array.isArray(state.badgeHistory[activeBadgePlayer])) state.badgeHistory[activeBadgePlayer] = [];
       state.badgeHistory[activeBadgePlayer].push({ type, prevMatch, prevArch });
-      saveArchive(); saveState(); renderBadgeModal();
+      saveArchive(); saveState(true); renderBadgeModal();
       if (document.getElementById("playerModal")?.classList.contains("open")) renderModalPlayers();
       if (document.getElementById("rosterModal")?.classList.contains("open")) renderRosterList();
       if (document.getElementById("statsModal")?.classList.contains("open")) renderStats();
@@ -1187,7 +1301,7 @@
       const last = hist.pop();
       if (last?.prevMatch) state.matchBadges[activeBadgePlayer] = normalizeBadgeRecord(last.prevMatch);
       if (last?.prevArch) archive.badges[activeBadgePlayer] = normalizeBadgeRecord(last.prevArch);
-      saveArchive(); saveState(); renderBadgeModal();
+      saveArchive(); saveState(true); renderBadgeModal();
       if (document.getElementById("playerModal")?.classList.contains("open")) renderModalPlayers();
       if (document.getElementById("rosterModal")?.classList.contains("open")) renderRosterList();
       if (document.getElementById("statsModal")?.classList.contains("open")) renderStats();
@@ -1247,12 +1361,12 @@
         playGoalWhistle();
         state.goals[scorer] = currentGoals + 1; archive.goals[scorer] = archGoals + 1;
         if (activeModalTeam === "orange") state.scoreOrange += 1; else state.scoreGreen += 1;
-        setSelectedPlayer(activeModalTeam, ""); saveArchive(); saveState(); renderScores(); closeModal("playerModal"); return;
+        setSelectedPlayer(activeModalTeam, ""); saveArchive(); saveState(true); renderScores(); closeModal("playerModal"); return;
       }
       if (delta < 0 && currentGoals > 0) {
         state.goals[scorer] = currentGoals - 1; archive.goals[scorer] = Math.max(0, archGoals - 1);
         if (activeModalTeam === "orange") state.scoreOrange = Math.max(0, state.scoreOrange - 1); else state.scoreGreen = Math.max(0, state.scoreGreen - 1);
-        setSelectedPlayer(activeModalTeam, ""); saveArchive(); saveState(); renderScores(); renderModalPlayers();
+        setSelectedPlayer(activeModalTeam, ""); saveArchive(); saveState(true); renderScores(); renderModalPlayers();
       }
     }
 
@@ -1261,13 +1375,13 @@
       const teamList = getTeamList(activeModalTeam); if (!teamList.includes(name)) teamList.push(name);
       if (!state.roster.includes(name)) state.roster.push(name);
       recordPlayerInArchive(name); setSelectedPlayer(activeModalTeam, name); input.value = "";
-      saveState(); renderModalPlayers(); renderSubRotation();
+      saveState(true); renderModalPlayers(); renderSubRotation();
     }
 
     function deletePlayerFromTeam(name) {
       state.orangeTeam = state.orangeTeam.filter((p) => p !== name); state.greenTeam = state.greenTeam.filter((p) => p !== name);
       if (state.selectedOrange === name) state.selectedOrange = ""; if (state.selectedGreen === name) state.selectedGreen = "";
-      saveState(); renderModalPlayers(); renderSubRotation();
+      saveState(true); renderModalPlayers(); renderSubRotation();
     }
 
     function renderModalPlayers() {
@@ -1291,13 +1405,13 @@
     function addRosterNames() {
       const input = document.getElementById("rosterInput"), raw = input?.value.trim(); if (!raw) return;
       raw.split(/[,،\n]+/).map((s) => s.trim()).filter(Boolean).forEach((n) => { if (!state.roster.includes(n)) state.roster.push(n); recordPlayerInArchive(n); });
-      input.value = ""; saveState(); renderRosterList();
+      input.value = ""; saveState(true); renderRosterList();
     }
 
     function removeRosterName(name) {
       state.roster = state.roster.filter((p) => p !== name); state.orangeTeam = state.orangeTeam.filter((p) => p !== name); state.greenTeam = state.greenTeam.filter((p) => p !== name);
       if (state.selectedOrange === name) state.selectedOrange = ""; if (state.selectedGreen === name) state.selectedGreen = "";
-      saveState(); renderRosterList(); renderSubRotation();
+      saveState(true); renderRosterList(); renderSubRotation();
     }
 
     function renderRosterList() {
@@ -1313,9 +1427,9 @@
     }
 
     function saveWeeklyPreset() { try { localStorage.setItem(PRESET_KEY, JSON.stringify(state.roster)); alert("تم حفظ القائمة الأسبوعية."); } catch (e) {} }
-    function loadWeeklyPreset() { try { const raw = localStorage.getItem(PRESET_KEY); if (!raw) return alert("لا توجد قائمة أسبوعية محفوظة."); const list = JSON.parse(raw); if (Array.isArray(list)) { state.roster = list; saveState(); renderRosterList(); } } catch (e) {} }
+    function loadWeeklyPreset() { try { const raw = localStorage.getItem(PRESET_KEY); if (!raw) return alert("لا توجد قائمة أسبوعية محفوظة."); const list = JSON.parse(raw); if (Array.isArray(list)) { state.roster = list; saveState(true); renderRosterList(); } } catch (e) {} }
     function clearGoalsOnly() {
-      const run = () => { startFreshMatchData(Date.now()); saveState(); renderScores(); renderSubRotation(); };
+      const run = () => { startFreshMatchData(Date.now()); saveState(true); renderScores(); renderSubRotation(); };
       if (hasMatchGoals()) requestConfirmAction("تصفير المباراة", "هناك أهداف مسجلة في المباراة الحالية. هل تريد تصفيرها؟", run);
       else run();
     }
@@ -1326,7 +1440,7 @@
       const mid = Math.ceil(list.length / 2);
       state.orangeTeam = list.slice(0, mid); state.greenTeam = list.slice(mid);
       swapPick = null; startFreshMatchData(Date.now());
-      saveState(); renderScores(); renderSubRotation(); openExistingSplitModal();
+      saveState(true); renderScores(); renderSubRotation(); openExistingSplitModal();
     }
 
     function splitAndOpenModal() {
@@ -1350,7 +1464,7 @@
           const toList = team === "orange" ? state.orangeTeam : state.greenTeam;
           const i1 = fromList.indexOf(swapPick.name), i2 = toList.indexOf(name);
           if (i1 !== -1 && i2 !== -1) [fromList[i1], toList[i2]] = [toList[i2], fromList[i1]];
-          swapPick = null; saveState(); renderSubRotation(); renderSplitModal();
+          swapPick = null; saveState(true); renderSubRotation(); renderSplitModal();
         };
         return btn;
       };
@@ -1418,7 +1532,7 @@
       if (Object.prototype.hasOwnProperty.call(archive.goals, oldName)) { archive.goals[clean] = (archive.goals[clean] || 0) + archive.goals[oldName]; delete archive.goals[oldName]; }
       if (Object.prototype.hasOwnProperty.call(archive.badges, oldName)) { archive.badges[clean] = archive.badges[oldName]; delete archive.badges[oldName]; }
       archive.order = archive.order.map((p) => (p === oldName ? clean : p)); statsOrder = statsOrder.map((p) => (p === oldName ? clean : p));
-      saveArchive(); saveState(); renderScores(); renderSubRotation(); renderStats();
+      saveArchive(); saveState(true); renderScores(); renderSubRotation(); renderStats();
     }
 
     function deletePlayerFromArchive(name) { delete archive.goals[name]; delete archive.badges[name]; archive.order = archive.order.filter((p) => p !== name); statsOrder = statsOrder.filter((p) => p !== name); saveArchive(); renderStats(); }
@@ -1504,7 +1618,13 @@
       window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, "_blank", "noopener,noreferrer");
     }
 
-    function toggleTimer() { unlockAudio(); state.running = !state.running; if (state.running) startTimerInterval(); else stopTimerInterval(); saveState(); renderTimer(); }
+    function toggleTimer() {
+      unlockAudio();
+      state.running = !state.running;
+      if (state.running) startTimerInterval(); else stopTimerInterval();
+      saveState(true); renderTimer();
+      sendRemoteCommand("toggle_timer", { running: state.running, remainingSeconds: state.remainingSeconds });
+    }
     function startTimerInterval() {
       stopTimerInterval();
       timerInterval = setInterval(() => {
@@ -1512,15 +1632,17 @@
         if (state.remainingSeconds > 0) { state.remainingSeconds -= 1; if (state.remainingSeconds === 0) { state.running = false; stopTimerInterval(); playPeriodEndWhistle(); } }
         if (hasOrangeSub() && !state.subOrangePending) { if (state.subOrangeRemaining > 0) state.subOrangeRemaining -= 1; if (state.subOrangeRemaining === 0) { state.subOrangePending = true; playSubRotationAlarm(); } }
         if (hasGreenSub() && !state.subGreenPending) { if (state.subGreenRemaining > 0) state.subGreenRemaining -= 1; if (state.subGreenRemaining === 0) { state.subGreenPending = true; playSubRotationAlarm(); } }
-        saveState(); renderTimer(); renderSubRotation();
+        saveState(false); renderTimer(); renderSubRotation();
       }, 1000);
     }
     function stopTimerInterval() { if (timerInterval) { clearInterval(timerInterval); timerInterval = null; } }
 
     function performResetMatch() {
+      const newMatchId = Date.now();
       state.running = false; stopTimerInterval(); clearPeriodWhistleTimers();
-      startFreshMatchData(Date.now()); state.remainingSeconds = (DURATIONS.includes(state.matchMinutes) ? state.matchMinutes : 15) * 60;
-      saveState(); renderScores(); renderTimer(); renderSubRotation();
+      startFreshMatchData(newMatchId); state.remainingSeconds = (DURATIONS.includes(state.matchMinutes) ? state.matchMinutes : 15) * 60;
+      saveState(true); renderScores(); renderTimer(); renderSubRotation();
+      sendRemoteCommand("reset_match", { matchId: newMatchId });
     }
 
     function resetMatch() {
@@ -1547,7 +1669,11 @@
         const box = document.getElementById("timeOptions"); if (!box) return; box.innerHTML = "";
         DURATIONS.forEach((mins) => {
           const btn = document.createElement("button"); btn.type = "button"; btn.className = `btn-time-opt ${state.matchMinutes === mins ? "active" : ""}`; btn.textContent = `${mins} دقيقة`;
-          btn.onclick = () => { state.running = false; stopTimerInterval(); state.matchMinutes = mins; state.remainingSeconds = mins * 60; saveState(); renderTimer(); closeModal("timeModal"); };
+          btn.onclick = () => {
+            state.running = false; stopTimerInterval(); state.matchMinutes = mins; state.remainingSeconds = mins * 60;
+            saveState(true); renderTimer(); closeModal("timeModal");
+            sendRemoteCommand("set_duration", { matchMinutes: mins });
+          };
           box.appendChild(btn);
         });
         const toggleBtn = document.getElementById("btnSoundToggle"); if (toggleBtn) toggleBtn.textContent = state.soundEnabled ? "مفعّل" : "مكتوم";
@@ -1559,7 +1685,7 @@
       document.addEventListener("keydown", (e) => { if (e.key === "Enter" && document.getElementById("confirmModal")?.classList.contains("open")) { e.preventDefault(); acceptConfirmModal(); } });
       if (state.running) startTimerInterval();
       pullCloudSync();
-      setInterval(pullCloudSync, 4000);
+      setInterval(pullCloudSync, 1500);
     }
 
     window.addEventListener("DOMContentLoaded", init);
