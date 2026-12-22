@@ -59,7 +59,7 @@
       border-radius: 9px;
       padding: 4px 8px;
       display: grid;
-      grid-template-columns: minmax(0, 1fr) 224px minmax(0, 1fr);
+      grid-template-columns: minmax(0, 1fr) 216px minmax(0, 1fr);
       align-items: center;
       gap: 6px;
       flex-shrink: 0;
@@ -141,7 +141,7 @@
 
     .arena-grid {
       display: grid;
-      grid-template-columns: minmax(0, 1fr) 224px minmax(0, 1fr);
+      grid-template-columns: minmax(0, 1.12fr) 216px minmax(0, 1.12fr);
       gap: 6px;
       align-items: stretch;
       flex: 1;
@@ -164,14 +164,15 @@
 
     .team-header-btn {
       background: #171b24;
-      border: 1.5px solid #3c4557;
+      border: 2px solid #3c4557;
       border-radius: 10px;
-      padding: 6px 6px;
+      padding: 9px 10px;
       width: 100%;
       text-align: center;
-      font-size: clamp(12px, 1.9vw, 30px);
+      font-family: var(--score-font);
+      font-size: clamp(22px, 2.8vw, 44px);
       font-weight: 900;
-      letter-spacing: clamp(0px, 0.2vw, 3px);
+      letter-spacing: clamp(1px, 0.25vw, 4px);
       text-transform: uppercase;
       white-space: nowrap;
       overflow: hidden;
@@ -180,8 +181,8 @@
       cursor: pointer;
     }
 
-    .orange-title { color: var(--orange); border-color: rgba(255, 95, 31, 0.55); }
-    .green-title { color: var(--green); border-color: rgba(0, 255, 0, 0.45); }
+    .orange-title { color: var(--orange); border-color: rgba(255, 95, 31, 0.72); }
+    .green-title { color: var(--green); border-color: rgba(0, 255, 0, 0.62); }
 
     .score-box {
       background: transparent;
@@ -293,7 +294,7 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 4px;
+      gap: 6px;
     }
 
     .center-logo {
@@ -307,7 +308,15 @@
       padding: 4px;
     }
 
-    .brand-url { font-size: 10.5px; font-weight: 300; letter-spacing: 0.4px; color: #9ca3af; text-align: center; line-height: 1.1; user-select: none; }
+    .brand-url {
+      font-size: clamp(14px, 1.35vw, 20px);
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      color: #e2e8f0;
+      text-align: center;
+      line-height: 1.2;
+      user-select: none;
+    }
 
     .modal-backdrop {
       display: none;
@@ -323,6 +332,7 @@
     .modal-backdrop.open { display: flex; }
     #badgeModal.modal-backdrop { z-index: 2000; background: rgba(0, 0, 0, 0.72); }
     #pinModal.modal-backdrop { z-index: 2500; background: rgba(0, 0, 0, 0.82); }
+    #confirmModal.modal-backdrop { z-index: 2700; background: rgba(0, 0, 0, 0.84); }
 
     .modal-card {
       width: 100%;
@@ -397,6 +407,66 @@
     .btn-time-opt.active { background: #2563eb; border-color: #ffffff; }
     .btn-time-opt.selected-badge { background: #0f766e; border-color: #facc15; box-shadow: 0 0 0 2px rgba(250, 204, 21, 0.45); }
 
+    .badge-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn-badge-undo {
+      padding: 10px 16px;
+      border-radius: 10px;
+      border: 1.5px solid #f87171;
+      background: #7f1d1d;
+      color: #ffffff;
+      font-size: 15px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .btn-badge-undo:disabled { opacity: 0.35; cursor: not-allowed; }
+
+    .badge-alert {
+      display: none;
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 2px solid #ef4444;
+      background: #450a0a;
+      color: #fecaca;
+      font-size: 16px;
+      font-weight: 900;
+      text-align: center;
+    }
+
+    .badge-alert.visible { display: block; }
+
+    .confirm-msg {
+      font-size: 18px;
+      font-weight: 800;
+      color: #f8fafc;
+      text-align: center;
+      line-height: 1.5;
+    }
+
+    .confirm-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .btn-confirm-ok {
+      padding: 14px;
+      border-radius: 10px;
+      border: none;
+      background: #dc2626;
+      color: #ffffff;
+      font-size: 17px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
     .sound-row {
       display: flex;
       align-items: center;
@@ -467,23 +537,24 @@
     .btn-mini-minus { background: #b91c1c; }
     .btn-mini-zero { background: #52525b; }
 
-    .stats-footer-bar { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
-    .btn-stats-edit { padding: 12px; border-radius: 10px; border: none; background: #ea580c; color: #ffffff; font-size: 16px; font-weight: 900; cursor: pointer; }
+    .stats-footer-bar { display: grid; grid-template-columns: repeat(5, minmax(120px, 1fr)); gap: 8px; }
+    .btn-stats-edit { padding: 12px; border-radius: 10px; border: none; background: #ea580c; color: #ffffff; font-size: 15px; font-weight: 900; cursor: pointer; }
     .btn-stats-edit.active { background: #15803d; }
-    .btn-stats-lock { padding: 12px; border-radius: 10px; border: none; font-size: 16px; font-weight: 900; color: #ffffff; cursor: pointer; }
+    .btn-stats-lock { padding: 12px; border-radius: 10px; border: none; font-size: 15px; font-weight: 900; color: #ffffff; cursor: pointer; }
     .btn-stats-lock.locked { background: #7f1d1d; }
     .btn-stats-lock.unlocked { background: #0f766e; }
-    .btn-stats-close { padding: 12px; border-radius: 10px; border: none; background: #1d4ed8; color: #ffffff; font-size: 16px; font-weight: 900; cursor: pointer; }
+    .btn-stats-backup { padding: 12px; border-radius: 10px; border: none; background: #0369a1; color: #ffffff; font-size: 15px; font-weight: 900; cursor: pointer; }
+    .btn-stats-close { padding: 12px; border-radius: 10px; border: none; background: #1d4ed8; color: #ffffff; font-size: 15px; font-weight: 900; cursor: pointer; }
 
     .pin-input { width: 100%; height: 52px; background: #0a0c10; color: #ffffff; border: 2px solid #475569; border-radius: 10px; padding: 0 14px; font-size: 24px; font-weight: 900; text-align: center; letter-spacing: 8px; outline: none; }
     .pin-error { min-height: 20px; font-size: 14px; font-weight: 800; color: #f87171; text-align: center; }
 
     @media (max-width: 860px) {
-      .club-header { grid-template-columns: minmax(0, 1fr) 144px minmax(0, 1fr); gap: 4px; }
-      .arena-grid { grid-template-columns: minmax(0, 1fr) 144px minmax(0, 1fr); gap: 4px; }
-      .team-header-btn { font-size: 13px; letter-spacing: 0; padding: 5px 4px; }
+      .club-header { grid-template-columns: minmax(0, 1fr) 136px minmax(0, 1fr); gap: 4px; }
+      .arena-grid { grid-template-columns: minmax(0, 1fr) 136px minmax(0, 1fr); gap: 4px; }
+      .team-header-btn { font-size: 18px; letter-spacing: 0; padding: 7px 4px; }
       .score-box { font-size: clamp(158px, 52dvh, 470px); transform: scaleX(1.06); }
-      .players-list, .split-columns { grid-template-columns: 1fr; }
+      .players-list, .split-columns, .confirm-actions { grid-template-columns: 1fr; }
       .badge-options { grid-template-columns: 1fr; }
       .stats-add-bar { grid-template-columns: repeat(2, 1fr); }
       .btn-stats-add { grid-column: 1 / -1; }
@@ -491,6 +562,7 @@
       .sub-pill { padding: 4px 7px; font-size: 12px; gap: 4px; }
       .btn-sub-start { padding: 4px 6px; font-size: 11px; }
       .btn-fs { width: 44px; height: 30px; font-size: 15px; }
+      .brand-url { font-size: 14px; }
     }
   </style>
 </head>
@@ -580,6 +652,20 @@
     </div>
   </div>
 
+  <div id="confirmModal" class="modal-backdrop" onclick="closeModalOnBackdrop(event, 'confirmModal')">
+    <div class="modal-card time-card">
+      <div class="modal-top">
+        <span id="confirmTitle">تأكيد الإجراء</span>
+        <button class="modal-close" type="button" onclick="cancelConfirmModal()">إغلاق</button>
+      </div>
+      <div id="confirmMessage" class="confirm-msg"></div>
+      <div class="confirm-actions">
+        <button id="btnConfirmOk" class="btn-confirm-ok" type="button" onclick="acceptConfirmModal()">تأكيد (Enter)</button>
+        <button class="modal-close" type="button" onclick="cancelConfirmModal()">إلغاء</button>
+      </div>
+    </div>
+  </div>
+
   <div id="timeModal" class="modal-backdrop" onclick="closeModalOnBackdrop(event, 'timeModal')">
     <div class="modal-card time-card">
       <div class="modal-top">
@@ -604,8 +690,12 @@
     <div class="modal-card time-card">
       <div class="modal-top">
         <span id="badgeModalTitle">بطاقات</span>
-        <button class="modal-close" type="button" onclick="closeModal('badgeModal')">إغلاق</button>
+        <div class="badge-toolbar">
+          <button id="btnBadgeUndo" class="btn-badge-undo" type="button" onclick="undoLastPlayerBadge()">- خصم / تراجع</button>
+          <button class="modal-close" type="button" onclick="closeModal('badgeModal')">إغلاق</button>
+        </div>
       </div>
+      <div id="badgeAlert" class="badge-alert">تنبيه: إيقاف المباراة القادمة</div>
       <div id="badgeOptions" class="badge-options"></div>
     </div>
   </div>
@@ -703,13 +793,16 @@
       <div class="stats-footer-bar">
         <button id="btnStatsEdit" class="btn-stats-edit" type="button" onclick="toggleStatsEditMode()">Bearbeiten</button>
         <button id="btnStatsLock" class="btn-stats-lock locked" type="button" onclick="toggleStatsLock()">Locked</button>
+        <button class="btn-stats-backup" type="button" onclick="exportArchiveJson()">تصدير الأرشيف</button>
+        <button class="btn-stats-backup" type="button" onclick="triggerImportArchiveJson()">استيراد الأرشيف</button>
         <button class="btn-stats-close" type="button" onclick="closeModal('statsModal')">Schließen</button>
       </div>
+      <input id="archiveImportInput" type="file" accept=".json,application/json" style="display:none" onchange="handleImportArchiveFile(event)" />
     </div>
   </div>
 
   <script>
-    const STORAGE_KEY = "fc_marsom_v58_clean_match";
+    const STORAGE_KEY = "fc_marsom_v59_clean_match";
     const ARCHIVE_KEY = "fc_marsom_stats_archive_v1";
     const PRESET_KEY = "fc_marsom_weekly_preset_v1";
     const SYNC_DB_URL = "https://fc-marsom-default-rtdb.europe-west1.firebasedatabase.app";
@@ -738,7 +831,7 @@
     };
 
     let activeModalTeam = "orange", activeBadgePlayer = "", activeSubTimeTeam = "orange";
-    let swapPick = null;
+    let swapPick = null, pendingConfirmCallback = null;
     let audioCtx = null, timerInterval = null, periodWhistleTimers = [];
     let resolvedWhistleSrc = null, whistlePlayer = null;
     let statsLocked = true, statsEditMode = false, statsOrder = [], pendingPinCallback = null;
@@ -751,6 +844,7 @@
       roster: [], orangeTeam: [], greenTeam: [],
       goals: {},          // أهداف المباراة الحالية فقط
       matchBadges: {},    // ميداليات وبطاقات المباراة الحالية فقط
+      badgeHistory: {},   // سجل آخر اختيارات كل لاعب في المباراة الحالية
       matchMinutes: 15, remainingSeconds: 15 * 60, running: false, soundEnabled: true,
       subOrangeMinutes: 10, subGreenMinutes: 10, subOrangeIdx: 0, subGreenIdx: 0,
       subOrangeRemaining: 10 * 60, subGreenRemaining: 10 * 60,
@@ -830,7 +924,6 @@
           const remoteMatchBadges = data.state.matchBadges && typeof data.state.matchBadges === "object" ? data.state.matchBadges : {};
           const nextMinutes = DURATIONS.includes(data.state.matchMinutes) ? data.state.matchMinutes : state.matchMinutes;
 
-          // لا ندمج بطاقات أو أهداف من matchId مختلف
           if (remoteMatchId !== state.matchId) {
             state = {
               ...state,
@@ -842,6 +935,7 @@
               greenTeam: Array.isArray(data.state.greenTeam) ? data.state.greenTeam : state.greenTeam,
               goals: { ...remoteGoals },
               matchBadges: { ...remoteMatchBadges },
+              badgeHistory: {},
               matchMinutes: nextMinutes,
               remainingSeconds: state.running ? state.remainingSeconds : nextMinutes * 60
             };
@@ -920,7 +1014,33 @@
       state.selectedGreen = "";
       state.goals = {};
       state.matchBadges = {};
+      state.badgeHistory = {};
       resetSubRotation();
+    }
+
+    function hasMatchGoals() {
+      return (Number(state.scoreOrange) || 0) > 0 ||
+        (Number(state.scoreGreen) || 0) > 0 ||
+        Object.values(state.goals || {}).some((g) => (Number(g) || 0) > 0);
+    }
+
+    function requestConfirmAction(title, message, onOk) {
+      pendingConfirmCallback = onOk;
+      document.getElementById("confirmTitle").textContent = title;
+      document.getElementById("confirmMessage").textContent = message;
+      document.getElementById("confirmModal")?.classList.add("open");
+    }
+
+    function cancelConfirmModal() {
+      pendingConfirmCallback = null;
+      closeModal("confirmModal");
+    }
+
+    function acceptConfirmModal() {
+      const cb = pendingConfirmCallback;
+      pendingConfirmCallback = null;
+      closeModal("confirmModal");
+      cb?.();
     }
 
     function hasOrangeSub() { return Array.isArray(state.orangeTeam) && state.orangeTeam.length === 7; }
@@ -1019,6 +1139,7 @@
         if (!Array.isArray(state.greenTeam)) state.greenTeam = [];
         if (!state.goals || typeof state.goals !== "object") state.goals = {};
         if (!state.matchBadges || typeof state.matchBadges !== "object") state.matchBadges = {};
+        if (!state.badgeHistory || typeof state.badgeHistory !== "object") state.badgeHistory = {};
         if (!SUB_DURATIONS.includes(state.subOrangeMinutes)) state.subOrangeMinutes = 10;
         if (!SUB_DURATIONS.includes(state.subGreenMinutes)) state.subGreenMinutes = 10;
       } catch (e) {}
@@ -1170,12 +1291,34 @@
       if (!activeBadgePlayer) return;
       recordPlayerInArchive(activeBadgePlayer);
       if (!state.matchBadges || typeof state.matchBadges !== "object") state.matchBadges = {};
+      if (!state.badgeHistory || typeof state.badgeHistory !== "object") state.badgeHistory = {};
 
-      const matchUpdated = applyDisciplineRules(state.matchBadges?.[activeBadgePlayer], type, 1);
-      const archUpdated = applyDisciplineRules(archive.badges?.[activeBadgePlayer], type, 1);
+      const prevMatch = normalizeBadgeRecord(state.matchBadges?.[activeBadgePlayer]);
+      const prevArch = normalizeBadgeRecord(archive.badges?.[activeBadgePlayer]);
+      const matchUpdated = applyDisciplineRules(prevMatch, type, 1);
+      const archUpdated = applyDisciplineRules(prevArch, type, 1);
 
       state.matchBadges[activeBadgePlayer] = matchUpdated;
       archive.badges[activeBadgePlayer] = archUpdated;
+
+      if (!Array.isArray(state.badgeHistory[activeBadgePlayer])) state.badgeHistory[activeBadgePlayer] = [];
+      state.badgeHistory[activeBadgePlayer].push({ type, prevMatch, prevArch });
+
+      saveArchive(); saveState();
+      renderBadgeModal();
+      if (document.getElementById("playerModal")?.classList.contains("open")) renderModalPlayers();
+      if (document.getElementById("rosterModal")?.classList.contains("open")) renderRosterList();
+      if (document.getElementById("statsModal")?.classList.contains("open")) renderStats();
+    }
+
+    function undoLastPlayerBadge() {
+      if (!activeBadgePlayer) return;
+      const hist = state.badgeHistory?.[activeBadgePlayer];
+      if (!Array.isArray(hist) || !hist.length) return;
+
+      const last = hist.pop();
+      if (last?.prevMatch) state.matchBadges[activeBadgePlayer] = normalizeBadgeRecord(last.prevMatch);
+      if (last?.prevArch) archive.badges[activeBadgePlayer] = normalizeBadgeRecord(last.prevArch);
 
       saveArchive(); saveState();
       renderBadgeModal();
@@ -1185,7 +1328,22 @@
     }
 
     function renderBadgeModal() {
-      const b = getMatchBadges(activeBadgePlayer), box = document.getElementById("badgeOptions");
+      const b = getMatchBadges(activeBadgePlayer);
+      const hist = state.badgeHistory?.[activeBadgePlayer];
+      const box = document.getElementById("badgeOptions");
+      const alertEl = document.getElementById("badgeAlert");
+      const undoBtn = document.getElementById("btnBadgeUndo");
+
+      if (alertEl) {
+        const lastEntry = Array.isArray(hist) && hist.length ? hist[hist.length - 1] : null;
+        const secondYellowToRed = Boolean(lastEntry && lastEntry.type === "yellow" && b.red > 0);
+        alertEl.classList.toggle("visible", secondYellowToRed);
+      }
+
+      if (undoBtn) {
+        undoBtn.disabled = !Array.isArray(hist) || hist.length === 0;
+      }
+
       if (!box) return; box.innerHTML = "";
       [
         { key: "medal", label: `${EMOJI.medal} ميدالية`, active: b.medal > 0 },
@@ -1201,7 +1359,13 @@
 
     function toggleFullscreen() { if (!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => {}); else document.exitFullscreen?.().catch(() => {}); }
     function closeModal(id) { if (id === "statsModal") statsEditMode = false; document.getElementById(id)?.classList.remove("open"); }
-    function closeModalOnBackdrop(event, id) { if (event.target.id === id) { if (id === "pinModal") cancelPinModal(); else closeModal(id); } }
+    function closeModalOnBackdrop(event, id) {
+      if (event.target.id === id) {
+        if (id === "pinModal") cancelPinModal();
+        else if (id === "confirmModal") cancelConfirmModal();
+        else closeModal(id);
+      }
+    }
     function getSelectedPlayer(team) { return team === "orange" ? state.selectedOrange : state.selectedGreen; }
     function setSelectedPlayer(team, name) { if (team === "orange") state.selectedOrange = name; else state.selectedGreen = name; }
     function getTeamList(team) { return team === "orange" ? state.orangeTeam : state.greenTeam; }
@@ -1292,9 +1456,16 @@
 
     function saveWeeklyPreset() { try { localStorage.setItem(PRESET_KEY, JSON.stringify(state.roster)); alert("تم حفظ القائمة الأسبوعية."); } catch (e) {} }
     function loadWeeklyPreset() { try { const raw = localStorage.getItem(PRESET_KEY); if (!raw) return alert("لا توجد قائمة أسبوعية محفوظة."); const list = JSON.parse(raw); if (Array.isArray(list)) { state.roster = list; saveState(); renderRosterList(); } } catch (e) {} }
-    function clearGoalsOnly() { startFreshMatchData(Date.now()); saveState(); renderScores(); renderSubRotation(); }
+    function clearGoalsOnly() {
+      const run = () => { startFreshMatchData(Date.now()); saveState(); renderScores(); renderSubRotation(); };
+      if (hasMatchGoals()) {
+        requestConfirmAction("تصفير المباراة", "هناك أهداف مسجلة في المباراة الحالية. هل تريد تصفيرها؟", run);
+      } else {
+        run();
+      }
+    }
 
-    function splitAndOpenModal() {
+    function performSplitAndOpenModal() {
       const list = [...state.roster];
       for (let i = list.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
@@ -1305,6 +1476,14 @@
       swapPick = null;
       startFreshMatchData(Date.now());
       saveState(); renderScores(); renderSubRotation(); openExistingSplitModal();
+    }
+
+    function splitAndOpenModal() {
+      if (hasMatchGoals()) {
+        requestConfirmAction("إعادة التقسيم", "توجد أهداف مسجلة في المباراة الحالية. إعادة التقسيم ستبدأ مباراة جديدة وتصفر النتيجة.", performSplitAndOpenModal);
+      } else {
+        performSplitAndOpenModal();
+      }
     }
 
     function openExistingSplitModal() { renderSplitModal(); document.getElementById("splitModal")?.classList.add("open"); }
@@ -1329,6 +1508,59 @@
       };
       state.orangeTeam.forEach((p) => oBox.appendChild(makeCell("orange", p)));
       state.greenTeam.forEach((p) => gBox.appendChild(makeCell("green", p)));
+    }
+
+    function exportArchiveJson() {
+      const payload = {
+        exportedAt: new Date().toISOString(),
+        club: "FC-MarSom",
+        archive
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `fc-marsom-archiv-${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    function triggerImportArchiveJson() {
+      if (statsLocked) {
+        requestPinUnlock(() => { statsLocked = false; syncStatsLockButton(); syncStatsAddBarVisibility(); triggerImportArchiveJson(); });
+        return;
+      }
+      document.getElementById("archiveImportInput")?.click();
+    }
+
+    function handleImportArchiveFile(event) {
+      const file = event.target?.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(String(reader.result || "{}"));
+          const src = parsed.archive && typeof parsed.archive === "object" ? parsed.archive : parsed;
+          if (!src || typeof src !== "object") throw new Error("Invalid archive");
+          const nextBadges = src.badges && typeof src.badges === "object" ? { ...src.badges } : {};
+          Object.keys(nextBadges).forEach((name) => { nextBadges[name] = normalizeBadgeRecord(nextBadges[name]); });
+          archive = {
+            goals: src.goals && typeof src.goals === "object" ? { ...src.goals } : {},
+            badges: nextBadges,
+            order: Array.isArray(src.order) ? [...src.order] : []
+          };
+          saveArchive();
+          renderStats();
+          alert("تم استيراد الأرشيف بنجاح.");
+        } catch (e) {
+          alert("تعذر قراءة ملف الأرشيف.");
+        } finally {
+          event.target.value = "";
+        }
+      };
+      reader.readAsText(file);
     }
 
     function syncStatsLockButton() { const btn = document.getElementById("btnStatsLock"); if (!btn) return; btn.textContent = statsLocked ? "Locked" : "Unlocked"; btn.classList.toggle("locked", statsLocked); btn.classList.toggle("unlocked", !statsLocked); }
@@ -1361,6 +1593,7 @@
       if (state.selectedOrange === oldName) state.selectedOrange = clean; if (state.selectedGreen === oldName) state.selectedGreen = clean;
       if (Object.prototype.hasOwnProperty.call(state.goals, oldName)) { state.goals[clean] = (state.goals[clean] || 0) + state.goals[oldName]; delete state.goals[oldName]; }
       if (Object.prototype.hasOwnProperty.call(state.matchBadges, oldName)) { state.matchBadges[clean] = state.matchBadges[oldName]; delete state.matchBadges[oldName]; }
+      if (Object.prototype.hasOwnProperty.call(state.badgeHistory, oldName)) { state.badgeHistory[clean] = state.badgeHistory[oldName]; delete state.badgeHistory[oldName]; }
       if (Object.prototype.hasOwnProperty.call(archive.goals, oldName)) { archive.goals[clean] = (archive.goals[clean] || 0) + archive.goals[oldName]; delete archive.goals[oldName]; }
       if (Object.prototype.hasOwnProperty.call(archive.badges, oldName)) { archive.badges[clean] = archive.badges[oldName]; delete archive.badges[oldName]; }
       archive.order = archive.order.map((p) => (p === oldName ? clean : p)); statsOrder = statsOrder.map((p) => (p === oldName ? clean : p));
@@ -1507,11 +1740,19 @@
     }
     function stopTimerInterval() { if (timerInterval) { clearInterval(timerInterval); timerInterval = null; } }
 
-    function resetMatch() {
+    function performResetMatch() {
       state.running = false; stopTimerInterval(); clearPeriodWhistleTimers();
       startFreshMatchData(Date.now());
       state.remainingSeconds = (DURATIONS.includes(state.matchMinutes) ? state.matchMinutes : 15) * 60;
       saveState(); renderScores(); renderTimer(); renderSubRotation();
+    }
+
+    function resetMatch() {
+      if (hasMatchGoals()) {
+        requestConfirmAction("Reset المباراة", "هناك أهداف مسجلة في المباراة الحالية. هل تريد مسح النتيجة وبدء مباراة جديدة؟", performResetMatch);
+      } else {
+        performResetMatch();
+      }
     }
 
     function renderScores() {
@@ -1542,6 +1783,12 @@
       setupSubTimeLongPress(document.getElementById("subOrangeTime"), "orange");
       setupSubTimeLongPress(document.getElementById("subGreenTime"), "green");
       document.getElementById("pinInput")?.addEventListener("keydown", (e) => { if (e.key === "Enter") submitPinModal(); });
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" && document.getElementById("confirmModal")?.classList.contains("open")) {
+          e.preventDefault();
+          acceptConfirmModal();
+        }
+      });
       if (state.running) startTimerInterval();
       pullCloudSync();
       setInterval(pullCloudSync, 4000);
